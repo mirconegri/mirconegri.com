@@ -1,194 +1,121 @@
-# 🌐 [mirconegri.com](https://mirconegri.com)
+# [mirconegri.com](https://mirconegri.com)
 
-[![Language](https://img.shields.io/badge/Stack-HTML%20%2F%20CSS%20%2F%20JS-orange?style=for-the-badge)](https://developer.mozilla.org/en-US/docs/Web/HTML)
-[![Three.js](https://img.shields.io/badge/Library-Three.js-black?style=for-the-badge&logo=three.js)](https://threejs.org/)
-[![Deploy](https://img.shields.io/badge/Deploy-Cloudflare%20Pages-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://pages.cloudflare.com/)
+[![Stack](https://img.shields.io/badge/Stack-HTML%20%2F%20CSS%20%2F%20TypeScript-orange?style=for-the-badge)](https://www.typescriptlang.org/)
+[![Deploy](https://img.shields.io/badge/Deploy-Cloudflare-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://pages.cloudflare.com/)
 [![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 
-A modern, bilingual, interactive personal portfolio — built entirely with HTML, CSS, and vanilla JavaScript, with no framework, no build step, and no bundler.
+Personal site of Mirco Negri. Three static HTML pages with a small TypeScript bundle on top, no framework and no runtime dependencies.
 
-The deliberate constraint of zero dependencies forced every interactive feature — the 3D hero, the aurora background, the command palette, the world map, the film grain overlay — to be implemented from first principles. The result is a site that loads in under a second, scores well on Lighthouse, and has no supply-chain risk from third-party packages.
+The design language is ASCII: bracketed indices, `->` arrows, ramp art drawn on a black field, hairline rules, square corners and a single amber accent. No images are used for decoration.
 
-## Table of Contents
+## Contents
 
-- [Preview](#preview)
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [Design Tokens](#design-tokens)
-- [Design Decisions](#design-decisions)
-- [Project Structure](#project-structure)
-- [Getting Started](#getting-started)
-- [Usage](#usage)
-- [Configuration and Environment](#configuration-and-environment)
-- [Contributing](#contributing)
-- [License](#license)
+**index.html** — hero plus six numbered sections: `[01]` About, `[02]` Work (15 repositories), `[03]` Path, `[04]` Service, `[05]` Places, `[06]` Contact.
+**privacy.html** — privacy policy for this site.
+**lifeos-privacy.html** — privacy policy for the LifeOS companion app.
 
-## Preview
+- Bilingual, no per-language routes: every translated node carries `data-en` / `data-it`, and the toggle swaps them in place. **English is the default**, whatever the browser locale is.
+- Light and dark theme, applied before first paint by an inline script so there is no flash of the wrong theme.
+- No cookies, no analytics, no third-party requests. `localStorage` holds only the two preferences below.
+- Keyboard accessible: skip link, visible focus rings, `aria-live` form status, `prefers-reduced-motion` honoured.
 
-| Section | Dark | Light |
-|:--|:--:|:--:|
-| **Hero** | ![Hero Dark](assets/hero.gif) | ![Hero Light](assets/hero_white.png) |
-| **Projects** | ![Projects Dark](assets/projects.png) | ![Projects Light](assets/projects_white.png) |
-| **Education** | ![Education Dark](assets/education.png) | ![Education Light](assets/education_white.png) |
-| **Volunteering** | ![Volunteering Dark](assets/volunteering.png) | ![Volunteering Light](assets/volunteering_white.png) |
-| **Places** | ![Places Dark](assets/places.png) | ![Places Light](assets/places_white.png) |
-| **Contact** | ![Contact Dark](assets/contact.png) | ![Contact Light](assets/contact_white.png) |
-| **Changelog** | ![Changelog Dark](assets/changelog.png) | ![Changelog Light](assets/changelog_white.png) |
-| **About** | ![About Dark](assets/about.png) | ![About Light](assets/about_white.png) |
-| **Privacy** | ![Privacy Dark](assets/privacy.png) | ![Privacy Light](assets/privacy_white.png) |
+## Design tokens
 
-## Features
-
-- Light and dark mode with fluid transition, persisted via `localStorage`
-- Bilingual (Italian / English) toggle without page reload — driven by `data-it` / `data-en` attributes on every text node, with no separate page or route per language
-- Aurora canvas background — real-time 2D canvas animation with drifting color blobs that adapt to the active theme via composite blend modes
-- 3D wireframe icosahedron in the hero section built with Three.js, tracking mouse movement
-- Morphing cursor orb — a custom element that follows the pointer and continuously morphs its border-radius and hue
-- 3D tilt cards — vanilla JS perspective transforms on project and volunteer cards based on mouse coordinates
-- Scroll-reveal animations via Intersection Observers, animated top progress bar, and a navbar that hides on downward scroll
-- Film grain overlay — SVG noise texture animated purely in CSS, zero canvas cost
-- Intro screen — animated first-visit overlay with a typing effect, shown once per session via `sessionStorage`, skippable
-- Command palette (⌘K) — fuzzy-searchable navigation and quick actions: jump to section, toggle theme or language, copy email, open project links
-- Interactive world map — custom Canvas 2D implementation with Natural Earth-derived borders, hoverable countries, and pinned locations (home, university, trips, scout routes)
-- Fully responsive — custom mobile menu, fluid CSS grid, and `clamp()`-based typography
-- Contact form via Formspree with a required privacy-policy consent checkbox
-- Privacy policy pages for both the site (`privacy.html`) and the companion LifeOS app (`lifeos-privacy.html`), both bilingual
-
-> **Work in progress:** `js/scrollytelling.js` implements a Three.js + GSAP ScrollTrigger fly-through sequence with a `DEBUG_MODE` waypoint editor. This script is not currently loaded by `index.html` and depends on `house.glb` plus GSAP/ScrollTrigger/GLTFLoader CDN scripts that are not yet wired in. It is an unfinished feature, not active functionality.
-
-## Tech Stack
-
-- **Markup:** HTML5 with `data-it` / `data-en` localization attributes
-- **Styling:** CSS3 — custom properties, grid, flexbox, `clamp()`, responsive breakpoints
-- **Scripting:** Vanilla JavaScript — Intersection Observers, Canvas 2D, Web Animations API, `sessionStorage`, `localStorage`
-- **3D:** Three.js r128 via CDN
-- **Icons:** Font Awesome 6.5.0 via CDN
-- **Typography:** Self-hosted Inter and JetBrains Mono via `@font-face` — migrated from Google Fonts to avoid transmitting visitor IP addresses to Google's servers, as noted in the site's own Privacy Policy
-- **Forms:** Formspree (contact form backend — no custom server required)
-- **Hosting:** Cloudflare Pages — every push to `main` triggers a deploy in approximately 30 seconds
-
-> `index.html` loads the Leaflet CSS stylesheet from CDN, but no Leaflet JS is present and no `L.map()` calls exist anywhere in the codebase. The world map is a fully custom Canvas 2D implementation. This CSS import is an unused leftover and can be removed.
-
-## Design Tokens
-
-Defined in `css/tokens.css` and consumed as CSS custom properties throughout:
+Defined in `css/tokens.css`, consumed as custom properties everywhere else.
 
 | Token | Dark | Light |
 |---|---|---|
-| Base background | `#07070A` | `#F8F8FB` |
-| Surface | `#0D0D12` | `#F1F2F7` |
-| Primary text | `#F5F7FA` | `#0F172A` |
-| Accent — purple | `#7c3aed` | `#7c3aed` |
-| Accent — indigo | `#4f46e5` | `#4f46e5` |
-| Accent — cyan | `#06b6d4` | `#06b6d4` |
+| `--bg` | `#0a0b0c` | `#f4f2ec` |
+| `--panel` | `#101214` | `#fffefa` |
+| `--line` | `#24292e` | `#d9d5c9` |
+| `--ink` | `#e9e7e2` | `#14161a` |
+| `--dim` | `#8b9097` | `#666b72` |
+| `--accent` | `#ffb000` | `#b45309` |
 
-## Design Decisions
+Type: JetBrains Mono for the interface, Inter for headings, both self-hosted. Sizes run on a fluid scale from `--t-2xs` to `--t-4xl`, spacing from `--s1` to `--s12`, one `--measure` for prose width.
 
-**Why no framework or bundler?** A portfolio site is a document with progressive enhancement, not an application. Adding React or Vue would mean shipping a runtime, a virtual DOM, and a hydration cost for what is ultimately a set of static sections. Vanilla JS with Intersection Observers and CSS custom properties achieves everything the design requires with a fraction of the payload and zero build-time complexity.
-
-**Why self-host fonts?** Google Fonts embeds a tracking pixel that transmits the visitor's IP address to Google's servers on every page load. For a site that includes its own Privacy Policy and explicitly describes its data handling, using Google Fonts would be a direct contradiction. Self-hosting via `@font-face` adds two HTTP requests (woff2 files, cached after first load) with no privacy tradeoff.
-
-**Why Cloudflare Pages over GitHub Pages?** Cloudflare Pages provides an automatic global CDN, edge caching, and HTTPS with no configuration — the same outcome as GitHub Pages but with better latency internationally, which matters for a portfolio viewed by recruiters across different regions.
-
-**Why a custom Canvas 2D world map instead of Leaflet?** Leaflet is a feature-rich mapping library designed for interactive GIS applications with tile layers, zoom controls, and marker clusters. The use case here is a decorative, non-navigable map showing a handful of personal pins. Loading Leaflet (plus a tile provider) for this would be roughly 200 KB of JavaScript and thousands of tile requests for a purely aesthetic element. The custom Canvas implementation does the same visual job in under 150 lines of code and zero network requests beyond the GeoJSON border data.
-
-## Project Structure
+## Project structure
 
 ```
 mirconegri.com/
 ├── index.html
-├── privacy.html                  # Privacy policy for this site
-├── lifeos-privacy.html           # Privacy policy for the LifeOS companion app
-├── LICENSE
+├── privacy.html
+├── lifeos-privacy.html
 ├── css/
-│   ├── tokens.css                # Design tokens, theme variables, reset
-│   ├── light-mode.css            # Light theme overrides
-│   ├── layout.css                # Scroll progress bar, aurora canvas, sections, footer
-│   ├── navbar.css                # Fixed navbar and mobile menu
-│   ├── hero.css                  # Hero section and CTA buttons
-│   ├── sections.css              # All content sections
-│   ├── fonts.css                 # Self-hosted @font-face declarations
-│   └── extras.css                # Film grain, intro screen, command palette
+│   ├── fonts.css        # Self-hosted @font-face declarations
+│   ├── tokens.css       # Tokens, both themes, type scale, spacing
+│   ├── base.css         # Reset, elements, and the shared component classes
+│   └── site.css         # Page layout: nav, hero, sheets, rows, tracks, form, footer, documents
 ├── js/
-│   ├── aurora.js                 # Animated gradient blob background
-│   ├── threejs-hero.js           # 3D wireframe icosahedron
-│   ├── orb.js                    # Cursor-following morphing orb
-│   ├── ui.js                     # Navbar, theme/language toggle, scroll reveal, card tilt
-│   ├── intro.js                  # First-visit intro overlay
-│   ├── grain.js                  # Film grain overlay injection
-│   ├── map.js                    # Custom Canvas 2D world map
-│   ├── palette.js                # Command palette
-│   └── scrollytelling.js         # Not loaded — see Features note above
+│   └── app.js           # Build output — committed, do not edit by hand
+├── src/
+│   ├── main.ts          # Boots the three modules below
+│   └── lib/
+│       ├── dom.ts       # select / selectAll / on helpers
+│       ├── i18n.ts      # Language resolution and the data-en / data-it swap
+│       ├── theme.ts     # Theme resolution, persistence, toggle
+│       └── contact.ts   # Validation and Formspree submission
 ├── fonts/
-│   ├── inter/                    # woff2 files referenced by fonts.css
-│   └── jetbrains-mono/           # woff2 files referenced by fonts.css
-└── assets/
-    ├── CV_Mirco_Negri.pdf        # Linked by the hero "Download CV" button
-    ├── lifeos-icon.png           # Referenced by lifeos-privacy.html
-    └── ...                       # Preview screenshots and GIFs used in this README
+│   ├── inter/           # Headings
+│   ├── jetbrains-mono/  # Interface
+│   └── instrument-serif/ # Unused, left over from the previous design
+├── assets/
+│   ├── CV_Mirco_Negri.pdf  # Linked from the hero and the footer
+│   ├── lifeos-icon.png     # Used by lifeos-privacy.html
+│   └── *.png               # Screenshots of the previous design, no longer referenced
+└── scripts/
+    └── fetch-fonts.mjs  # Re-downloads the self-hosted woff2 files
 ```
 
-## Getting Started
+## Getting started
 
-### Prerequisites
-
-- Any modern browser
-- A local HTTP server is optional but recommended to avoid any `file://` protocol restrictions
-
-### Installation
+Node 20.19 or newer (Vite 8 requires it).
 
 ```bash
-git clone https://github.com/mirconegri/mirconegri.com.git
-cd mirconegri.com
-open index.html
+npm install
+npm run build     # writes js/app.js
+npm run serve     # static server, prints its local URL
 ```
 
-Or serve locally:
+While editing, `npm run dev` runs `vite build --watch` and rewrites `js/app.js` on every save; refresh the browser to see it.
 
-```bash
-python3 -m http.server 8000
-# then open http://localhost:8000
-```
+**The bundle is committed.** The host serves this repository root directly, so it reads `js/app.js` as-is — run `npm run build` and commit the result with any change to `src/`. The same build empties `js/` first, so keep nothing else in there.
 
-No build step, no `npm install`, no compilation.
+| Script | Does |
+|---|---|
+| `npm run dev` | Rebuild `js/app.js` on change |
+| `npm run build` | One production build into `js/` |
+| `npm run serve` | Static dev server |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run lint` | Biome |
+| `npm test` | Vitest |
 
-## Usage
+Tests run on Vitest with jsdom (`src/**/*.test.ts`). There are no test files yet, so `npm test` currently exits with an error. `src/lib/i18n.ts`, `theme.ts` and `contact.ts` are the parts worth covering: language and theme resolution, and `validateContact`.
 
-- **Live:** [mirconegri.com](https://mirconegri.com)
-- **Local:** open `index.html` directly or via a local server as shown above
-
-Deployed via Cloudflare Pages connected to this repository. Every push to `main` triggers an automatic deploy.
-
-## Configuration and Environment
-
-No `.env` file and no build-time environment variables. The only runtime integration points are:
+## Configuration
 
 | Item | Location | Notes |
 |---|---|---|
-| Formspree endpoint | `index.html` — `<form action="https://formspree.io/f/xpqedpyo">` | Tied to the author's Formspree account — replace the endpoint ID to reuse the form |
-| CV file | `assets/CV_Mirco_Negri.pdf` | Linked by the hero "Download CV" button — replace with your own file at this path |
-| LifeOS icon | `assets/lifeos-icon.png` | Referenced by `lifeos-privacy.html` |
+| Formspree endpoint | `index.html`, `<form action="https://formspree.io/f/xpqedpyo">` | Tied to the author's Formspree account — swap the endpoint ID to reuse the form |
+| CV file | `assets/CV_Mirco_Negri.pdf` | Linked from the hero and the footer |
+| LifeOS icon | `assets/lifeos-icon.png` | Used by `lifeos-privacy.html` |
+| `mn:lang` | `localStorage` | `en` or `it`, written by the language toggle |
+| `mn:theme` | `localStorage` | `dark` or `light`, written by the theme toggle |
 
-## Contributing
+Preferences are resolved in two places: an inline script in the `<head>` of each page applies them before first paint, and `src/lib/theme.ts` / `src/lib/i18n.ts` re-read them on load and wire the toggles.
 
-This is a personal portfolio, but bug reports and suggestions are welcome:
+## Deploy
 
-1. Fork the repository
-2. Create a feature branch (`git checkout -b feature/your-feature`)
-3. Commit your changes with a clear message
-4. Open a Pull Request
+Cloudflare, on the repository root. A push to `main` deploys in about 30 seconds, which is why `js/app.js` is tracked.
 
-For broken links or layout issues, open an [Issue](https://github.com/mirconegri/mirconegri.com/issues).
-
-### Author
+## Author
 
 **Mirco Negri** — Computer Science @ UniTrento
 
-[![Portfolio](https://img.shields.io/badge/Portfolio-00599C?style=for-the-badge&logo=globe&logoColor=white)](https://mirconegri.com)
 [![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/mirconegri)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/mirco-negri-263810225)
 [![Gmail](https://img.shields.io/badge/Gmail-D14836?style=for-the-badge&logo=gmail&logoColor=white)](mailto:mirconegri06@gmail.com)
 
 ## License
 
-This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
+MIT — see [LICENSE](LICENSE).
