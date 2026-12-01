@@ -1,139 +1,116 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Privacy Policy - LifeOS</title>
-  
-  <link rel="stylesheet" href="css/fonts.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#0a0b0c" />
+<title>Privacy Policy - LifeOS | Mirco Negri</title>
+<meta name="description" content="LifeOS is an offline Android app: what it stores, what it never sends, and how to delete everything." />
+<link rel="canonical" href="https://mirconegri.com/lifeos-privacy.html" />
 
-  <link rel="stylesheet" href="css/tokens.css" />
-  <link rel="stylesheet" href="css/light-mode.css" />
-  <link rel="stylesheet" href="css/layout.css" />
-  <link rel="stylesheet" href="css/navbar.css" />
-  
-  <style>
-    .text-page { max-width: 800px; margin: 8rem auto 4rem; padding: 0 1.5rem; position: relative; z-index: 2; }
-        .app-header { text-align: center; margin-bottom: 2rem; }
-    .app-logo { width: 96px; height: 96px; border-radius: 22px; box-shadow: 0 10px 25px rgba(0,0,0,0.08); border: 1px solid var(--border); }
-    .app-subtitle { color: var(--t2); font-size: 1.1rem; margin-top: 0.5rem; }
-    
-    .back-btn { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--accent-a); text-decoration: none; font-weight: 500; margin-bottom: 2rem; transition: color 0.2s; }
-    .back-btn:hover { color: var(--accent-c); }
-    .policy-content h1 { font-size: 2.5rem; margin-bottom: 0.5rem; color: var(--t1); letter-spacing: -0.03em; text-align: center; }
-    .policy-content .last-updated { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--t3); margin-bottom: 3rem; display: block; text-align: center; }
-    .policy-content h2 { font-size: 1.25rem; color: var(--t1); margin: 2.5rem 0 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
-    .policy-content p, .policy-content li { font-size: 0.95rem; color: var(--t2); line-height: 1.7; margin-bottom: 1rem; }
-    .policy-content ul { padding-left: 1.5rem; margin-bottom: 1rem; }
-    .policy-content strong { color: var(--t1); }
-    .policy-content a { color: var(--accent-a); text-decoration: none; }
-    .policy-content a:hover { text-decoration: underline; }
-  </style>
+<script>
+  // Applies the stored theme and language before first paint.
+  (function () {
+    var root = document.documentElement;
+    try {
+      var theme = localStorage.getItem('mn:theme');
+      if (theme !== 'dark' && theme !== 'light') {
+        theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      root.dataset.theme = theme;
+      var lang = localStorage.getItem('mn:lang');
+      // English by default, whatever the browser locale says.
+      root.lang = lang === 'it' ? 'it' : 'en';
+    } catch (error) {
+      root.dataset.theme = 'dark';
+    }
+  })();
+</script>
+
+<link rel="preload" href="fonts/jetbrains-mono/jetbrains-mono-400.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="css/fonts.css" />
+<link rel="stylesheet" href="css/tokens.css" />
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/site.css" />
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 
-  <div id="prog"></div>
-  <div id="mouse-orb"></div>
-  <div style="position:fixed; inset:0; background:radial-gradient(circle at top right, rgba(124,58,237,0.05), transparent 50%); z-index:0"></div>
-
-  <nav id="nav">
-    <div class="nav-inner">
-      <a href="index.html" class="nav-logo">Mirco Negri</a>
-      <div class="nav-right">
-        <ul class="nav-links">
-          <li><a href="index.html#about" class="nav-a">About</a></li>
-          <li><a href="index.html#projects" class="nav-a">Projects</a></li>
-          <li><a href="index.html#education" class="nav-a">Education</a></li>
-          <li><a href="index.html#volunteer" class="nav-a">Volunteer</a></li>
-          <li><a href="index.html#contact" class="nav-a">Contact</a></li>
-        </ul>
-        <div class="nav-actions">
-          <button id="langBtn" class="nav-action-btn" aria-label="Cambia Lingua">IT</button>
-          <button id="themeBtn" class="nav-action-btn" aria-label="Cambia Tema"><i class="fa-solid fa-sun"></i></button>
-          <button id="mbtn" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
-        </div>
-      </div>
-    </div>
-    <div id="mmenu" class="hidden">
-      <ul>
-        <li><a href="index.html#about" class="nav-a">About</a></li>
-        <li><a href="index.html#projects" class="nav-a">Projects</a></li>
-        <li><a href="index.html#education" class="nav-a">Education</a></li>
-        <li><a href="index.html#volunteer" class="nav-a">Volunteer</a></li>
-        <li><a href="index.html#contact" class="nav-a">Contact</a></li>
-      </ul>
-    </div>
-  </nav>
-
-  <div class="text-page">
-    
-    <div class="app-header">
-      <img src="assets/lifeos-icon.png" alt="LifeOS Logo" class="app-logo" />
-      <p class="app-subtitle">Personal Operating System</p>
-    </div>
-    
-    <div class="policy-content">
-      <h1>Privacy Policy</h1>
-      <span class="last-updated" 
-            data-it="Ultimo aggiornamento: Luglio 2026" 
-            data-en="Last updated: July 2026">
-        Ultimo aggiornamento: Luglio 2026
-      </span>
-
-      <p data-it="Questa pagina descrive le modalità di gestione dell'applicazione mobile <strong>LifeOS</strong> in riferimento al trattamento dei dati personali degli utenti. L'app è stata progettata con un principio fondamentale: la tua privacy viene prima di tutto." 
-         data-en="This page describes how the <strong>LifeOS</strong> mobile application manages the processing of users' personal data. The app was designed with one fundamental principle: your privacy comes first.">
-        Questa pagina descrive le modalità di gestione dell'applicazione mobile <strong>LifeOS</strong> in riferimento al trattamento dei dati personali degli utenti. L'app è stata progettata con un principio fondamentale: la tua privacy viene prima di tutto.
-      </p>
-
-      <h2 data-it="1. Raccolta e utilizzo dei dati" data-en="1. Data Collection and Usage">1. Raccolta e utilizzo dei dati</h2>
-      <p data-it="<strong>L'App non raccoglie, non trasmette e non memorizza alcun dato personale su server esterni.</strong>" 
-         data-en="<strong>The App does not collect, transmit, or store any personal data on external servers.</strong>">
-        <strong>L'App non raccoglie, non trasmette e non memorizza alcun dato personale su server esterni.</strong>
-      </p>
-      <p data-it="LifeOS è un'applicazione offline (&quot;zero backend&quot;). Tutte le informazioni inserite nell'App (esami, finanze, task, abitudini e note) vengono salvate esclusivamente e localmente sulla memoria del tuo dispositivo. Lo sviluppatore non ha in alcun modo accesso ai tuoi dati." 
-         data-en="LifeOS is an offline application (&quot;zero backend&quot;). All information entered in the App (exams, finances, tasks, habits, and notes) is saved exclusively and locally on your device's storage. The developer has absolutely no access to your data.">
-        LifeOS è un'applicazione offline ("zero backend"). Tutte le informazioni inserite nell'App (esami, finanze, task, abitudini e note) vengono salvate esclusivamente e localmente sulla memoria del tuo dispositivo. Lo sviluppatore non ha in alcun modo accesso ai tuoi dati.
-      </p>
-
-      <h2 data-it="2. Condivisione con Terze Parti" data-en="2. Third-Party Sharing">2. Condivisione con Terze Parti</h2>
-      <p data-it="Poiché nessun dato lascia mai il tuo dispositivo, <strong>nessuna informazione viene condivisa, venduta o ceduta a terze parti</strong>. L'App non integra tracker pubblicitari, strumenti di analisi esterni o SDK di profilazione commerciale." 
-         data-en="Since no data ever leaves your device, <strong>no information is shared, sold, or transferred to third parties</strong>. The App does not integrate advertising trackers, external analytics tools, or commercial profiling SDKs.">
-        Poiché nessun dato lascia mai il tuo dispositivo, <strong>nessuna informazione viene condivisa, venduta o ceduta a terze parti</strong>. L'App non integra tracker pubblicitari, strumenti di analisi esterni o SDK di profilazione commerciale.
-      </p>
-
-      <h2 data-it="3. Autorizzazioni del Dispositivo" data-en="3. Device Permissions">3. Autorizzazioni del Dispositivo</h2>
-      <p data-it="Per funzionare correttamente, l'App potrebbe richiedere l'accesso a specifiche funzionalità del dispositivo (come l'archiviazione locale o le notifiche per i promemoria). Queste autorizzazioni sono utilizzate esclusivamente per le funzionalità interne dell'App e mai per raccogliere o trasmettere dati." 
-         data-en="To function properly, the App may require access to specific device features (such as local storage or notifications for reminders). These permissions are used exclusively for the App's internal functionality and never to collect or transmit data.">
-        Per funzionare correttamente, l'App potrebbe richiedere l'accesso a specifiche funzionalità del dispositivo (come l'archiviazione locale o le notifiche per i promemoria). Queste autorizzazioni sono utilizzate esclusivamente per le funzionalità interne dell'App e mai per raccogliere o trasmettere dati.
-      </p>
-
-      <h2 data-it="4. I tuoi Diritti e Cancellazione" data-en="4. Your Rights and Deletion">4. I tuoi Diritti e Cancellazione</h2>
-      <p data-it="Essendo tu l'unico detentore e gestore dei tuoi dati, hai il controllo totale su di essi. Puoi cancellare permanentemente tutte le informazioni inserite in LifeOS in qualsiasi momento:" 
-         data-en="Being the sole owner and manager of your data, you have total control over it. You can permanently delete all information entered in LifeOS at any time:">
-        Essendo tu l'unico detentore e gestore dei tuoi dati, hai il controllo totale su di essi. Puoi cancellare permanentemente tutte le informazioni inserite in LifeOS in qualsiasi momento:
-      </p>
-      <ul>
-        <li data-it="Eliminando i dati dell'applicazione dalle impostazioni del tuo dispositivo." data-en="By clearing the application data from your device settings.">Eliminando i dati dell'applicazione dalle impostazioni del tuo dispositivo.</li>
-        <li data-it="Disinstallando completamente l'App." data-en="By completely uninstalling the App.">Disinstallando completamente l'App.</li>
-      </ul>
-
-      <h2 data-it="5. Contatti" data-en="5. Contact">5. Contatti</h2>
-      <p data-it="Il titolare e sviluppatore dell'App è <strong>Mirco Negri</strong>.<br>In caso di domande o dubbi in merito a questa Privacy Policy o al funzionamento di LifeOS, puoi contattarmi via email all'indirizzo: <a href='mailto:mirconegri06@gmail.com'>mirconegri06@gmail.com</a>." 
-         data-en="The owner and developer of the App is <strong>Mirco Negri</strong>.<br>For any questions or concerns regarding this Privacy Policy or how LifeOS works, you can contact me via email at: <a href='mailto:mirconegri06@gmail.com'>mirconegri06@gmail.com</a>.">
-        Il titolare e sviluppatore dell'App è <strong>Mirco Negri</strong>.<br>
-        In caso di domande o dubbi in merito a questa Privacy Policy o al funzionamento di LifeOS, puoi contattarmi via email all'indirizzo: <a href="mailto:mirconegri06@gmail.com">mirconegri06@gmail.com</a>.
-      </p>
-
+<nav class="nav" aria-label="Primary">
+  <div class="wrap nav-inner">
+    <a class="nav-brand" href="index.html"><span class="sig" aria-hidden="true">&gt;&gt;</span> Mirco Negri</a>
+    <div class="nav-actions">
+      <button type="button" class="btn" data-lang-toggle aria-label="Switch to Italian">IT</button>
+      <button type="button" class="btn" data-theme-toggle aria-label="Switch to light theme">light</button>
     </div>
   </div>
+</nav>
 
-  <footer>
-    <p>© 2026 Mirco Negri</p>
-  </footer>
+<main id="main" class="wrap doc">
+  <header class="doc-head">
+    <p class="label" data-en="LifeOS - Android app" data-it="LifeOS - app Android">LifeOS - Android app</p>
+    <h1 class="doc-title">Privacy Policy</h1>
+    <p class="label" data-en="Last updated: July 2026" data-it="Ultimo aggiornamento: luglio 2026">Last updated: July 2026</p>
+  </header>
 
-  <script src="js/orb.js"></script>
-  <script src="js/ui.js"></script>
+  <div class="doc-app">
+    <img src="assets/lifeos-icon.png" alt="" width="72" height="72" />
+    <p class="label">Personal Operating System</p>
+  </div>
 
+  <div class="doc-body">
+    <p data-it="Questa pagina descrive le modalità di gestione dell'applicazione mobile <strong>LifeOS</strong> in riferimento al trattamento dei dati personali degli utenti. L'app è stata progettata con un principio fondamentale: la tua privacy viene prima di tutto."
+       data-en="This page describes how the <strong>LifeOS</strong> mobile application manages the processing of users' personal data. The app was designed with one fundamental principle: your privacy comes first.">
+      This page describes how the <strong>LifeOS</strong> mobile application manages the processing of users' personal data. The app was designed with one fundamental principle: your privacy comes first.
+    </p>
+
+    <h2 data-it="1. Raccolta e utilizzo dei dati" data-en="1. Data collection and usage">1. Data collection and usage</h2>
+    <p data-it="<strong>L'App non raccoglie, non trasmette e non memorizza alcun dato personale su server esterni.</strong>"
+       data-en="<strong>The App does not collect, transmit, or store any personal data on external servers.</strong>">
+      <strong>The App does not collect, transmit, or store any personal data on external servers.</strong>
+    </p>
+    <p data-it="LifeOS è un'applicazione offline (&quot;zero backend&quot;). Tutte le informazioni inserite nell'App (esami, finanze, task, abitudini e note) vengono salvate esclusivamente e localmente sulla memoria del tuo dispositivo. Lo sviluppatore non ha in alcun modo accesso ai tuoi dati."
+       data-en="LifeOS is an offline application (&quot;zero backend&quot;). All information entered in the App (exams, finances, tasks, habits, and notes) is saved exclusively and locally on your device's storage. The developer has absolutely no access to your data.">
+      LifeOS is an offline application ("zero backend"). All information entered in the App (exams, finances, tasks, habits, and notes) is saved exclusively and locally on your device's storage. The developer has absolutely no access to your data.
+    </p>
+
+    <h2 data-it="2. Condivisione con Terze Parti" data-en="2. Third-party sharing">2. Third-party sharing</h2>
+    <p data-it="Poiché nessun dato lascia mai il tuo dispositivo, <strong>nessuna informazione viene condivisa, venduta o ceduta a terze parti</strong>. L'App non integra tracker pubblicitari, strumenti di analisi esterni o SDK di profilazione commerciale."
+       data-en="Since no data ever leaves your device, <strong>no information is shared, sold, or transferred to third parties</strong>. The App does not integrate advertising trackers, external analytics tools, or commercial profiling SDKs.">
+      Since no data ever leaves your device, <strong>no information is shared, sold, or transferred to third parties</strong>. The App does not integrate advertising trackers, external analytics tools, or commercial profiling SDKs.
+    </p>
+
+    <h2 data-it="3. Autorizzazioni del Dispositivo" data-en="3. Device permissions">3. Device permissions</h2>
+    <p data-it="Per funzionare correttamente, l'App potrebbe richiedere l'accesso a specifiche funzionalità del dispositivo (come l'archiviazione locale o le notifiche per i promemoria). Queste autorizzazioni sono utilizzate esclusivamente per le funzionalità interne dell'App e mai per raccogliere o trasmettere dati."
+       data-en="To function properly, the App may require access to specific device features (such as local storage or notifications for reminders). These permissions are used exclusively for the App's internal functionality and never to collect or transmit data.">
+      To function properly, the App may require access to specific device features (such as local storage or notifications for reminders). These permissions are used exclusively for the App's internal functionality and never to collect or transmit data.
+    </p>
+
+    <h2 data-it="4. I tuoi Diritti e Cancellazione" data-en="4. Your rights and deletion">4. Your rights and deletion</h2>
+    <p data-it="Essendo tu l'unico detentore e gestore dei tuoi dati, hai il controllo totale su di essi. Puoi cancellare permanentemente tutte le informazioni inserite in LifeOS in qualsiasi momento:"
+       data-en="Being the sole owner and manager of your data, you have total control over it. You can permanently delete all information entered in LifeOS at any time:">
+      Being the sole owner and manager of your data, you have total control over it. You can permanently delete all information entered in LifeOS at any time:
+    </p>
+    <ul class="doc-list">
+      <li data-it="Eliminando i dati dell'applicazione dalle impostazioni del tuo dispositivo." data-en="By clearing the application data from your device settings.">By clearing the application data from your device settings.</li>
+      <li data-it="Disinstallando completamente l'App." data-en="By completely uninstalling the App.">By completely uninstalling the App.</li>
+    </ul>
+
+    <h2 data-it="5. Contatti" data-en="5. Contact">5. Contact</h2>
+    <p data-it="Il titolare e sviluppatore dell'App è <strong>Mirco Negri</strong>. In caso di domande o dubbi in merito a questa Privacy Policy o al funzionamento di LifeOS, puoi contattarmi via email all'indirizzo: <a class='link-line' href='mailto:mirconegri06@gmail.com'>mirconegri06@gmail.com</a>."
+       data-en="The owner and developer of the App is <strong>Mirco Negri</strong>. For any questions or concerns regarding this Privacy Policy or how LifeOS works, you can contact me via email at: <a class='link-line' href='mailto:mirconegri06@gmail.com'>mirconegri06@gmail.com</a>.">
+      The owner and developer of the App is <strong>Mirco Negri</strong>. For any questions or concerns regarding this Privacy Policy or how LifeOS works, you can contact me via email at: <a class="link-line" href="mailto:mirconegri06@gmail.com">mirconegri06@gmail.com</a>.
+    </p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap footer-bottom">
+    <p>Mirco Negri &copy; 2026</p>
+    <p><a class="link-line" href="index.html" data-en="Back to the site" data-it="Torna al sito">Back to the site</a></p>
+  </div>
+</footer>
+
+<script type="module" src="js/app.js"></script>
 </body>
 </html>

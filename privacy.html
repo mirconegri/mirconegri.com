@@ -1,164 +1,143 @@
 <!DOCTYPE html>
-<html lang="it">
+<html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Privacy Policy | Mirco Negri</title>
-  
-  <link rel="stylesheet" href="css/fonts.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#0a0b0c" />
+<title>Privacy Policy | Mirco Negri</title>
+<meta name="description" content="What mirconegri.com stores, what the contact form sends, and which third parties are involved." />
+<link rel="canonical" href="https://mirconegri.com/privacy.html" />
 
-  <link rel="stylesheet" href="css/tokens.css" />
-  <link rel="stylesheet" href="css/light-mode.css" />
-  <link rel="stylesheet" href="css/layout.css" />
-  <link rel="stylesheet" href="css/navbar.css" />
-  
-  <style>
-    .text-page { max-width: 800px; margin: 8rem auto 4rem; padding: 0 1.5rem; position: relative; z-index: 2; }
-    .back-btn { display: inline-flex; align-items: center; gap: 0.5rem; color: var(--accent-a); text-decoration: none; font-weight: 500; margin-bottom: 2rem; transition: color 0.2s; }
-    .back-btn:hover { color: var(--accent-c); }
-    .policy-content h1 { font-size: 2.5rem; margin-bottom: 0.5rem; color: var(--t1); letter-spacing: -0.03em; }
-    .policy-content .last-updated { font-family: 'JetBrains Mono', monospace; font-size: 0.75rem; color: var(--t3); margin-bottom: 3rem; display: block; }
-    .policy-content h2 { font-size: 1.25rem; color: var(--t1); margin: 2.5rem 0 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.5rem; }
-    .policy-content p, .policy-content li { font-size: 0.95rem; color: var(--t2); line-height: 1.7; margin-bottom: 1rem; }
-    .policy-content ul { padding-left: 1.5rem; margin-bottom: 1rem; }
-    .policy-content strong { color: var(--t1); }
-    .policy-content a { color: var(--accent-a); text-decoration: none; }
-    .policy-content a:hover { text-decoration: underline; }
-  </style>
+<script>
+  // Applies the stored theme and language before first paint.
+  (function () {
+    var root = document.documentElement;
+    try {
+      var theme = localStorage.getItem('mn:theme');
+      if (theme !== 'dark' && theme !== 'light') {
+        theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+      }
+      root.dataset.theme = theme;
+      var lang = localStorage.getItem('mn:lang');
+      // English by default, whatever the browser locale says.
+      root.lang = lang === 'it' ? 'it' : 'en';
+    } catch (error) {
+      root.dataset.theme = 'dark';
+    }
+  })();
+</script>
+
+<link rel="preload" href="fonts/jetbrains-mono/jetbrains-mono-400.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="css/fonts.css" />
+<link rel="stylesheet" href="css/tokens.css" />
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/site.css" />
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to content</a>
 
-  <div id="prog"></div>
-  <div id="mouse-orb"></div>
-  <div style="position:fixed; inset:0; background:radial-gradient(circle at top right, rgba(124,58,237,0.05), transparent 50%); z-index:0"></div>
-
-  <nav id="nav">
-    <div class="nav-inner">
-      <a href="index.html" class="nav-logo">Mirco Negri</a>
-      <div class="nav-right">
-        <ul class="nav-links">
-          <li><a href="index.html#about" class="nav-a">About</a></li>
-          <li><a href="index.html#projects" class="nav-a">Projects</a></li>
-          <li><a href="index.html#education" class="nav-a">Education</a></li>
-          <li><a href="index.html#volunteer" class="nav-a">Volunteer</a></li>
-          <li><a href="index.html#contact" class="nav-a">Contact</a></li>
-        </ul>
-        <div class="nav-actions">
-          <button id="langBtn" class="nav-action-btn" aria-label="Cambia Lingua">IT</button>
-          <button id="themeBtn" class="nav-action-btn" aria-label="Cambia Tema"><i class="fa-solid fa-sun"></i></button>
-          <button id="mbtn" aria-label="Menu"><i class="fa-solid fa-bars"></i></button>
-        </div>
-      </div>
-    </div>
-    <div id="mmenu" class="hidden">
-      <ul>
-        <li><a href="index.html#about" class="nav-a">About</a></li>
-        <li><a href="index.html#projects" class="nav-a">Projects</a></li>
-        <li><a href="index.html#education" class="nav-a">Education</a></li>
-        <li><a href="index.html#volunteer" class="nav-a">Volunteer</a></li>
-        <li><a href="index.html#contact" class="nav-a">Contact</a></li>
-      </ul>
-    </div>
-  </nav>
-
-  <div class="text-page">
-    <a href="index.html" class="back-btn" 
-       data-it="<i class='fa-solid fa-arrow-left'></i> Torna alla Home" 
-       data-en="<i class='fa-solid fa-arrow-left'></i> Back to Home">
-      <i class="fa-solid fa-arrow-left"></i> Torna alla Home
-    </a>
-    
-    <div class="policy-content">
-      <span class="last-updated" 
-            data-it="Ultimo aggiornamento: Luglio 2026" 
-            data-en="Last updated: July 2026">
-        Ultimo aggiornamento: Luglio 2026
-      </span>
-
-      <p data-it="Questa pagina descrive le modalità di gestione del sito <strong>mirconegri.com</strong> in riferimento al trattamento dei dati personali degli utenti che lo consultano e che interagiscono con il modulo di contatto. L'informativa è resa nel rispetto del GDPR (Regolamento UE 2016/679)." 
-         data-en="This page describes how the <strong>mirconegri.com</strong> website is managed regarding the processing of personal data of users who consult it and interact with the contact form. This privacy policy is provided in compliance with the GDPR (EU Regulation 2016/679).">
-        Questa pagina descrive le modalità di gestione del sito <strong>mirconegri.com</strong> in riferimento al trattamento dei dati personali degli utenti che lo consultano e che interagiscono con il modulo di contatto. L'informativa è resa nel rispetto del GDPR (Regolamento UE 2016/679).
-      </p>
-
-      <h2 data-it="1. Titolare del Trattamento" data-en="1. Data Controller">1. Titolare del Trattamento</h2>
-      <p data-it="Il titolare del trattamento dei dati è <strong>Mirco Negri</strong>.<br>Per qualsiasi domanda o richiesta relativa alla privacy, puoi contattarmi direttamente all'indirizzo email: <a href='https://mail.google.com/mail/?view=cm&fs=1&to=mirconegri06@gmail.com'>mirconegri06@gmail.com</a>." 
-         data-en="The data controller is <strong>Mirco Negri</strong>.<br>For any questions or privacy-related requests, you can contact me directly at: <a href='https://mail.google.com/mail/?view=cm&fs=1&to=mirconegri06@gmail.com'>mirconegri06@gmail.com</a>.">
-        Il titolare del trattamento dei dati è <strong>Mirco Negri</strong>.<br>
-        Per qualsiasi domanda o richiesta relativa alla privacy, puoi contattarmi direttamente all'indirizzo email: <a href="https://mail.google.com/mail/?view=cm&fs=1&to=mirconegri06@gmail.com" target="_blank" rel="noopener">mirconegri06@gmail.com</a>.
-      </p>
-
-      <h2 data-it="2. Quali dati raccolgo e perché" data-en="2. What data I collect and why">2. Quali dati raccolgo e perché</h2>
-      <p data-it="Quando utilizzi il modulo di contatto presente sul sito, ti viene richiesto di inserire:" 
-         data-en="When you use the contact form on the site, you are asked to provide:">
-        Quando utilizzi il modulo di contatto presente sul sito, ti viene richiesto di inserire:
-      </p>
-      <ul>
-        <li data-it="<strong>Nome:</strong> per sapere a chi mi sto rivolgendo." data-en="<strong>Name:</strong> to know who I am speaking to."><strong>Nome:</strong> per sapere a chi mi sto rivolgendo.</li>
-        <li data-it="<strong>Indirizzo Email:</strong> per poterti rispondere." data-en="<strong>Email Address:</strong> to be able to reply to you."><strong>Indirizzo Email:</strong> per poterti rispondere.</li>
-        <li data-it="<strong>Messaggio:</strong> il contenuto della tua richiesta." data-en="<strong>Message:</strong> the content of your request."><strong>Messaggio:</strong> il contenuto della tua richiesta.</li>
-      </ul>
-      <p data-it="Questi dati vengono raccolti <strong>esclusivamente</strong> con la finalità di ricevere la tua richiesta e poterti fornire una risposta. Non utilizzo i tuoi dati per newsletter, marketing o profilazione, e non li vendo a terzi." 
-         data-en="This data is collected <strong>exclusively</strong> for the purpose of receiving your request and providing a response. I do not use your data for newsletters, marketing, or profiling, and I do not sell it to third parties.">
-        Questi dati vengono raccolti <strong>esclusivamente</strong> con la finalità di ricevere la tua richiesta e poterti fornire una risposta. Non utilizzo i tuoi dati per newsletter, marketing o profilazione, e non li vendo a terzi.
-      </p>
-
-      <h2 data-it="3. Servizi di Terze Parti (Formspree)" data-en="3. Third-Party Services (Formspree)">3. Servizi di Terze Parti (Formspree)</h2>
-      <p data-it="Il sito è un contenitore statico e non possiede un database proprietario. Per gestire l'invio delle email tramite il modulo di contatto, mi affido a un servizio di terze parti chiamato <strong>Formspree</strong>." 
-         data-en="The site is a static container and does not have a proprietary database. To manage the sending of emails via the contact form, I rely on a third-party service called <strong>Formspree</strong>.">
-        Il sito è un contenitore statico e non possiede un database proprietario. Per gestire l'invio delle email tramite il modulo di contatto, mi affido a un servizio di terze parti chiamato <strong>Formspree</strong>.
-      </p>
-      <p data-it="Quando clicchi su &quot;Invia Messaggio&quot;, i dati che hai inserito vengono processati in modo sicuro dai server di Formspree, che si occupano di inoltrarli alla mia casella di posta elettronica personale. Per maggiori informazioni su come Formspree gestisce i dati, ti invito a consultare la loro <a href='https://formspree.io/legal/privacy-policy' target='_blank' rel='noopener'>Privacy Policy ufficiale</a>." 
-         data-en="When you click &quot;Send Message&quot;, the data you entered is securely processed by Formspree's servers, which forward it to my personal email inbox. For more information on how Formspree handles data, please consult their <a href='https://formspree.io/legal/privacy-policy' target='_blank' rel='noopener'>official Privacy Policy</a>.">
-        Quando clicchi su "Invia Messaggio", i dati che hai inserito vengono processati in modo sicuro dai server di Formspree, che si occupano di inoltrarli alla mia casella di posta elettronica personale. Per maggiori informazioni su come Formspree gestisce i dati, ti invito a consultare la loro <a href="https://formspree.io/legal/privacy-policy" target="_blank" rel="noopener">Privacy Policy ufficiale</a>.
-      </p>
-
-      <h2 data-it="4. Conservazione dei Dati" data-en="4. Data Retention">4. Conservazione dei Dati</h2>
-      <p data-it="I messaggi ricevuti (e i dati in essi contenuti) verranno conservati nella mia casella di posta personale per il tempo strettamente necessario a gestire la conversazione o adempiere ad eventuali obblighi di legge. Una volta esaurita la finalità del contatto, le email non più rilevanti verranno eliminate regolarmente." 
-         data-en="Received messages (and the data contained therein) will be kept in my personal inbox for the time strictly necessary to manage the conversation or fulfill any legal obligations. Once the purpose of the contact is exhausted, emails that are no longer relevant will be regularly deleted.">
-        I messaggi ricevuti (e i dati in essi contenuti) verranno conservati nella mia casella di posta personale per il tempo strettamente necessario a gestire la conversazione o adempiere ad eventuali obblighi di legge. Una volta esaurita la finalità del contatto, le email non più rilevanti verranno eliminate regolarmente.
-      </p>
-
-      <h2 data-it="5. I tuoi Diritti (GDPR)" data-en="5. Your Rights (GDPR)">5. I tuoi Diritti (GDPR)</h2>
-      <p data-it="In conformità al GDPR, hai in ogni momento il diritto di:" 
-         data-en="In accordance with the GDPR, you have the right at any time to:">
-        In conformità al GDPR, hai in ogni momento il diritto di:
-      </p>
-      <ul>
-        <li data-it="Richiedere l'accesso ai tuoi dati personali." data-en="Request access to your personal data.">Richiedere l'accesso ai tuoi dati personali.</li>
-        <li data-it="Richiedere la rettifica o la cancellazione degli stessi (diritto all'oblio)." data-en="Request their rectification or deletion (right to be forgotten).">Richiedere la rettifica o la cancellazione degli stessi (diritto all'oblio).</li>
-        <li data-it="Opporti al loro trattamento." data-en="Object to their processing.">Opporti al loro trattamento.</li>
-      </ul>
-      <p data-it="Per esercitare questi diritti, ti basta inviare una semplice email a <a href='https://mail.google.com/mail/?view=cm&fs=1&to=mirconegri06@gmail.com'>mirconegri06@gmail.com</a> e provvederò immediatamente a soddisfare la tua richiesta." 
-         data-en="To exercise these rights, simply send an email to <a href='https://mail.google.com/mail/?view=cm&fs=1&to=mirconegri06@gmail.com'>mirconegri06@gmail.com</a> and I will immediately process your request.">
-        Per esercitare questi diritti, ti basta inviare una semplice email a <a href="https://mail.google.com/mail/?view=cm&fs=1&to=mirconegri06@gmail.com" target="_blank" rel="noopener">mirconegri06@gmail.com</a> e provvederò immediatamente a soddisfare la tua richiesta.
-      </p>
-
-      <h2 data-it="6. Cookie e Tecnologie di Tracciamento" data-en="6. Cookies and Tracking Technologies">6. Cookie e Tecnologie di Tracciamento</h2>
-      <p data-it="Questo sito <strong>non utilizza cookie di profilazione, marketing o tracciamento</strong>, e non integra strumenti di analisi come Google Analytics. Per questo motivo non è presente alcun banner di consenso ai cookie." 
-         data-en="This site <strong>does not use profiling, marketing, or tracking cookies</strong>, and does not integrate analytics tools such as Google Analytics. For this reason, no cookie consent banner is present.">
-        Questo sito <strong>non utilizza cookie di profilazione, marketing o tracciamento</strong>, e non integra strumenti di analisi come Google Analytics. Per questo motivo non è presente alcun banner di consenso ai cookie.
-      </p>
-      <p data-it="L'unico dato salvato nel tuo browser è un'informazione temporanea in <strong>sessionStorage</strong> (non un cookie), usata esclusivamente per non ripetere l'animazione iniziale del sito se l'hai già vista nella stessa sessione di navigazione. Viene cancellata automaticamente alla chiusura della scheda e non viene mai condivisa con terzi." 
-         data-en="The only data saved in your browser is temporary information in <strong>sessionStorage</strong> (not a cookie), used exclusively to avoid repeating the site's opening animation if you've already seen it during the same browsing session. It is automatically deleted when the tab is closed and is never shared with third parties.">
-        L'unico dato salvato nel tuo browser è un'informazione temporanea in <strong>sessionStorage</strong> (non un cookie), usata esclusivamente per non ripetere l'animazione iniziale del sito se l'hai già vista nella stessa sessione di navigazione. Viene cancellata automaticamente alla chiusura della scheda e non viene mai condivisa con terzi.
-      </p>
-      <p data-it="Per la tipografia, i caratteri (Inter e JetBrains Mono) sono <strong>ospitati direttamente sul mio dominio</strong> e non vengono più caricati dai server di Google: nessun tuo dato, incluso l'indirizzo IP, viene quindi trasmesso a terzi per questo scopo." 
-         data-en="For typography, the typefaces (Inter and JetBrains Mono) are <strong>hosted directly on my domain</strong> and are no longer loaded from Google's servers: no data of yours, including your IP address, is therefore transmitted to third parties for this purpose.">
-        Per la tipografia, i caratteri (Inter e JetBrains Mono) sono <strong>ospitati direttamente sul mio dominio</strong> e non vengono più caricati dai server di Google: nessun tuo dato, incluso l'indirizzo IP, viene quindi trasmesso a terzi per questo scopo.
-      </p>
-      <p data-it="Il sito è ospitato e distribuito tramite <strong>Cloudflare</strong>, che fornisce servizi di hosting, CDN e protezione dagli attacchi informatici, elaborando tecnicamente il tuo indirizzo IP al solo scopo di erogare il sito in modo sicuro e affidabile. Per maggiori informazioni consulta la <a href='https://www.cloudflare.com/privacypolicy/' target='_blank' rel='noopener'>Privacy Policy di Cloudflare</a>." 
-         data-en="The site is hosted and delivered via <strong>Cloudflare</strong>, which provides hosting, CDN, and cyberattack protection services, technically processing your IP address solely to deliver the site securely and reliably. For more information, see <a href='https://www.cloudflare.com/privacypolicy/' target='_blank' rel='noopener'>Cloudflare's Privacy Policy</a>.">
-        Il sito è ospitato e distribuito tramite <strong>Cloudflare</strong>, che fornisce servizi di hosting, CDN e protezione dagli attacchi informatici, elaborando tecnicamente il tuo indirizzo IP al solo scopo di erogare il sito in modo sicuro e affidabile. Per maggiori informazioni consulta la <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Privacy Policy di Cloudflare</a>.
-      </p>
-
+<nav class="nav" aria-label="Primary">
+  <div class="wrap nav-inner">
+    <a class="nav-brand" href="index.html"><span class="sig" aria-hidden="true">&gt;&gt;</span> Mirco Negri</a>
+    <div class="nav-actions">
+      <button type="button" class="btn" data-lang-toggle aria-label="Switch to Italian">IT</button>
+      <button type="button" class="btn" data-theme-toggle aria-label="Switch to light theme">light</button>
     </div>
   </div>
+</nav>
 
-  <footer><p>© 2026 Mirco Negri</p></footer>
+<main id="main" class="wrap doc">
+  <header class="doc-head">
+    <p class="label" data-en="Legal" data-it="Note legali">Legal</p>
+    <h1 class="doc-title">Privacy Policy</h1>
+    <p class="label" data-en="Last updated: July 2026" data-it="Ultimo aggiornamento: luglio 2026">Last updated: July 2026</p>
+  </header>
 
-  <script src="js/orb.js"></script>
-  <script src="js/ui.js"></script>
+  <div class="doc-body">
+    <p data-it="Questa pagina descrive le modalità di gestione del sito <strong>mirconegri.com</strong> in riferimento al trattamento dei dati personali degli utenti che lo consultano e che interagiscono con il modulo di contatto. L'informativa è resa nel rispetto del GDPR (Regolamento UE 2016/679)."
+       data-en="This page describes how the <strong>mirconegri.com</strong> website is managed regarding the processing of personal data of users who consult it and interact with the contact form. This privacy policy is provided in compliance with the GDPR (EU Regulation 2016/679).">
+      This page describes how the <strong>mirconegri.com</strong> website is managed regarding the processing of personal data of users who consult it and interact with the contact form. This privacy policy is provided in compliance with the GDPR (EU Regulation 2016/679).
+    </p>
 
+    <h2 data-it="1. Titolare del Trattamento" data-en="1. Data Controller">1. Data Controller</h2>
+    <p data-it="Il titolare del trattamento dei dati è <strong>Mirco Negri</strong>. Per qualsiasi domanda o richiesta relativa alla privacy, puoi contattarmi direttamente all'indirizzo email: <a class='link-line' href='mailto:mirconegri06@gmail.com'>mirconegri06@gmail.com</a>."
+       data-en="The data controller is <strong>Mirco Negri</strong>. For any questions or privacy-related requests, you can contact me directly at: <a class='link-line' href='mailto:mirconegri06@gmail.com'>mirconegri06@gmail.com</a>.">
+      The data controller is <strong>Mirco Negri</strong>. For any questions or privacy-related requests, you can contact me directly at: <a class="link-line" href="mailto:mirconegri06@gmail.com">mirconegri06@gmail.com</a>.
+    </p>
+
+    <h2 data-it="2. Quali dati raccolgo e perché" data-en="2. What data I collect and why">2. What data I collect and why</h2>
+    <p data-it="Quando utilizzi il modulo di contatto presente sul sito, ti viene richiesto di inserire:"
+       data-en="When you use the contact form on the site, you are asked to provide:">
+      When you use the contact form on the site, you are asked to provide:
+    </p>
+    <ul class="doc-list">
+      <li data-it="<strong>Nome:</strong> per sapere a chi mi sto rivolgendo." data-en="<strong>Name:</strong> to know who I am speaking to."><strong>Name:</strong> to know who I am speaking to.</li>
+      <li data-it="<strong>Indirizzo Email:</strong> per poterti rispondere." data-en="<strong>Email address:</strong> to be able to reply to you."><strong>Email address:</strong> to be able to reply to you.</li>
+      <li data-it="<strong>Messaggio:</strong> il contenuto della tua richiesta." data-en="<strong>Message:</strong> the content of your request."><strong>Message:</strong> the content of your request.</li>
+    </ul>
+    <p data-it="Questi dati vengono raccolti <strong>esclusivamente</strong> con la finalità di ricevere la tua richiesta e poterti fornire una risposta. Non utilizzo i tuoi dati per newsletter, marketing o profilazione, e non li vendo a terzi."
+       data-en="This data is collected <strong>exclusively</strong> for the purpose of receiving your request and providing a response. I do not use your data for newsletters, marketing, or profiling, and I do not sell it to third parties.">
+      This data is collected <strong>exclusively</strong> for the purpose of receiving your request and providing a response. I do not use your data for newsletters, marketing, or profiling, and I do not sell it to third parties.
+    </p>
+
+    <h2 data-it="3. Servizi di Terze Parti (Formspree)" data-en="3. Third-party services (Formspree)">3. Third-party services (Formspree)</h2>
+    <p data-it="Il sito è un contenitore statico e non possiede un database proprietario. Per gestire l'invio delle email tramite il modulo di contatto, mi affido a un servizio di terze parti chiamato <strong>Formspree</strong>."
+       data-en="The site is a static container and does not have a proprietary database. To manage the sending of emails via the contact form, I rely on a third-party service called <strong>Formspree</strong>.">
+      The site is a static container and does not have a proprietary database. To manage the sending of emails via the contact form, I rely on a third-party service called <strong>Formspree</strong>.
+    </p>
+    <p data-it="Quando clicchi su &quot;Invia&quot;, i dati che hai inserito vengono processati dai server di Formspree, che si occupano di inoltrarli alla mia casella di posta personale. Per maggiori informazioni su come Formspree gestisce i dati, consulta la loro <a class='link-line' href='https://formspree.io/legal/privacy-policy' target='_blank' rel='noopener'>Privacy Policy ufficiale</a>."
+       data-en="When you click &quot;Send&quot;, the data you entered is processed by Formspree's servers, which forward it to my personal email inbox. For more information on how Formspree handles data, see their <a class='link-line' href='https://formspree.io/legal/privacy-policy' target='_blank' rel='noopener'>official Privacy Policy</a>.">
+      When you click "Send", the data you entered is processed by Formspree's servers, which forward it to my personal email inbox. For more information on how Formspree handles data, see their <a class="link-line" href="https://formspree.io/legal/privacy-policy" target="_blank" rel="noopener">official Privacy Policy</a>.
+    </p>
+
+    <h2 data-it="4. Conservazione dei Dati" data-en="4. Data retention">4. Data retention</h2>
+    <p data-it="I messaggi ricevuti (e i dati in essi contenuti) restano nella mia casella di posta personale per il tempo necessario a gestire la conversazione o ad adempiere a eventuali obblighi di legge. Esaurita la finalità del contatto, le email non più rilevanti vengono eliminate."
+       data-en="Received messages (and the data they contain) stay in my personal inbox for as long as needed to handle the conversation or meet legal obligations. Once the purpose of the contact is over, emails that are no longer relevant are deleted.">
+      Received messages (and the data they contain) stay in my personal inbox for as long as needed to handle the conversation or meet legal obligations. Once the purpose of the contact is over, emails that are no longer relevant are deleted.
+    </p>
+
+    <h2 data-it="5. I tuoi Diritti (GDPR)" data-en="5. Your rights (GDPR)">5. Your rights (GDPR)</h2>
+    <p data-it="In conformità al GDPR, hai in ogni momento il diritto di:"
+       data-en="In accordance with the GDPR, you have the right at any time to:">
+      In accordance with the GDPR, you have the right at any time to:
+    </p>
+    <ul class="doc-list">
+      <li data-it="Richiedere l'accesso ai tuoi dati personali." data-en="Request access to your personal data.">Request access to your personal data.</li>
+      <li data-it="Richiedere la rettifica o la cancellazione degli stessi (diritto all'oblio)." data-en="Request their rectification or deletion (right to be forgotten).">Request their rectification or deletion (right to be forgotten).</li>
+      <li data-it="Opporti al loro trattamento." data-en="Object to their processing.">Object to their processing.</li>
+    </ul>
+    <p data-it="Per esercitare questi diritti ti basta inviare una email a <a class='link-line' href='mailto:mirconegri06@gmail.com'>mirconegri06@gmail.com</a>."
+       data-en="To exercise these rights, just send an email to <a class='link-line' href='mailto:mirconegri06@gmail.com'>mirconegri06@gmail.com</a>.">
+      To exercise these rights, just send an email to <a class="link-line" href="mailto:mirconegri06@gmail.com">mirconegri06@gmail.com</a>.
+    </p>
+
+    <h2 data-it="6. Cookie e Tecnologie di Tracciamento" data-en="6. Cookies and tracking technologies">6. Cookies and tracking technologies</h2>
+    <p data-it="Questo sito <strong>non utilizza cookie di profilazione, marketing o tracciamento</strong> e non integra strumenti di analisi come Google Analytics. Per questo motivo non c'è nessun banner di consenso ai cookie."
+       data-en="This site <strong>does not use profiling, marketing, or tracking cookies</strong> and does not integrate analytics tools such as Google Analytics. That is why there is no cookie consent banner.">
+      This site <strong>does not use profiling, marketing, or tracking cookies</strong> and does not integrate analytics tools such as Google Analytics. That is why there is no cookie consent banner.
+    </p>
+    <p data-it="L'unico dato che il sito salva nel tuo browser è la scelta di <strong>tema e lingua</strong>, memorizzata in localStorage con le chiavi <code>mn:theme</code> e <code>mn:lang</code>. Resta sul tuo dispositivo, non viene inviata a nessun server e sparisce quando cancelli i dati del browser."
+       data-en="The only data the site saves in your browser is your <strong>theme and language choice</strong>, stored in localStorage under the keys <code>mn:theme</code> and <code>mn:lang</code>. It stays on your device, is never sent to any server, and disappears when you clear your browser data.">
+      The only data the site saves in your browser is your <strong>theme and language choice</strong>, stored in localStorage under the keys <code>mn:theme</code> and <code>mn:lang</code>. It stays on your device, is never sent to any server, and disappears when you clear your browser data.
+    </p>
+    <p data-it="Per la tipografia, i caratteri (Inter e JetBrains Mono) sono <strong>ospitati direttamente sul mio dominio</strong> e non vengono caricati dai server di Google: nessun dato, incluso il tuo indirizzo IP, viene trasmesso a terzi per questo scopo."
+       data-en="For typography, the typefaces (Inter and JetBrains Mono) are <strong>hosted directly on my domain</strong> and are not loaded from Google's servers: no data of yours, including your IP address, is transmitted to third parties for this purpose.">
+      For typography, the typefaces (Inter and JetBrains Mono) are <strong>hosted directly on my domain</strong> and are not loaded from Google's servers: no data of yours, including your IP address, is transmitted to third parties for this purpose.
+    </p>
+    <p data-it="Il sito è ospitato e distribuito tramite <strong>Cloudflare</strong>, che fornisce hosting, CDN e protezione dagli attacchi, elaborando tecnicamente il tuo indirizzo IP al solo scopo di erogare il sito in modo sicuro e affidabile. Per maggiori informazioni consulta la <a class='link-line' href='https://www.cloudflare.com/privacypolicy/' target='_blank' rel='noopener'>Privacy Policy di Cloudflare</a>."
+       data-en="The site is hosted and delivered via <strong>Cloudflare</strong>, which provides hosting, CDN, and attack protection services, technically processing your IP address solely to deliver the site securely and reliably. For more information, see <a class='link-line' href='https://www.cloudflare.com/privacypolicy/' target='_blank' rel='noopener'>Cloudflare's Privacy Policy</a>.">
+      The site is hosted and delivered via <strong>Cloudflare</strong>, which provides hosting, CDN, and attack protection services, technically processing your IP address solely to deliver the site securely and reliably. For more information, see <a class="link-line" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare's Privacy Policy</a>.
+    </p>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap footer-bottom">
+    <p>Mirco Negri &copy; 2026</p>
+    <p><a class="link-line" href="index.html" data-en="Back to the site" data-it="Torna al sito">Back to the site</a></p>
+  </div>
+</footer>
+
+<script type="module" src="js/app.js"></script>
 </body>
 </html>

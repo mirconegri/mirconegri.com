@@ -29,7 +29,7 @@ export function otherTheme(theme: Theme): Theme {
 export function applyTheme(root: HTMLElement, theme: Theme): void {
   root.dataset.theme = theme;
   const meta = select<HTMLMetaElement>('meta[name="theme-color"]');
-  if (meta) meta.content = theme === 'dark' ? '#08090b' : '#f3f1ec';
+  if (meta) meta.content = theme === 'dark' ? '#0a0b0c' : '#f4f2ec';
 }
 
 /** Resolves the theme the inline head script already applied, then wires the toggle. */
@@ -43,7 +43,12 @@ export function initTheme(): Theme {
 
   const button = select<HTMLButtonElement>('[data-theme-toggle]');
   if (button) {
-    const sync = () => button.setAttribute('aria-label', `Switch to ${otherTheme(document.documentElement.dataset.theme as Theme)} theme`);
+    const sync = () => {
+      const next = otherTheme(document.documentElement.dataset.theme as Theme);
+      // The button names the theme it switches to, like the language toggle.
+      button.textContent = next;
+      button.setAttribute('aria-label', `Switch to ${next} theme`);
+    };
     sync();
     on(button, 'click', () => {
       const next = otherTheme(document.documentElement.dataset.theme as Theme);

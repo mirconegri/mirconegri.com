@@ -1,5 +1,4 @@
 import { fileURLToPath } from 'node:url';
-import react from '@vitejs/plugin-react';
 import { defineConfig } from 'vite';
 
 const root = fileURLToPath(new URL('.', import.meta.url));
@@ -8,7 +7,6 @@ const root = fileURLToPath(new URL('.', import.meta.url));
 // bundle into js/ instead of a hashed dist/ tree.
 export default defineConfig({
   root,
-  plugins: [react()],
   define: {
     'process.env.NODE_ENV': JSON.stringify('production'),
   },
@@ -17,15 +15,10 @@ export default defineConfig({
     emptyOutDir: true,
     target: 'es2022',
     sourcemap: false,
-    // The vendored component styles are emitted as one extra sheet next to the bundle.
     lib: {
-      entry: fileURLToPath(new URL('./src/main.tsx', import.meta.url)),
+      entry: fileURLToPath(new URL('./src/main.ts', import.meta.url)),
       formats: ['es'],
       fileName: () => 'app.js',
-      cssFileName: 'react-bits',
-    },
-    rollupOptions: {
-      output: { inlineDynamicImports: true },
     },
   },
 });

@@ -3,11 +3,11 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="theme-color" content="#08090b" />
-<title>Mirco Negri — Computer Science, software, service</title>
-<meta name="description" content="Mirco Negri — computer science student in Trento. Software built from concrete problems, volunteer service, and the places in between." />
+<meta name="theme-color" content="#0a0b0c" />
+<title>Mirco Negri - Computer Science student in Trento</title>
+<meta name="description" content="Mirco Negri, computer science student in Trento. Small software for real annoyances, plus scouting and volunteering." />
 <meta property="og:title" content="Mirco Negri" />
-<meta property="og:description" content="Computer science student in Trento. Software built from concrete problems, volunteer service, and the places in between." />
+<meta property="og:description" content="Computer science student in Trento. Small software for real annoyances, plus scouting and volunteering." />
 <meta property="og:url" content="https://mirconegri.com" />
 <meta property="og:type" content="website" />
 <link rel="canonical" href="https://mirconegri.com/" />
@@ -16,7 +16,6 @@
   // Applies the stored theme and language before first paint.
   (function () {
     var root = document.documentElement;
-    root.classList.add('js');
     try {
       var theme = localStorage.getItem('mn:theme');
       if (theme !== 'dark' && theme !== 'light') {
@@ -24,749 +23,518 @@
       }
       root.dataset.theme = theme;
       var lang = localStorage.getItem('mn:lang');
-      if (lang !== 'en' && lang !== 'it') {
-        lang = (navigator.language || 'en').toLowerCase().indexOf('it') === 0 ? 'it' : 'en';
-      }
-      root.lang = lang;
+      // English by default, whatever the browser locale says.
+      root.lang = lang === 'it' ? 'it' : 'en';
     } catch (error) {
       root.dataset.theme = 'dark';
     }
   })();
 </script>
 
-<link rel="preload" href="fonts/instrument-serif/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="fonts/jetbrains-mono/jetbrains-mono-400.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="css/fonts.css" />
 <link rel="stylesheet" href="css/tokens.css" />
 <link rel="stylesheet" href="css/base.css" />
-<link rel="stylesheet" href="css/motion.css" />
-<link rel="stylesheet" href="js/react-bits.css" />
-<link rel="stylesheet" href="css/components.css" />
-<link rel="stylesheet" href="css/sections.css" />
+<link rel="stylesheet" href="css/site.css" />
 </head>
 <body>
-
 <a class="skip-link" href="#main">Skip to content</a>
 
-<canvas class="strata-canvas" data-strata aria-hidden="true"></canvas>
-<div class="strata-fallback" aria-hidden="true"></div>
-
 <nav class="nav" aria-label="Primary">
-  <div class="nav-inner">
-    <a class="nav-brand" href="#ground" data-palette-nav data-palette-group="Sheets" data-palette-label="Ground" data-palette-hint="Sheet 00">
-      Mirco Negri
-      <span class="label" data-en="Section drawing" data-it="Sezione">Section drawing</span>
-    </a>
-
+  <div class="wrap nav-inner">
+    <a class="nav-brand" href="#ground"><span class="sig" aria-hidden="true">&gt;&gt;</span> Mirco Negri</a>
     <ul class="nav-links">
-      <li><a class="nav-link" href="#strata" data-palette-nav data-palette-group="Sheets" data-palette-label="About" data-palette-hint="Sheet 01" data-en="About" data-it="Chi sono">About</a></li>
-      <li><a class="nav-link" href="#works" data-palette-nav data-palette-group="Sheets" data-palette-label="Works" data-palette-hint="Sheet 02" data-en="Works" data-it="Progetti">Works</a></li>
-      <li><a class="nav-link" href="#training" data-palette-nav data-palette-group="Sheets" data-palette-label="Training" data-palette-hint="Sheet 03" data-en="Training" data-it="Formazione">Training</a></li>
-      <li><a class="nav-link" href="#service" data-palette-nav data-palette-group="Sheets" data-palette-label="Service" data-palette-hint="Sheet 04" data-en="Service" data-it="Servizio">Service</a></li>
-      <li><a class="nav-link" href="#terrain" data-palette-nav data-palette-group="Sheets" data-palette-label="Terrain" data-palette-hint="Sheet 05" data-en="Terrain" data-it="Territorio">Terrain</a></li>
-      <li><a class="nav-link" href="#contact" data-palette-nav data-palette-group="Sheets" data-palette-label="Contact" data-palette-hint="Sheet 06" data-en="Contact" data-it="Contatti">Contact</a></li>
+      <li><a href="#about" data-en="About" data-it="Chi sono">About</a></li>
+      <li><a href="#work" data-en="Work" data-it="Progetti">Work</a></li>
+      <li><a href="#path" data-en="Path" data-it="Percorso">Path</a></li>
+      <li><a href="#service" data-en="Service" data-it="Volontariato">Service</a></li>
+      <li><a href="#places" data-en="Places" data-it="Luoghi">Places</a></li>
+      <li><a href="#contact" data-en="Contact" data-it="Contatti">Contact</a></li>
     </ul>
-
     <div class="nav-actions">
-      <div data-island="magnet" data-label="Search the site">
-        <button type="button" class="icon-btn" data-palette-open aria-label="Search the site"><span aria-hidden="true">⌘K</span></button>
-      </div>
-      <button type="button" class="icon-btn" data-lang-toggle>IT</button>
-      <button type="button" class="icon-btn" data-theme-toggle aria-label="Switch theme"><span aria-hidden="true">◐</span></button>
+      <button type="button" class="btn" data-lang-toggle aria-label="Switch to Italian">IT</button>
+      <button type="button" class="btn" data-theme-toggle aria-label="Switch to light theme">light</button>
     </div>
   </div>
-  <div class="nav-progress" data-nav-progress></div>
 </nav>
 
-<main class="page" id="main">
+<main id="main">
 
-  <!-- 00 — ground -->
-  <section class="hero" id="ground" data-sheet>
-    <p class="label" data-en="Sheet 00 — Ground" data-it="Tavola 00 — Suolo">Sheet 00 — Ground</p>
-
-    <div data-island="hero-name" data-text-en="Mirco Negri" data-text-it="Mirco Negri">
-      <h1 class="hero-name">Mirco Negri</h1>
-    </div>
-
-    <div data-island="hero-role"
-         data-lead-en="Computer science student in Trento. I build"
-         data-lead-it="Studente di informatica a Trento. Costruisco"
-         data-words-en="tools that save someone time|software for real problems|bots for my residence|things I want to understand"
-         data-words-it="strumenti che fanno risparmiare tempo|software per problemi reali|bot per il mio studentato|cose che voglio capire">
-      <p class="hero-role">Computer science student in Trento. I build tools that save someone time.</p>
-    </div>
-
-    <div class="hero-foot">
-      <p class="lead measure" data-en="Most of what I make starts from an annoyance worth removing: a paper booking sheet, a camp menu to plan, a part to inspect. I study how the machine works, then build the smallest thing that fixes it."
-         data-it="Quasi tutto quello che costruisco nasce da un fastidio da togliere: un foglio di prenotazione, un menu da pianificare, un pezzo da ispezionare. Studio come funziona la macchina, poi costruisco la cosa più piccola che risolve il problema.">
-        Most of what I make starts from an annoyance worth removing: a paper booking sheet, a camp menu to plan, a part to inspect.
-      </p>
-
-      <div class="stack--tight">
-        <a class="btn" href="assets/CV_Mirco_Negri.pdf" target="_blank" rel="noopener" data-palette-link data-palette-group="Files" data-palette-hint="PDF" data-palette-label="Download CV">
-          <span data-en="Download CV" data-it="Scarica il CV">Download CV</span> <span aria-hidden="true">↓</span>
-        </a>
-        <p class="hero-cue"><span aria-hidden="true"></span><span data-en="Scroll" data-it="Scorri">Scroll</span></p>
+  <section class="hero" id="ground">
+    <div class="wrap hero-inner">
+      <div class="hero-text">
+        <p class="label" data-en="Computer science student, Trento" data-it="Studente di informatica, Trento">Computer science student, Trento</p>
+        <h1 class="hero-name">Mirco Negri</h1>
+        <p class="hero-lead" data-en="I study computer science in Trento. Most of the software here started as a small annoyance I wanted gone. The rest of my week goes to scouting and volunteering." data-it="Studio informatica a Trento. Quasi tutto il software che c'è qui è nato da un fastidio che volevo togliermi. Il resto della settimana va allo scouting e al volontariato.">I study computer science in Trento. Most of the software here started as a small annoyance I wanted gone. The rest of my week goes to scouting and volunteering.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="assets/CV_Mirco_Negri.pdf" download><span data-en="Download the CV" data-it="Scarica il CV">Download the CV</span> <span aria-hidden="true">[v]</span></a>
+          <a class="btn" href="#contact" data-en="Get in touch" data-it="Scrivimi">Get in touch</a>
+        </div>
       </div>
+      <pre class="art hero-art" aria-hidden="true">.                .                .                .
+   .                .                .                .
+:     .            :   .::              .  :::           .    ::
+::::::  ::        :::: :::::          ::: :::::       ::   :::::
+::::::::::: .    :::::::::::::    :::::::::::::      :::::::::::
++++:::::::::  :::::::+:+::::::: .::::::::::+++::::: ::::::::::::
+++++::::::::::::::::++++++::::::::::::::::+++++:::::::::::::::::
++++++:::::::::+++++++++++++++::::::++++::++++++++++:::::+++:::++
+##++++++::::++++++++++++++++++::::++++++++++++++++++:::+++++++++
+###+++++++++++++++++++++####+++++++####+++++++++++++++++++++++##
+%%%#++##++++##+++++++++##%%###++++##%%##+++++++++###+++########%*
+***%###########+++++####%**%######%%**%##+++++++##%#####%##%#%%*
++++*%%%%%%%%%%##+++###%%*++*%%%##%**++*%#####++##%*%%#%%*%%*%**+
+:::+**********%####%%%**+::+***%%*++::+*%#######%*+**%**+**+*++:
+...:++++++++++*%##%***++:..:+++**+::..:+*%%%%%%%*+:++*++:++:+::.
+   .::::::::::+*%%*+++::.  .:::++:..  .:+*******+:.::+::.::.:..
+    ..........:+**+:::..    ...::.     .:+++++++:. ..:.. .. .
+              .:++:...         ..       .:::::::.    .</pre>
     </div>
   </section>
 
-  <!-- 01 — strata -->
-  <section class="sheet strata-sheet" id="strata" data-sheet>
-    <div class="sheet-inner">
-      <div class="sheet-index">
-        <span class="sheet-num">01</span>
-        <span class="sheet-name" data-en="Strata" data-it="Strati">Strata</span>
-      </div>
-
-      <div class="stack">
+  <section class="sheet" id="about">
+    <div class="wrap sheet-inner">
+      <p class="sheet-tag"><span class="idx">[01]</span> <span class="label" data-en="About" data-it="Chi sono">About</span></p>
+      <div class="sheet-body">
         <div class="sheet-head">
-          <h2 class="sheet-title" data-reveal="mask" data-en="Who I am" data-it="Chi sono">Who I am</h2>
-          <p class="sheet-note" data-reveal data-en="A core sample, not a summary: what I studied, what I build, and what I do when neither of those is happening."
-             data-it="Un carotaggio, non un riassunto: cosa ho studiato, cosa costruisco e cosa faccio quando non sto facendo nessuna delle due.">
-            A core sample, not a summary: what I studied, what I build, and what I do when neither of those is happening.
-          </p>
+          <h2 data-en="About" data-it="Chi sono">About</h2>
+          <p class="sheet-note" data-en="Second year of computer science in Trento. Before that: scouting, and a few years of teaching digital skills." data-it="Secondo anno di informatica a Trento. Prima: scout, e qualche anno a insegnare competenze digitali.">Second year of computer science in Trento. Before that: scouting, and a few years of teaching digital skills.</p>
         </div>
 
-        <div class="strata-caption" data-island="about">
-          <div class="prose">
-            <p data-en="I study computer science at the University of Trento because I want to know <strong>how things work</strong>, not only how to use them."
-               data-it="Studio informatica all'Università di Trento perché voglio capire <strong>come funzionano le cose</strong>, non solo usarle.">
-              I study computer science at the University of Trento because I want to know <strong>how things work</strong>, not only how to use them.
-            </p>
-            <p data-en="That usually turns into software nobody asked for and somebody needed: a Telegram bot that replaced the laundry booking sheet in my residence, a planner that turns a scout camp into a menu and a shopping list, a pipeline that checks machined parts on a conveyor."
-               data-it="Il più delle volte diventa software che nessuno ha chiesto e qualcuno aveva bisogno: un bot Telegram che ha sostituito il foglio delle prenotazioni delle lavatrici nel mio studentato, un pianificatore che trasforma un campo scout in un menu e una lista della spesa, una pipeline che controlla pezzi meccanici su un nastro.">
-              That usually turns into software nobody asked for and somebody needed: a Telegram bot that replaced the laundry booking sheet in my residence, a planner that turns a scout camp into a menu and a shopping list, a pipeline that checks machined parts on a conveyor.
-            </p>
-            <p data-en="Besides university I teach computer science in <strong>digital inclusion</strong> programmes. Explaining a machine to someone who has never trusted one is a different craft from programming it, and I think it made me a better developer."
-               data-it="Oltre all'università insegno informatica in percorsi di <strong>inclusione digitale</strong>. Spiegare una macchina a chi non se n'è mai fidato è un mestiere diverso dal programmarla, e credo mi abbia reso un programmatore migliore.">
-              Besides university I teach computer science in <strong>digital inclusion</strong> programmes. Explaining a machine to someone who has never trusted one is a different craft from programming it, and I think it made me a better developer.
-            </p>
-            <p data-en="The rest of my time goes to voluntary service — first aid, food distribution, and fourteen years of scouting — plus music and whatever I decided to learn this month."
-               data-it="Il resto del tempo va al volontariato — primo soccorso, distribuzione di alimenti e quattordici anni di scout — più la musica e qualunque cosa abbia deciso di imparare questo mese.">
-              The rest of my time goes to voluntary service — first aid, food distribution, and fourteen years of scouting — plus music and whatever I decided to learn this month.
-            </p>
-          </div>
+        <div class="prose">
+          <p data-en="I am in the second year of a computer science degree at the University of Trento. I like the part where you have to understand how a system works before you can change it." data-it="Sono al secondo anno di informatica all'Università di Trento. Mi piace la parte in cui devi capire come funziona una cosa prima di poterla cambiare.">I am in the second year of a computer science degree at the University of Trento. I like the part where you have to understand how a system works before you can change it.</p>
+          <p data-en="Most of what I build starts from a problem I keep running into: the laundry rota at camp, meals for forty people, a pile of parts to inspect. Small tools, used by a few people, that do one thing properly." data-it="Quasi tutto quello che costruisco parte da un problema che continuo a incontrare: i turni in lavanderia al campo, i pasti per quaranta persone, una pila di pezzi da controllare. Strumenti piccoli, usati da poche persone, che fanno una cosa bene.">Most of what I build starts from a problem I keep running into: the laundry rota at camp, meals for forty people, a pile of parts to inspect. Small tools, used by a few people, that do one thing properly.</p>
+          <p data-en="Outside university I teach basic digital skills to people who are new to computers, and I volunteer with local organisations." data-it="Fuori dall'università insegno competenze digitali di base a chi è alle prime armi con il computer, e faccio volontariato con associazioni del territorio.">Outside university I teach basic digital skills to people who are new to computers, and I volunteer with local organisations.</p>
         </div>
 
-        <div data-island="stats">
-          <ul class="stats">
-            <li data-stat data-value="15" data-suffix="" data-label-en="Projects built" data-label-it="Progetti costruiti"><span class="stat-value">15</span><span class="label">Projects built</span></li>
-            <li data-stat data-value="14" data-suffix="" data-label-en="Years in scouting" data-label-it="Anni di scout"><span class="stat-value">14</span><span class="label">Years in scouting</span></li>
-            <li data-stat data-value="26" data-suffix="" data-label-en="Places on the map" data-label-it="Luoghi sulla mappa"><span class="stat-value">26</span><span class="label">Places on the map</span></li>
-            <li data-stat data-value="5" data-suffix="" data-label-en="Service organisations" data-label-it="Associazioni di servizio"><span class="stat-value">5</span><span class="label">Service organisations</span></li>
+        <ul class="stats">
+          <li>
+            <span class="stat-value">15</span>
+            <span class="label" data-en="Projects built" data-it="Progetti costruiti">Projects built</span>
+          </li>
+          <li>
+            <span class="stat-value">14</span>
+            <span class="label" data-en="Years in scouting" data-it="Anni di scout">Years in scouting</span>
+          </li>
+          <li>
+            <span class="stat-value">26</span>
+            <span class="label" data-en="Places on the map" data-it="Luoghi sulla mappa">Places on the map</span>
+          </li>
+          <li>
+            <span class="stat-value">5</span>
+            <span class="label" data-en="Service organisations" data-it="Associazioni di servizio">Service organisations</span>
+          </li>
+        </ul>
+
+        <div class="stack">
+          <p class="label" data-en="Languages" data-it="Linguaggi">Languages</p>
+          <ul class="chips">
+            <li class="chip">C</li>
+            <li class="chip">C++</li>
+            <li class="chip">Java</li>
+            <li class="chip">SML</li>
+            <li class="chip">Python</li>
+            <li class="chip">TypeScript</li>
+            <li class="chip">Kotlin</li>
+            <li class="chip">SQL</li>
+            <li class="chip">LaTeX</li>
           </ul>
         </div>
 
-        <div class="split">
-          <div class="stack--tight">
-            <p class="label" data-en="Languages" data-it="Linguaggi">Languages</p>
-            <div class="chip-row">
-              <span class="chip">C</span><span class="chip">C++</span><span class="chip">Java</span>
-              <span class="chip">SML</span><span class="chip">Python</span><span class="chip">TypeScript</span>
-              <span class="chip">Kotlin</span><span class="chip">SQL</span><span class="chip">LaTeX</span>
-            </div>
-          </div>
-          <div class="stack--tight">
-            <p class="label" data-en="Areas" data-it="Ambiti">Areas</p>
-            <div class="chip-row">
-              <span class="chip" data-en="Machine learning" data-it="Machine learning">Machine learning</span>
-              <span class="chip" data-en="Big data" data-it="Big data">Big data</span>
-              <span class="chip" data-en="Mobile" data-it="Mobile">Mobile</span>
-              <span class="chip" data-en="Systems" data-it="Sistemi">Systems</span>
-              <span class="chip">Git</span><span class="chip">Linux</span>
-            </div>
-          </div>
+        <div class="stack">
+          <p class="label" data-en="Also" data-it="Inoltre">Also</p>
+          <ul class="chips">
+            <li class="chip" data-en="Machine learning" data-it="Machine learning">Machine learning</li>
+            <li class="chip" data-en="Big data" data-it="Big data">Big data</li>
+            <li class="chip" data-en="Mobile" data-it="Mobile">Mobile</li>
+            <li class="chip" data-en="Systems" data-it="Sistemi">Systems</li>
+            <li class="chip">Git</li>
+            <li class="chip">Linux</li>
+          </ul>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 02 — works -->
-  <section class="sheet sheet--opaque" id="works" data-sheet>
-    <div class="sheet-inner">
-      <div class="sheet-index">
-        <span class="sheet-num">02</span>
-        <span class="sheet-name" data-en="Works" data-it="Progetti">Works</span>
-      </div>
-
-      <div>
+  <section class="sheet" id="work">
+    <div class="wrap sheet-inner">
+      <p class="sheet-tag"><span class="idx">[02]</span> <span class="label" data-en="Work" data-it="Progetti">Work</span></p>
+      <div class="sheet-body">
         <div class="sheet-head">
-          <h2 class="sheet-title" data-reveal="mask" data-en="Things I built" data-it="Cose che ho costruito">Things I built</h2>
-          <p class="sheet-note" data-reveal data-en="Fifteen projects, ordered by how much of me is in them rather than by date. Most are small on purpose."
-             data-it="Quindici progetti, ordinati per quanto ci ho messo dentro più che per data. Quasi tutti sono piccoli di proposito.">
-            Fifteen projects, ordered by how much of me is in them rather than by date. Most are small on purpose.
-          </p>
+          <h2 data-en="Things I built" data-it="Cose che ho costruito">Things I built</h2>
+          <p class="sheet-note" data-en="Fifteen repositories, ordered by how much of me is in them rather than by date." data-it="Quindici repository, in ordine di quanto ci ho messo dentro, non di data.">Fifteen repositories, ordered by how much of me is in them rather than by date.</p>
         </div>
 
-        <div class="rows" data-reveal>
-          <div class="row">
-            <a class="row-link" href="https://github.com/mirconegri/laundrybot" target="_blank" rel="noopener" data-palette-link data-palette-group="Projects" data-palette-hint="GitHub" data-palette-label="LaundryBot">
-              <span class="row-index">01</span>
+        <ul class="rows">
+          <li class="row">
+            <a class="row-link" href="https://github.com/mirconegri/laundrybot" target="_blank" rel="noopener">
+              <span class="row-idx">01</span>
               <span class="row-body">
                 <span class="row-name">LaundryBot</span>
-                <span class="row-desc" data-en="Telegram bot that replaced the paper washing-machine booking sheet in my student residence, with a fair queue."
-                      data-it="Bot Telegram che ha sostituito il foglio delle prenotazioni delle lavatrici nel mio studentato, con una coda equa.">
-                  Telegram bot that replaced the paper washing-machine booking sheet in my student residence, with a fair queue.
-                </span>
+                <span class="row-desc" data-en="Telegram bot that keeps the camp laundry rota straight." data-it="Bot Telegram che tiene in ordine i turni della lavanderia al campo.">Telegram bot that keeps the camp laundry rota straight.</span>
               </span>
-              <span class="row-meta">Python · Telegram API</span>
-              <span class="row-arrow" aria-hidden="true">↗</span>
+              <span class="row-meta">Python &middot; Telegram API</span>
+              <span class="row-arrow" aria-hidden="true">-&gt;</span>
             </a>
-          </div>
-
-          <div class="row">
-            <a class="row-link" href="https://github.com/mirconegri/LifeOsApp" target="_blank" rel="noopener" data-palette-link data-palette-group="Projects" data-palette-hint="GitHub" data-palette-label="LifeOS">
-              <span class="row-index">02</span>
+          </li>
+          <li class="row">
+            <a class="row-link" href="https://github.com/mirconegri/LifeOsApp" target="_blank" rel="noopener">
+              <span class="row-idx">02</span>
               <span class="row-body">
                 <span class="row-name">LifeOS</span>
-                <span class="row-desc" data-en="Personal operating system for Android: exams, finances, tasks, habits and statistics. Entirely offline, no account, no backend."
-                      data-it="Sistema operativo personale per Android: esami, finanze, task, abitudini e statistiche. Tutto offline, senza account né backend.">
-                  Personal operating system for Android: exams, finances, tasks, habits and statistics. Entirely offline, no account, no backend.
-                </span>
+                <span class="row-desc" data-en="Personal organiser for the phone, stored locally." data-it="Organizzatore personale per il telefono, salvato in locale.">Personal organiser for the phone, stored locally.</span>
               </span>
-              <span class="row-meta">React Native · Expo · SQLite</span>
-              <span class="row-arrow" aria-hidden="true">↗</span>
+              <span class="row-meta">React Native &middot; Expo &middot; SQLite</span>
+              <span class="row-arrow" aria-hidden="true">-&gt;</span>
             </a>
-          </div>
-
-          <div class="row">
-            <a class="row-link" href="https://github.com/mirconegri/tepo" target="_blank" rel="noopener" data-palette-link data-palette-group="Projects" data-palette-hint="GitHub" data-palette-label="TEPO">
-              <span class="row-index">03</span>
+          </li>
+          <li class="row">
+            <a class="row-link" href="https://github.com/mirconegri/tepo" target="_blank" rel="noopener">
+              <span class="row-idx">03</span>
               <span class="row-body">
                 <span class="row-name">TEPO</span>
-                <span class="row-desc" data-en="Decision support system that ranks energy-efficiency investments across the buildings of the Municipality of Trento."
-                      data-it="Sistema di supporto alle decisioni che ordina gli investimenti di efficientamento energetico sugli edifici del Comune di Trento.">
-                  Decision support system that ranks energy-efficiency investments across the buildings of the Municipality of Trento.
-                </span>
+                <span class="row-desc" data-en="An optimisation and decision-support experiment." data-it="Un esperimento di ottimizzazione e supporto alle decisioni.">An optimisation and decision-support experiment.</span>
               </span>
-              <span class="row-meta" data-en="Optimisation · Decision support" data-it="Ottimizzazione · Supporto decisionale">Optimisation · Decision support</span>
-              <span class="row-arrow" aria-hidden="true">↗</span>
+              <span class="row-meta">Optimisation &middot; Decision support</span>
+              <span class="row-arrow" aria-hidden="true">-&gt;</span>
             </a>
-          </div>
-
-          <div class="row">
-            <a class="row-link" href="https://github.com/mirconegri/DesktopQualityInspector" target="_blank" rel="noopener" data-palette-link data-palette-group="Projects" data-palette-hint="GitHub" data-palette-label="DesktopQualityInspector">
-              <span class="row-index">04</span>
+          </li>
+          <li class="row">
+            <a class="row-link" href="https://github.com/mirconegri/DesktopQualityInspector" target="_blank" rel="noopener">
+              <span class="row-idx">04</span>
               <span class="row-body">
                 <span class="row-name">DesktopQualityInspector</span>
-                <span class="row-desc" data-en="Real-time visual inspection pipeline for mechanical parts, driven by a custom-trained YOLO model and OpenCV."
-                      data-it="Pipeline di ispezione visiva in tempo reale per componenti meccanici, basata su un modello YOLO addestrato su misura e OpenCV.">
-                  Real-time visual inspection pipeline for mechanical parts, driven by a custom-trained YOLO model and OpenCV.
-                </span>
+                <span class="row-desc" data-en="Inspecting parts from a camera feed and flagging the defective ones." data-it="Controlla pezzi da un flusso video e segnala quelli difettosi.">Inspecting parts from a camera feed and flagging the defective ones.</span>
               </span>
-              <span class="row-meta">Python · YOLO · OpenCV</span>
-              <span class="row-arrow" aria-hidden="true">↗</span>
+              <span class="row-meta">Python &middot; YOLO &middot; OpenCV</span>
+              <span class="row-arrow" aria-hidden="true">-&gt;</span>
             </a>
-          </div>
-
-          <div class="row">
-            <a class="row-link" href="https://github.com/mirconegri/receipt-scanner" target="_blank" rel="noopener" data-palette-link data-palette-group="Projects" data-palette-hint="GitHub" data-palette-label="Receipt Scanner">
-              <span class="row-index">05</span>
+          </li>
+          <li class="row">
+            <a class="row-link" href="https://github.com/mirconegri/receipt-scanner" target="_blank" rel="noopener">
+              <span class="row-idx">05</span>
               <span class="row-body">
                 <span class="row-name">Receipt Scanner</span>
-                <span class="row-desc" data-en="Privacy-first mobile app that reads paper receipts with on-device OCR and files them into a local SQLite database."
-                      data-it="App mobile privacy-first che legge gli scontrini con OCR on-device e li archivia in un database SQLite locale.">
-                  Privacy-first mobile app that reads paper receipts with on-device OCR and files them into a local SQLite database.
-                </span>
+                <span class="row-desc" data-en="Photographs a receipt and pulls out the line items." data-it="Fotografa uno scontrino e ne tira fuori le voci.">Photographs a receipt and pulls out the line items.</span>
               </span>
-              <span class="row-meta">React Native · TypeScript · ML Kit</span>
-              <span class="row-arrow" aria-hidden="true">↗</span>
+              <span class="row-meta">React Native &middot; TypeScript &middot; ML Kit</span>
+              <span class="row-arrow" aria-hidden="true">-&gt;</span>
             </a>
-          </div>
-
-          <div class="row">
-            <a class="row-link" href="https://github.com/mirconegri/openrouter-widget" target="_blank" rel="noopener" data-palette-link data-palette-group="Projects" data-palette-hint="GitHub" data-palette-label="OpenRouter Widget">
-              <span class="row-index">06</span>
+          </li>
+          <li class="row">
+            <a class="row-link" href="https://github.com/mirconegri/openrouter-widget" target="_blank" rel="noopener">
+              <span class="row-idx">06</span>
               <span class="row-body">
                 <span class="row-name">OpenRouter Widget</span>
-                <span class="row-desc" data-en="Native Android home-screen widget in the style of Nothing OS, showing live OpenRouter credit and key usage."
-                      data-it="Widget nativo per Android in stile Nothing OS che mostra in tempo reale credito e utilizzo delle chiavi OpenRouter.">
-                  Native Android home-screen widget in the style of Nothing OS, showing live OpenRouter credit and key usage.
-                </span>
+                <span class="row-desc" data-en="Android home-screen widget with model prices and usage." data-it="Widget per la home di Android con prezzi e consumi dei modelli.">Android home-screen widget with model prices and usage.</span>
               </span>
-              <span class="row-meta">Kotlin · Android · WorkManager</span>
-              <span class="row-arrow" aria-hidden="true">↗</span>
+              <span class="row-meta">Kotlin &middot; Android &middot; WorkManager</span>
+              <span class="row-arrow" aria-hidden="true">-&gt;</span>
             </a>
-          </div>
-
-          <div class="row">
-            <a class="row-link" href="https://github.com/mirconegri/scoutmealplanner" target="_blank" rel="noopener" data-palette-link data-palette-group="Projects" data-palette-hint="GitHub" data-palette-label="ScoutMealPlanner">
-              <span class="row-index">07</span>
+          </li>
+          <li class="row">
+            <a class="row-link" href="https://github.com/mirconegri/scoutmealplanner" target="_blank" rel="noopener">
+              <span class="row-idx">07</span>
               <span class="row-body">
                 <span class="row-name">ScoutMealPlanner</span>
-                <span class="row-desc" data-en="Builds the menu and the matching shopping list for a scout camp from the number of people and the days involved."
-                      data-it="Genera il menu e la relativa lista della spesa per un campo scout a partire dal numero di persone e dai giorni.">
-                  Builds the menu and the matching shopping list for a scout camp from the number of people and the days involved.
-                </span>
+                <span class="row-desc" data-en="Builds the camp menu and the shopping list behind it." data-it="Costruisce il menu del campo e la lista della spesa che ci sta dietro.">Builds the camp menu and the shopping list behind it.</span>
               </span>
-              <span class="row-meta">Python · CLI</span>
-              <span class="row-arrow" aria-hidden="true">↗</span>
+              <span class="row-meta">Python &middot; CLI</span>
+              <span class="row-arrow" aria-hidden="true">-&gt;</span>
             </a>
-          </div>
-
-          <div class="row">
-            <a class="row-link" href="https://github.com/mirconegri/movierecommender" target="_blank" rel="noopener" data-palette-link data-palette-group="Projects" data-palette-hint="GitHub" data-palette-label="MovieRecommender">
-              <span class="row-index">08</span>
+          </li>
+          <li class="row">
+            <a class="row-link" href="https://github.com/mirconegri/movierecommender" target="_blank" rel="noopener">
+              <span class="row-idx">08</span>
               <span class="row-body">
                 <span class="row-name">MovieRecommender</span>
-                <span class="row-desc" data-en="Desktop application that suggests films from the TMDb catalogue, written in Python with Tkinter."
-                      data-it="Applicazione desktop che suggerisce film dal catalogo TMDb, scritta in Python con Tkinter.">
-                  Desktop application that suggests films from the TMDb catalogue, written in Python with Tkinter.
-                </span>
+                <span class="row-desc" data-en="Desktop app that suggests films from TMDb data." data-it="App desktop che consiglia film partendo dai dati di TMDb.">Desktop app that suggests films from TMDb data.</span>
               </span>
-              <span class="row-meta">Python · Tkinter · TMDb</span>
-              <span class="row-arrow" aria-hidden="true">↗</span>
+              <span class="row-meta">Python &middot; Tkinter &middot; TMDb</span>
+              <span class="row-arrow" aria-hidden="true">-&gt;</span>
             </a>
-          </div>
-
-          <div class="row">
-            <a class="row-link" href="https://github.com/mirconegri/carnivalvisualeffects" target="_blank" rel="noopener" data-palette-link data-palette-group="Projects" data-palette-hint="GitHub" data-palette-label="Carnival Effects">
-              <span class="row-index">09</span>
+          </li>
+          <li class="row">
+            <a class="row-link" href="https://github.com/mirconegri/carnivalvisualeffects" target="_blank" rel="noopener">
+              <span class="row-idx">09</span>
               <span class="row-body">
                 <span class="row-name">Carnival Effects</span>
-                <span class="row-desc" data-en="Audio-reactive web visualiser, projected behind a DJ set at my residence's Carnival party."
-                      data-it="Visualizzatore web audio-reattivo, proiettato dietro un DJ set alla festa di Carnevale del mio studentato.">
-                  Audio-reactive web visualiser, projected behind a DJ set at my residence's Carnival party.
-                </span>
+                <span class="row-desc" data-en="Visual effects that react to sound, running in a browser." data-it="Effetti visivi che reagiscono al suono, dentro il browser.">Visual effects that react to sound, running in a browser.</span>
               </span>
-              <span class="row-meta">Web · Canvas · Web Audio</span>
-              <span class="row-arrow" aria-hidden="true">↗</span>
+              <span class="row-meta">Web &middot; Canvas &middot; Web Audio</span>
+              <span class="row-arrow" aria-hidden="true">-&gt;</span>
             </a>
-          </div>
-
-          <div class="row">
-            <a class="row-link" href="https://github.com/mirconegri/pomodorogravitycube" target="_blank" rel="noopener" data-palette-link data-palette-group="Projects" data-palette-hint="GitHub" data-palette-label="Pomodoro Gravity Cube">
-              <span class="row-index">10</span>
+          </li>
+          <li class="row">
+            <a class="row-link" href="https://github.com/mirconegri/pomodorogravitycube" target="_blank" rel="noopener">
+              <span class="row-idx">10</span>
               <span class="row-body">
                 <span class="row-name">Pomodoro Gravity Cube</span>
-                <span class="row-desc" data-en="A focus timer you flip like an hourglass, built with Arduino in a wooden shell I cut myself."
-                      data-it="Un timer di concentrazione che si capovolge come una clessidra, costruito con Arduino in un guscio di legno tagliato da me.">
-                  A focus timer you flip like an hourglass, built with Arduino in a wooden shell I cut myself.
-                </span>
+                <span class="row-desc" data-en="An Arduino pomodoro timer you start by tilting the cube." data-it="Un timer pomodoro su Arduino che parte inclinando il cubo.">An Arduino pomodoro timer you start by tilting the cube.</span>
               </span>
-              <span class="row-meta">Arduino · C++</span>
-              <span class="row-arrow" aria-hidden="true">↗</span>
+              <span class="row-meta">Arduino &middot; C++</span>
+              <span class="row-arrow" aria-hidden="true">-&gt;</span>
             </a>
-          </div>
-
-          <div class="row">
-            <a class="row-link" href="https://github.com/mirconegri/university" target="_blank" rel="noopener" data-palette-link data-palette-group="Projects" data-palette-hint="GitHub" data-palette-label="UniArchive">
-              <span class="row-index">11</span>
+          </li>
+          <li class="row">
+            <a class="row-link" href="https://github.com/mirconegri/university" target="_blank" rel="noopener">
+              <span class="row-idx">11</span>
               <span class="row-body">
                 <span class="row-name">UniArchive</span>
-                <span class="row-desc" data-en="Structured, shared university notes in LaTeX. Knowledge should be open, and readable while it is."
-                      data-it="Appunti universitari strutturati e condivisi in LaTeX. Il sapere dovrebbe essere aperto, e leggibile mentre lo è.">
-                  Structured, shared university notes in LaTeX. Knowledge should be open, and readable while it is.
-                </span>
+                <span class="row-desc" data-en="University notes and past exams, kept together in LaTeX." data-it="Appunti ed esami passati dell'università, tenuti insieme in LaTeX.">University notes and past exams, kept together in LaTeX.</span>
               </span>
-              <span class="row-meta">LaTeX · GitHub</span>
-              <span class="row-arrow" aria-hidden="true">↗</span>
+              <span class="row-meta">LaTeX &middot; GitHub</span>
+              <span class="row-arrow" aria-hidden="true">-&gt;</span>
             </a>
-          </div>
-
-          <div class="row">
-            <a class="row-link" href="https://github.com/mirconegri/Quant-Tech-Rotator" target="_blank" rel="noopener" data-palette-link data-palette-group="Projects" data-palette-hint="GitHub" data-palette-label="Quant-Tech-Rotator">
-              <span class="row-index">12</span>
+          </li>
+          <li class="row">
+            <a class="row-link" href="https://github.com/mirconegri/Quant-Tech-Rotator" target="_blank" rel="noopener">
+              <span class="row-idx">12</span>
               <span class="row-body">
                 <span class="row-name">Quant-Tech-Rotator</span>
-                <span class="row-desc" data-en="Automated trading script running a cross-sectional momentum strategy on US technology stocks through the Alpaca API."
-                      data-it="Script di trading automatizzato che esegue una strategia cross-sectional momentum sui titoli tech statunitensi tramite l'API di Alpaca.">
-                  Automated trading script running a cross-sectional momentum strategy on US technology stocks through the Alpaca API.
-                </span>
+                <span class="row-desc" data-en="Experiment: rotating a small portfolio between two tickers." data-it="Esperimento: ruotare un piccolo portafoglio tra due titoli.">Experiment: rotating a small portfolio between two tickers.</span>
               </span>
-              <span class="row-meta">Python · Alpaca API</span>
-              <span class="row-arrow" aria-hidden="true">↗</span>
+              <span class="row-meta">Python &middot; Alpaca API</span>
+              <span class="row-arrow" aria-hidden="true">-&gt;</span>
             </a>
-          </div>
-
-          <div class="row">
-            <a class="row-link" href="https://github.com/mirconegri/pdfmerger" target="_blank" rel="noopener" data-palette-link data-palette-group="Projects" data-palette-hint="GitHub" data-palette-label="PdfMerger">
-              <span class="row-index">13</span>
+          </li>
+          <li class="row">
+            <a class="row-link" href="https://github.com/mirconegri/pdfmerger" target="_blank" rel="noopener">
+              <span class="row-idx">13</span>
               <span class="row-body">
                 <span class="row-name">PdfMerger</span>
-                <span class="row-desc" data-en="Small utility that merges several PDF documents into one."
-                      data-it="Piccola utility che unisce più documenti PDF in uno solo.">
-                  Small utility that merges several PDF documents into one.
-                </span>
+                <span class="row-desc" data-en="Merges and splits PDF files without uploading them anywhere." data-it="Unisce e divide PDF senza caricarli da nessuna parte.">Merges and splits PDF files without uploading them anywhere.</span>
               </span>
-              <span class="row-meta">Python · PDF</span>
-              <span class="row-arrow" aria-hidden="true">↗</span>
+              <span class="row-meta">Python &middot; PDF</span>
+              <span class="row-arrow" aria-hidden="true">-&gt;</span>
             </a>
-          </div>
-
-          <div class="row">
-            <a class="row-link" href="https://github.com/mirconegri/qrgenerator" target="_blank" rel="noopener" data-palette-link data-palette-group="Projects" data-palette-hint="GitHub" data-palette-label="QR Generator">
-              <span class="row-index">14</span>
+          </li>
+          <li class="row">
+            <a class="row-link" href="https://github.com/mirconegri/qrgenerator" target="_blank" rel="noopener">
+              <span class="row-idx">14</span>
               <span class="row-body">
                 <span class="row-name">QR Generator</span>
-                <span class="row-desc" data-en="Script that turns a string or a URL into a QR code."
-                      data-it="Script che trasforma una stringa o un URL in un codice QR.">
-                  Script that turns a string or a URL into a QR code.
-                </span>
+                <span class="row-desc" data-en="Makes QR codes from the terminal, one at a time or in batches." data-it="Genera codici QR dal terminale, uno alla volta o in blocco.">Makes QR codes from the terminal, one at a time or in batches.</span>
               </span>
-              <span class="row-meta">Python · CLI</span>
-              <span class="row-arrow" aria-hidden="true">↗</span>
+              <span class="row-meta">Python &middot; CLI</span>
+              <span class="row-arrow" aria-hidden="true">-&gt;</span>
             </a>
-          </div>
-
-          <div class="row">
-            <a class="row-link" href="https://github.com/mirconegri/mirconegri.com" target="_blank" rel="noopener" data-palette-link data-palette-group="Projects" data-palette-hint="GitHub" data-palette-label="mirconegri.com">
-              <span class="row-index">15</span>
+          </li>
+          <li class="row">
+            <a class="row-link" href="https://github.com/mirconegri/mirconegri.com" target="_blank" rel="noopener">
+              <span class="row-idx">15</span>
               <span class="row-body">
                 <span class="row-name">mirconegri.com</span>
-                <span class="row-desc" data-en="This site: a WebGL core sample, a canvas journey map, and no framework runtime beyond the islands that need one."
-                      data-it="Questo sito: un carotaggio WebGL, una mappa di viaggio su canvas e nessun runtime di framework oltre alle isole che ne hanno bisogno.">
-                  This site: a WebGL core sample, a canvas journey map, and no framework runtime beyond the islands that need one.
-                </span>
+                <span class="row-desc" data-en="This site. Rebuilt more times than it deserves." data-it="Questo sito. Rifatto più volte di quanto meriti.">This site. Rebuilt more times than it deserves.</span>
               </span>
-              <span class="row-meta">WebGL · TypeScript · Vite</span>
-              <span class="row-arrow" aria-hidden="true">↗</span>
+              <span class="row-meta">WebGL &middot; TypeScript &middot; Vite</span>
+              <span class="row-arrow" aria-hidden="true">-&gt;</span>
             </a>
-          </div>
-        </div>
+          </li>
+        </ul>
 
-        <p class="sheet-note u-sheet-after">
-          <a class="u-link-underline" href="https://github.com/mirconegri" target="_blank" rel="noopener" data-palette-link data-palette-group="Links" data-palette-hint="GitHub" data-palette-label="All repositories"
-             data-en="Everything else lives on GitHub →" data-it="Tutto il resto vive su GitHub →">Everything else lives on GitHub →</a>
-        </p>
+        <p class="sheet-note"><a class="link-line" href="https://github.com/mirconegri" target="_blank" rel="noopener"><span data-en="Everything else lives on GitHub" data-it="Tutto il resto vive su GitHub">Everything else lives on GitHub</span> <span aria-hidden="true">-&gt;</span></a></p>
       </div>
     </div>
   </section>
 
-  <!-- 03 — training -->
-  <section class="sheet sheet--opaque" id="training" data-sheet>
-    <div class="sheet-inner">
-      <div class="sheet-index">
-        <span class="sheet-num">03</span>
-        <span class="sheet-name" data-en="Training" data-it="Formazione">Training</span>
-      </div>
-
-      <div>
+  <section class="sheet" id="path">
+    <div class="wrap sheet-inner">
+      <p class="sheet-tag"><span class="idx">[03]</span> <span class="label" data-en="Path" data-it="Percorso">Path</span></p>
+      <div class="sheet-body">
         <div class="sheet-head">
-          <h2 class="sheet-title" data-reveal="mask" data-en="Training" data-it="Percorso">Training</h2>
-          <p class="sheet-note" data-reveal data-en="Two qualifications, three certificates, and a lot of documentation read at night."
-             data-it="Due titoli di studio, tre certificazioni e molta documentazione letta di notte.">
-            Two qualifications, three certificates, and a lot of documentation read at night.
-          </p>
+          <h2 data-en="School and certificates" data-it="Scuola e certificati">School and certificates</h2>
+          <p class="sheet-note" data-en="Two qualifications and three certificates, in the order they happened." data-it="Due titoli e tre certificati, nell'ordine in cui sono arrivati.">Two qualifications and three certificates, in the order they happened.</p>
         </div>
 
-        <div class="track" data-reveal>
-          <div class="track-item">
-            <p class="track-when" data-en="2025 → present" data-it="2025 → oggi">2025 → present</p>
-            <div>
-              <span class="track-what" data-en="BSc in Computer Science" data-it="Laurea triennale in Informatica">BSc in Computer Science</span>
-              <span class="track-where" data-en="University of Trento" data-it="Università degli Studi di Trento">University of Trento</span>
+        <ul class="track">
+          <li class="track-item">
+            <p class="track-when" data-en="2025 - now" data-it="2025 - oggi">2025 - now</p>
+            <div class="track-body">
+              <p class="track-what" data-en="BSc in Computer Science" data-it="Laurea triennale in Informatica">BSc in Computer Science</p>
+              <p class="track-where" data-en="University of Trento" data-it="Università di Trento">University of Trento</p>
             </div>
-          </div>
-          <div class="track-item">
-            <p class="track-when">2020 → 2025</p>
-            <div>
-              <span class="track-what" data-en="Scientific high school diploma, applied sciences" data-it="Diploma di liceo scientifico, scienze applicate">Scientific high school diploma, applied sciences</span>
-              <span class="track-where">Liceo Primo Levi</span>
+          </li>
+          <li class="track-item">
+            <p class="track-when">2020 - 2025</p>
+            <div class="track-body">
+              <p class="track-what" data-en="Scientific high school diploma, applied sciences" data-it="Diploma di liceo scientifico, scienze applicate">Scientific high school diploma, applied sciences</p>
+              <p class="track-where">Liceo Primo Levi</p>
             </div>
-          </div>
-          <div class="track-item">
+          </li>
+          <li class="track-item">
             <p class="track-when">2025</p>
-            <div>
-              <span class="track-what">Everyday AI</span>
-              <span class="track-where" data-en="University of Trento × IBM" data-it="Università di Trento × IBM">University of Trento × IBM</span>
+            <div class="track-body">
+              <p class="track-what">Everyday AI</p>
+              <p class="track-where" data-en="University of Trento / IBM" data-it="Università di Trento / IBM">University of Trento / IBM</p>
             </div>
-          </div>
-          <div class="track-item">
+          </li>
+          <li class="track-item">
             <p class="track-when">2024</p>
-            <div>
-              <span class="track-what" data-en="English C1 certificate" data-it="Certificato di inglese C1">English C1 certificate</span>
-              <span class="track-where">EF Education First — Dublin</span>
+            <div class="track-body">
+              <p class="track-what" data-en="English C1 certificate" data-it="Certificato di inglese C1">English C1 certificate</p>
+              <p class="track-where">EF Education First, Dublin</p>
             </div>
-          </div>
-          <div class="track-item">
+          </li>
+          <li class="track-item">
             <p class="track-when">2023</p>
-            <div>
-              <span class="track-what" data-en="English B2 certificate" data-it="Certificato di inglese B2">English B2 certificate</span>
-              <span class="track-where">Cambridge Assessment English</span>
+            <div class="track-body">
+              <p class="track-what" data-en="English B2 certificate" data-it="Certificato di inglese B2">English B2 certificate</p>
+              <p class="track-where">Cambridge Assessment English</p>
             </div>
-          </div>
-        </div>
+          </li>
+        </ul>
       </div>
     </div>
   </section>
 
-  <!-- 04 — service -->
-  <section class="sheet sheet--opaque" id="service" data-sheet>
-    <div class="sheet-inner">
-      <div class="sheet-index">
-        <span class="sheet-num">04</span>
-        <span class="sheet-name" data-en="Service" data-it="Servizio">Service</span>
-      </div>
-
-      <div>
+  <section class="sheet" id="service">
+    <div class="wrap sheet-inner">
+      <p class="sheet-tag"><span class="idx">[04]</span> <span class="label" data-en="Service" data-it="Volontariato">Service</span></p>
+      <div class="sheet-body">
         <div class="sheet-head">
-          <h2 class="sheet-title" data-reveal="mask" data-en="Beyond code" data-it="Oltre il codice">Beyond code</h2>
-          <p class="sheet-note" data-reveal data-en="Five organisations, one constant: showing up when it is not convenient."
-             data-it="Cinque associazioni, una costante: esserci quando non è comodo.">
-            Five organisations, one constant: showing up when it is not convenient.
-          </p>
+          <h2 data-en="Unpaid work" data-it="Lavoro non pagato">Unpaid work</h2>
+          <p class="sheet-note" data-en="Five organisations, all of them still active." data-it="Cinque associazioni, tutte ancora attive.">Five organisations, all of them still active.</p>
         </div>
 
-        <div class="track" data-reveal>
-          <div class="track-item">
-            <p class="track-when" data-en="Volunteer rescuer" data-it="Soccorritore volontario">Volunteer rescuer</p>
-            <div>
-              <span class="track-what"><a class="u-link-underline" href="https://www.avpcastelmassa.it/" target="_blank" rel="noopener" data-palette-link data-palette-group="Service" data-palette-hint="Website" data-palette-label="A.V.P. Associazione Volontari Polesani">A.V.P. Associazione Volontari Polesani</a></span>
-              <span class="track-where" data-en="First aid, medical transport, and event coverage across the Polesine area."
-                    data-it="Primo soccorso, trasporto sanitario e copertura sanitaria degli eventi nel Polesine.">
-                First aid, medical transport, and event coverage across the Polesine area.
-              </span>
+        <ul class="track">
+          <li class="track-item">
+            <p class="track-when" data-en="Rescuer" data-it="Soccorritore">Rescuer</p>
+            <div class="track-body">
+              <p class="track-what" data-en="Volunteer rescuer" data-it="Volontario soccorritore">Volunteer rescuer</p>
+              <p class="track-where"><a class="link-line" href="https://www.avpcastelmassa.it/" target="_blank" rel="noopener">A.V.P. Associazione Volontari Polesani</a></p>
             </div>
-          </div>
-          <div class="track-item">
+          </li>
+          <li class="track-item">
             <p class="track-when" data-en="Educator" data-it="Educatore">Educator</p>
-            <div>
-              <span class="track-what"><a class="u-link-underline" href="https://www.agesci.it/" target="_blank" rel="noopener" data-palette-link data-palette-group="Service" data-palette-hint="Website" data-palette-label="AGESCI">AGESCI</a></span>
-              <span class="track-where" data-en="Fourteen years of scouting, the last few designing and running outdoor programmes for older scouts."
-                    data-it="Quattordici anni di scout, gli ultimi passati a progettare e condurre percorsi all'aperto per i ragazzi più grandi.">
-                Fourteen years of scouting, the last few designing and running outdoor programmes for older scouts.
-              </span>
+            <div class="track-body">
+              <p class="track-what" data-en="Educator at summer camps" data-it="Educatore ai campi estivi">Educator at summer camps</p>
+              <p class="track-where"><a class="link-line" href="https://www.agesci.it/" target="_blank" rel="noopener">AGESCI</a></p>
             </div>
-          </div>
-          <div class="track-item">
+          </li>
+          <li class="track-item">
             <p class="track-when" data-en="Volunteer" data-it="Volontario">Volunteer</p>
-            <div>
-              <span class="track-what" data-en="Fondazione Banco Alimentare ETS" data-it="Fondazione Banco Alimentare ETS">Fondazione Banco Alimentare ETS</span>
-              <span class="track-where" data-en="Collecting and sorting food donations for families in difficulty, including the national collection day."
-                    data-it="Raccolta e smistamento di derrate alimentari per le famiglie in difficoltà, inclusa la giornata nazionale della colletta.">
-                Collecting and sorting food donations for families in difficulty, including the national collection day.
-              </span>
+            <div class="track-body">
+              <p class="track-what" data-en="Food collection and sorting" data-it="Raccolta e selezione del cibo">Food collection and sorting</p>
+              <p class="track-where">Fondazione Banco Alimentare ETS</p>
             </div>
-          </div>
-          <div class="track-item">
+          </li>
+          <li class="track-item">
             <p class="track-when" data-en="Volunteer" data-it="Volontario">Volunteer</p>
-            <div>
-              <span class="track-what">
-                <a class="u-link-underline" href="https://www.sermig.org/" target="_blank" rel="noopener">Sermig</a> ·
-                <a class="u-link-underline" href="https://www.rondadellacaritaverona.org/" target="_blank" rel="noopener">Ronda della Carità</a>
-              </span>
-              <span class="track-where" data-en="Serving hot meals and staying with people experiencing homelessness on night rounds."
-                    data-it="Distribuzione di pasti caldi e presenza accanto alle persone senza fissa dimora durante i giri notturni.">
-                Serving hot meals and staying with people experiencing homelessness on night rounds.
-              </span>
+            <div class="track-body">
+              <p class="track-what" data-en="Meals for people living on the street" data-it="Pasti per chi vive in strada">Meals for people living on the street</p>
+              <p class="track-where"><a class="link-line" href="https://www.sermig.org/" target="_blank" rel="noopener">Sermig</a> / <a class="link-line" href="https://www.rondadellacaritaverona.org/" target="_blank" rel="noopener">Ronda della Carità</a></p>
             </div>
-          </div>
-          <div class="track-item">
-            <p class="track-when" data-en="Member" data-it="Membro">Member</p>
-            <div>
-              <span class="track-what"><a class="u-link-underline" href="https://speckand.tech/" target="_blank" rel="noopener" data-palette-link data-palette-group="Service" data-palette-hint="Website" data-palette-label="Speck&amp;Tech">Speck&amp;Tech</a></span>
-              <span class="track-where" data-en="The Trentino tech community: meetups on software, AI and whatever is being argued about that month."
-                    data-it="La community tech trentina: meetup su software, AI e qualunque cosa si stia discutendo quel mese.">
-                The Trentino tech community: meetups on software, AI and whatever is being argued about that month.
-              </span>
+          </li>
+          <li class="track-item">
+            <p class="track-when" data-en="Member" data-it="Socio">Member</p>
+            <div class="track-body">
+              <p class="track-what" data-en="Member of the tech community" data-it="Socio della community tech">Member of the tech community</p>
+              <p class="track-where"><a class="link-line" href="https://speckand.tech/" target="_blank" rel="noopener">Speck&amp;Tech</a></p>
             </div>
-          </div>
-        </div>
-
-        <div class="stack--tight u-sheet-after">
-          <p class="label" data-en="Digital inclusion" data-it="Inclusione digitale">Digital inclusion</p>
-          <p class="lead" data-en="I also teach basic computer science in digital inclusion programmes, usually to adults who were told the computer was not for them."
-             data-it="Insegno anche informatica di base in percorsi di inclusione digitale, di solito ad adulti a cui è stato detto che il computer non era per loro.">
-            I also teach basic computer science in digital inclusion programmes, usually to adults who were told the computer was not for them.
-          </p>
-        </div>
+          </li>
+        </ul>
       </div>
     </div>
   </section>
 
-  <!-- 05 — terrain -->
-  <section class="sheet sheet--opaque" id="terrain" data-sheet>
-    <div class="sheet-inner">
-      <div class="sheet-index">
-        <span class="sheet-num">05</span>
-        <span class="sheet-name" data-en="Terrain" data-it="Territorio">Terrain</span>
-      </div>
-
-      <div>
+  <section class="sheet" id="places">
+    <div class="wrap sheet-inner">
+      <p class="sheet-tag"><span class="idx">[05]</span> <span class="label" data-en="Places" data-it="Luoghi">Places</span></p>
+      <div class="sheet-body">
         <div class="sheet-head">
-          <h2 class="sheet-title" data-reveal="mask" data-en="Where I have been" data-it="Dove sono stato">Where I have been</h2>
-          <p class="sheet-note" data-reveal data-en="Every place that left something behind: home, the city I study in, and the journeys, hikes and service camps in between. Hover or tap a point for the note."
-             data-it="Tutti i luoghi che hanno lasciato qualcosa: casa, la città in cui studio e i viaggi, i cammini e i campi di servizio nel mezzo. Passa o tocca un punto per la nota.">
-            Every place that left something behind: home, the city I study in, and the journeys, hikes and service camps in between. Hover or tap a point for the note.
-          </p>
+          <h2 data-en="Where I have been" data-it="Dove sono stato">Where I have been</h2>
+          <p class="sheet-note" data-en="Every town I have lived in, studied in or travelled to with school and scouts, with the reason attached." data-it="Tutti i posti in cui ho vissuto, studiato o viaggiato con la scuola e con gli scout, con il motivo accanto.">Every town I have lived in, studied in or travelled to with school and scouts, with the reason attached.</p>
         </div>
 
-        <div class="terrain" data-terrain data-reveal>
-          <canvas aria-label="Map of the places I have lived, studied and travelled"></canvas>
-          <div class="terrain-legend">
-            <p class="legend-item"><span class="legend-swatch" data-kind="home"></span><span data-en="Home" data-it="Casa">Home</span></p>
-            <p class="legend-item"><span class="legend-swatch" data-kind="study"></span><span data-en="Study" data-it="Studio">Study</span></p>
-            <p class="legend-item"><span class="legend-swatch" data-kind="journey"></span><span data-en="Journeys" data-it="Viaggi">Journeys</span></p>
-          </div>
-        </div>
+        <ul class="places">
+          <li class="place"><span class="place-name" data-en="Castelmassa" data-it="Castelmassa">Castelmassa</span> <span class="place-note" data-en="home" data-it="casa">home</span></li>
+          <li class="place"><span class="place-name" data-en="Trento" data-it="Trento">Trento</span> <span class="place-note" data-en="study, BSc" data-it="studio, triennale">study, BSc</span></li>
+          <li class="place"><span class="place-name" data-en="Dublin" data-it="Dublino">Dublin</span> <span class="place-note" data-en="study, English C1 2024" data-it="studio, inglese C1 2024">study, English C1 2024</span></li>
+          <li class="place"><span class="place-name" data-en="Trondheim" data-it="Trondheim">Trondheim</span> <span class="place-note" data-en="study, Erasmus 2027" data-it="studio, Erasmus 2027">study, Erasmus 2027</span></li>
+          <li class="place"><span class="place-name" data-en="Turin" data-it="Torino">Turin</span> <span class="place-note" data-en="school, 2024" data-it="scuola, 2024">school, 2024</span></li>
+          <li class="place"><span class="place-name" data-en="Milan" data-it="Milano">Milan</span> <span class="place-note" data-en="trip, 2024" data-it="viaggio, 2024">trip, 2024</span></li>
+          <li class="place"><span class="place-name" data-en="Palermo" data-it="Palermo">Palermo</span> <span class="place-note" data-en="school, 2023" data-it="scuola, 2023">school, 2023</span></li>
+          <li class="place"><span class="place-name" data-en="Florence" data-it="Firenze">Florence</span> <span class="place-note" data-en="school, 2024" data-it="scuola, 2024">school, 2024</span></li>
+          <li class="place"><span class="place-name" data-en="Barcelona" data-it="Barcellona">Barcelona</span> <span class="place-note" data-en="school, 2024" data-it="scuola, 2024">school, 2024</span></li>
+          <li class="place"><span class="place-name" data-en="Belfast" data-it="Belfast">Belfast</span> <span class="place-note" data-en="trip, 2024" data-it="viaggio, 2024">trip, 2024</span></li>
+          <li class="place"><span class="place-name" data-en="Rome" data-it="Roma">Rome</span> <span class="place-note" data-en="trip, 2025" data-it="viaggio, 2025">trip, 2025</span></li>
+          <li class="place"><span class="place-name" data-en="Bucharest" data-it="Bucarest">Bucharest</span> <span class="place-note" data-en="trip, 2025" data-it="viaggio, 2025">trip, 2025</span></li>
+          <li class="place"><span class="place-name" data-en="Brasov" data-it="Brasov">Brasov</span> <span class="place-note" data-en="trip, 2025" data-it="viaggio, 2025">trip, 2025</span></li>
+          <li class="place"><span class="place-name" data-en="Budapest" data-it="Budapest">Budapest</span> <span class="place-note" data-en="trip, 2025" data-it="viaggio, 2025">trip, 2025</span></li>
+          <li class="place"><span class="place-name" data-en="Venice" data-it="Venezia">Venice</span> <span class="place-note" data-en="trip, 2025" data-it="viaggio, 2025">trip, 2025</span></li>
+          <li class="place"><span class="place-name" data-en="Bologna" data-it="Bologna">Bologna</span> <span class="place-note" data-en="trip, 2025" data-it="viaggio, 2025">trip, 2025</span></li>
+          <li class="place"><span class="place-name" data-en="Amsterdam" data-it="Amsterdam">Amsterdam</span> <span class="place-note" data-en="trip, 2026" data-it="viaggio, 2026">trip, 2026</span></li>
+          <li class="place"><span class="place-name" data-en="Bolzano" data-it="Bolzano">Bolzano</span> <span class="place-note" data-en="trip, 2026" data-it="viaggio, 2026">trip, 2026</span></li>
+          <li class="place"><span class="place-name" data-en="Cinque Terre" data-it="Cinque Terre">Cinque Terre</span> <span class="place-note" data-en="scouts, 2022" data-it="scout, 2022">scouts, 2022</span></li>
+          <li class="place"><span class="place-name" data-en="Wicklow" data-it="Wicklow">Wicklow</span> <span class="place-note" data-en="scouts, 2023" data-it="scout, 2023">scouts, 2023</span></li>
+          <li class="place"><span class="place-name" data-en="Rovereto" data-it="Rovereto">Rovereto</span> <span class="place-note" data-en="scouts, 2023" data-it="scout, 2023">scouts, 2023</span></li>
+          <li class="place"><span class="place-name" data-en="Sarajevo" data-it="Sarajevo">Sarajevo</span> <span class="place-note" data-en="scouts, 2024" data-it="scout, 2024">scouts, 2024</span></li>
+          <li class="place"><span class="place-name" data-en="Tuzla" data-it="Tuzla">Tuzla</span> <span class="place-note" data-en="scouts, 2024" data-it="scout, 2024">scouts, 2024</span></li>
+          <li class="place"><span class="place-name" data-en="Black Forest" data-it="Foresta Nera">Black Forest</span> <span class="place-note" data-en="scouts, 2025" data-it="scout, 2025">scouts, 2025</span></li>
+          <li class="place"><span class="place-name" data-en="Sondrio" data-it="Sondrio">Sondrio</span> <span class="place-note" data-en="scouts, 2025" data-it="scout, 2025">scouts, 2025</span></li>
+          <li class="place"><span class="place-name" data-en="Loreto" data-it="Loreto">Loreto</span> <span class="place-note" data-en="scouts, 2026" data-it="scout, 2026">scouts, 2026</span></li>
+        </ul>
       </div>
     </div>
   </section>
 
-  <!-- 06 — contact -->
-  <section class="sheet sheet--opaque contact-sheet" id="contact" data-sheet>
-    <div class="contact-grid-host" data-island="contact-grid" aria-hidden="true"></div>
-
-    <div class="sheet-inner">
-      <div class="sheet-index">
-        <span class="sheet-num">06</span>
-        <span class="sheet-name" data-en="Contact" data-it="Contatti">Contact</span>
-      </div>
-
-      <div>
+  <section class="sheet" id="contact">
+    <div class="wrap sheet-inner">
+      <p class="sheet-tag"><span class="idx">[06]</span> <span class="label" data-en="Contact" data-it="Contatti">Contact</span></p>
+      <div class="sheet-body">
         <div class="sheet-head">
-          <h2 class="sheet-title" data-reveal="mask" data-en="Get in touch" data-it="Scrivimi">Get in touch</h2>
-          <p class="sheet-note" data-reveal data-en="Working on something in the Trentino area, or just want to compare notes? Both are good reasons."
-             data-it="Stai lavorando a qualcosa in Trentino, o vuoi solo confrontarci? Sono entrambe buone ragioni.">
-            Working on something in the Trentino area, or just want to compare notes? Both are good reasons.
-          </p>
+          <h2 data-en="Get in touch" data-it="Scrivimi">Get in touch</h2>
+          <p class="sheet-note" data-en="The form goes to my inbox and I answer within a day. Anything formal is in the CV." data-it="Il modulo arriva nella mia casella e rispondo entro un giorno. Per qualunque cosa formale c'è il CV.">The form goes to my inbox and I answer within a day. Anything formal is in the CV.</p>
         </div>
 
-        <div class="split">
-          <div class="stack">
-            <button type="button" class="contact-mail" data-mail="mirconegri06@gmail.com">
-              <span aria-hidden="true">✉</span>
-              <span>mirconegri06@gmail.com</span>
-              <span class="copy-note" data-mail-note data-en="Copy" data-it="Copia" data-copied-en="Copied" data-copied-it="Copiato">Copy</span>
-            </button>
+        <div class="contact-grid">
+          <div class="direct">
+            <p class="label" data-en="Direct" data-it="Diretto">Direct</p>
+            <a class="link-line direct-mail" href="mailto:mirconegri06@gmail.com">mirconegri06@gmail.com</a>
+            <ul class="chips">
+              <li><a class="chip" href="https://github.com/mirconegri" target="_blank" rel="noopener">GitHub <span aria-hidden="true">-&gt;</span></a></li>
+              <li><a class="chip" href="https://linkedin.com/in/mirconegri" target="_blank" rel="noopener">LinkedIn <span aria-hidden="true">-&gt;</span></a></li>
+              <li><a class="chip" href="https://t.me/mirco_ne" target="_blank" rel="noopener">Telegram <span aria-hidden="true">-&gt;</span></a></li>
+            </ul>
+            <p class="sheet-note" data-en="For anything formal, the CV has the details." data-it="Per qualunque cosa formale, i dettagli sono nel CV.">For anything formal, the CV has the details.</p>
+          </div>
 
-            <div class="social-row">
-              <a class="chip" href="https://github.com/mirconegri" target="_blank" rel="noopener" data-palette-link data-palette-group="Links" data-palette-hint="External" data-palette-label="GitHub">GitHub ↗</a>
-              <a class="chip" href="https://linkedin.com/in/mirconegri" target="_blank" rel="noopener" data-palette-link data-palette-group="Links" data-palette-hint="External" data-palette-label="LinkedIn">LinkedIn ↗</a>
-              <a class="chip" href="https://t.me/mirco_ne" target="_blank" rel="noopener" data-palette-link data-palette-group="Links" data-palette-hint="External" data-palette-label="Telegram">Telegram ↗</a>
+          <form class="form" data-contact action="https://formspree.io/f/xpqedpyo" method="POST"
+                data-msg-required-en="Please fill in your name, email and message."
+                data-msg-required-it="Compila nome, email e messaggio."
+                data-msg-email-en="That email address does not look right."
+                data-msg-email-it="Questo indirizzo email non sembra corretto."
+                data-msg-consent-en="Please accept the privacy policy first."
+                data-msg-consent-it="Accetta prima la privacy policy."
+                data-msg-sending-en="Sending..."
+                data-msg-sending-it="Invio..."
+                data-msg-success-en="Message sent. Thank you."
+                data-msg-success-it="Messaggio inviato. Grazie."
+                data-msg-error-en="Something went wrong. Try again, or write me directly."
+                data-msg-error-it="Qualcosa è andato storto. Riprova, o scrivimi direttamente.">
+            <div class="form-row">
+              <label class="label" for="contact-name" data-en="Name" data-it="Nome">Name</label>
+              <input class="field" id="contact-name" type="text" name="name" required autocomplete="name" placeholder="Your name" data-ph-en="Your name" data-ph-it="Il tuo nome" />
             </div>
-
-            <p class="sheet-note" data-en="I answer everything, usually within a day. For anything formal, the CV has the details."
-               data-it="Rispondo a tutto, di solito entro un giorno. Per qualunque cosa formale, i dettagli sono nel CV.">
-              I answer everything, usually within a day. For anything formal, the CV has the details.
-            </p>
-          </div>
-
-          <div data-island="contact-card">
-            <form class="contact-form" data-contact
-                  action="https://formspree.io/f/xpqedpyo" method="POST"
-                  data-msg-required-en="Please fill in your name, email and message."
-                  data-msg-required-it="Compila nome, email e messaggio."
-                  data-msg-email-en="That email address does not look right."
-                  data-msg-email-it="Questo indirizzo email non sembra corretto."
-                  data-msg-consent-en="Please accept the privacy policy first."
-                  data-msg-consent-it="Accetta prima la privacy policy."
-                  data-msg-sending-en="Sending…"
-                  data-msg-sending-it="Invio…"
-                  data-msg-success-en="Message sent. Thank you."
-                  data-msg-success-it="Messaggio inviato. Grazie."
-                  data-msg-error-en="Something went wrong. Try again, or write me directly."
-                  data-msg-error-it="Qualcosa è andato storto. Riprova, o scrivimi direttamente.">
-              <div class="field">
-                <label class="label" for="contact-name" data-en="Name" data-it="Nome">Name</label>
-                <input id="contact-name" type="text" name="name" required autocomplete="name" placeholder="Your name" data-ph-en="Your name" data-ph-it="Il tuo nome" />
-              </div>
-
-              <div class="field">
-                <label class="label" for="contact-email" data-en="Email" data-it="Email">Email</label>
-                <input id="contact-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com" data-ph-en="you@example.com" data-ph-it="tu@esempio.com" />
-              </div>
-
-              <div class="field">
-                <label class="label" for="contact-message" data-en="Message" data-it="Messaggio">Message</label>
-                <textarea id="contact-message" name="message" rows="5" required placeholder="What would you like to talk about?" data-ph-en="What would you like to talk about?" data-ph-it="Di cosa vuoi parlare?"></textarea>
-              </div>
-
-              <label class="checkbox">
-                <input type="checkbox" name="consent" required />
-                <span data-en="I have read and accept the <a href=&quot;privacy.html&quot;>privacy policy</a>."
-                      data-it="Ho letto e accetto la <a href=&quot;privacy.html&quot;>privacy policy</a>.">
-                  I have read and accept the <a href="privacy.html">privacy policy</a>.
-                </span>
-              </label>
-
-              <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" class="sr-only" />
-
-              <button type="submit" class="btn btn--solid"><span data-en="Send" data-it="Invia">Send</span> <span aria-hidden="true">→</span></button>
-
-              <p class="form-status" data-contact-status role="status" aria-live="polite"></p>
-            </form>
-          </div>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 07 — revisions -->
-  <section class="sheet sheet--opaque" id="revisions" data-sheet>
-    <div class="sheet-inner">
-      <div class="sheet-index">
-        <span class="sheet-num">07</span>
-        <span class="sheet-name" data-en="Revisions" data-it="Revisioni">Revisions</span>
-      </div>
-
-      <div>
-        <div class="sheet-head">
-          <h2 class="sheet-title" data-reveal="mask" data-en="This site over time" data-it="Questo sito nel tempo">This site over time</h2>
-          <p class="sheet-note" data-reveal data-en="Kept as a revision block, because every version taught me something the next one used."
-             data-it="Tenuto come blocco revisioni, perché ogni versione mi ha insegnato qualcosa che la successiva ha usato.">
-            Kept as a revision block, because every version taught me something the next one used.
-          </p>
-        </div>
-
-        <div class="revisions" data-reveal>
-          <div class="revision">
-            <span class="revision-version">v4.0</span>
-            <div>
-              <p class="revision-title" data-en="Section drawing: WebGL core sample, island architecture, command palette" data-it="Section drawing: carotaggio WebGL, architettura a isole, command palette">Section drawing: WebGL core sample, island architecture, command palette</p>
-              <p class="revision-date" data-en="October 2026" data-it="Ottobre 2026">October 2026</p>
+            <div class="form-row">
+              <label class="label" for="contact-email" data-en="Email" data-it="Email">Email</label>
+              <input class="field" id="contact-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com" data-ph-en="you@example.com" data-ph-it="tu@esempio.com" />
             </div>
-          </div>
-          <div class="revision">
-            <span class="revision-version">v3.4</span>
-            <div>
-              <p class="revision-title" data-en="Command palette, film grain, revisit of the loading sequence" data-it="Command palette, grana pellicola, revisione della sequenza di avvio">Command palette, film grain, revisit of the loading sequence</p>
-              <p class="revision-date" data-en="June 2026" data-it="Giugno 2026">June 2026</p>
+            <div class="form-row">
+              <label class="label" for="contact-message" data-en="Message" data-it="Messaggio">Message</label>
+              <textarea class="field" id="contact-message" name="message" rows="5" required placeholder="What would you like to talk about?" data-ph-en="What would you like to talk about?" data-ph-it="Di cosa vuoi parlare?"></textarea>
             </div>
-          </div>
-          <div class="revision">
-            <span class="revision-version">v3.3</span>
-            <div>
-              <p class="revision-title" data-en="Journey map and privacy policy" data-it="Mappa dei viaggi e privacy policy">Journey map and privacy policy</p>
-              <p class="revision-date" data-en="July 2026" data-it="Luglio 2026">July 2026</p>
+            <label class="checkbox">
+              <input type="checkbox" name="consent" required />
+              <span><span data-en="I have read and accept the" data-it="Ho letto e accetto la">I have read and accept the</span> <a class="link-line" href="privacy.html">privacy policy</a>.</span>
+            </label>
+            <input class="sr-only" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary"><span data-en="Send" data-it="Invia">Send</span> <span aria-hidden="true">-&gt;</span></button>
+              <p class="status" data-contact-status role="status" aria-live="polite"></p>
             </div>
-          </div>
-          <div class="revision">
-            <span class="revision-version">v3.2</span>
-            <div>
-              <p class="revision-title" data-en="Revision block and click-to-copy contact address" data-it="Blocco revisioni e indirizzo di contatto copiabile">Revision block and click-to-copy contact address</p>
-              <p class="revision-date" data-en="June 2026" data-it="Giugno 2026">June 2026</p>
-            </div>
-          </div>
-          <div class="revision">
-            <span class="revision-version">v3.1</span>
-            <div>
-              <p class="revision-title" data-en="Light theme and bilingual IT/EN content" data-it="Tema chiaro e contenuti bilingue IT/EN">Light theme and bilingual IT/EN content</p>
-              <p class="revision-date" data-en="May 2026" data-it="Maggio 2026">May 2026</p>
-            </div>
-          </div>
-          <div class="revision">
-            <span class="revision-version">v3.0</span>
-            <div>
-              <p class="revision-title" data-en="Aurora canvas and 3D hero" data-it="Canvas aurora e hero 3D">Aurora canvas and 3D hero</p>
-              <p class="revision-date" data-en="April 2026" data-it="Aprile 2026">April 2026</p>
-            </div>
-          </div>
-          <div class="revision">
-            <span class="revision-version">v2.0</span>
-            <div>
-              <p class="revision-title" data-en="Terminal-inspired redesign" data-it="Redesign ispirato al terminale">Terminal-inspired redesign</p>
-              <p class="revision-date">2025</p>
-            </div>
-          </div>
-          <div class="revision">
-            <span class="revision-version">v1.0</span>
-            <div>
-              <p class="revision-title" data-en="First version" data-it="Prima versione">First version</p>
-              <p class="revision-date">2024</p>
-            </div>
-          </div>
+          </form>
         </div>
       </div>
     </div>
@@ -775,57 +543,37 @@
 </main>
 
 <footer class="footer">
-  <div class="page">
+  <div class="wrap">
     <div class="footer-grid">
-      <div class="stack--tight">
+      <div class="footer-col">
         <p class="label" data-en="Colophon" data-it="Colophon">Colophon</p>
-        <p class="sheet-note" data-en="Built by hand: TypeScript, Vite, GSAP and Lenis for motion, React only where an island needs it. Self-hosted fonts, no analytics, no third-party runtime."
-           data-it="Costruito a mano: TypeScript, Vite, GSAP e Lenis per il movimento, React solo dove un'isola lo richiede. Font self-hosted, nessuna analytics, nessun runtime di terze parti.">
-          Built by hand: TypeScript, Vite, GSAP and Lenis for motion, React only where an island needs it. Self-hosted fonts, no analytics, no third-party runtime.
-        </p>
+        <p data-en="Set in JetBrains Mono and Inter. Black and amber. Built with Vite and TypeScript; the skyline is text." data-it="Composto in JetBrains Mono e Inter. Nero e ambra. Costruito con Vite e TypeScript; lo skyline è testo.">Set in JetBrains Mono and Inter. Black and amber. Built with Vite and TypeScript; the skyline is text.</p>
       </div>
-
-      <div>
-        <p class="label" data-en="Sheets" data-it="Tavole">Sheets</p>
-        <div class="footer-links">
-          <a class="nav-link" href="#strata" data-en="About" data-it="Chi sono">About</a>
-          <a class="nav-link" href="#works" data-en="Works" data-it="Progetti">Works</a>
-          <a class="nav-link" href="#training" data-en="Training" data-it="Formazione">Training</a>
-          <a class="nav-link" href="#service" data-en="Service" data-it="Servizio">Service</a>
-          <a class="nav-link" href="#terrain" data-en="Terrain" data-it="Territorio">Terrain</a>
-          <a class="nav-link" href="#revisions" data-en="Revisions" data-it="Revisioni">Revisions</a>
-        </div>
+      <div class="footer-col">
+        <p class="label" data-en="Sections" data-it="Sezioni">Sections</p>
+        <a href="#about" data-en="About" data-it="Chi sono">About</a>
+        <a href="#work" data-en="Work" data-it="Progetti">Work</a>
+        <a href="#path" data-en="Path" data-it="Percorso">Path</a>
+        <a href="#service" data-en="Service" data-it="Volontariato">Service</a>
+        <a href="#places" data-en="Places" data-it="Luoghi">Places</a>
+        <a href="#contact" data-en="Contact" data-it="Contatti">Contact</a>
       </div>
-
-      <div>
+      <div class="footer-col">
         <p class="label" data-en="Elsewhere" data-it="Altrove">Elsewhere</p>
-        <div class="footer-links">
-          <a class="nav-link" href="https://github.com/mirconegri" target="_blank" rel="noopener">GitHub</a>
-          <a class="nav-link" href="https://linkedin.com/in/mirconegri" target="_blank" rel="noopener">LinkedIn</a>
-          <a class="nav-link" href="https://t.me/mirco_ne" target="_blank" rel="noopener">Telegram</a>
-          <a class="nav-link" href="assets/CV_Mirco_Negri.pdf" target="_blank" rel="noopener" data-en="CV (PDF)" data-it="CV (PDF)">CV (PDF)</a>
-          <a class="nav-link" href="privacy.html" data-en="Privacy" data-it="Privacy">Privacy</a>
-        </div>
+        <a href="https://github.com/mirconegri" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://linkedin.com/in/mirconegri" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://t.me/mirco_ne" target="_blank" rel="noopener">Telegram</a>
+        <a href="assets/CV_Mirco_Negri.pdf" download>CV (PDF)</a>
+        <a href="privacy.html" data-en="Privacy" data-it="Privacy">Privacy</a>
       </div>
     </div>
-
     <div class="footer-bottom">
-      <p class="label">© 2026 Mirco Negri</p>
-      <p class="label" data-en="⌘K to search" data-it="⌘K per cercare">⌘K to search</p>
+      <span>Mirco Negri &copy; 2026</span>
+      <span data-en="No cookies, no analytics, no tracker." data-it="Nessun cookie, nessuna analytics, nessun tracker.">No cookies, no analytics, no tracker.</span>
     </div>
   </div>
 </footer>
 
-<div class="palette" data-palette hidden>
-  <div class="palette-panel" role="dialog" aria-modal="true" aria-label="Search the site">
-    <input class="palette-input" data-palette-input type="text" autocomplete="off" spellcheck="false"
-           aria-label="Search the site" placeholder="Search sheets, projects, links…" data-ph-en="Search sheets, projects, links…" data-ph-it="Cerca tavole, progetti, link…" />
-    <div class="palette-list" data-palette-list role="listbox" aria-label="Results"></div>
-    <p class="palette-empty" data-palette-empty hidden data-en="Nothing matches that." data-it="Nessun risultato.">Nothing matches that.</p>
-  </div>
-</div>
-
 <script type="module" src="js/app.js"></script>
-
 </body>
 </html>

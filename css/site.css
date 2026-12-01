@@ -1,0 +1,555 @@
+/* Page furniture: nav, sheets, lists, contact, footer.
+   Sits on css/tokens.css + css/base.css. No radii, no shadows, one accent. */
+
+ul {
+  list-style: none;
+  padding: 0;
+}
+
+/* Nav -------------------------------------------------------------------- */
+
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: var(--z-nav);
+  background: var(--bg);
+  border-bottom: 1px solid var(--line);
+}
+
+.nav-inner {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  height: var(--nav-h);
+}
+
+.nav-brand {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s2);
+  font-size: var(--t-sm);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.nav-brand .sig {
+  color: var(--accent);
+}
+
+.nav-links {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  align-items: stretch;
+  gap: var(--s4);
+  height: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.nav-links::-webkit-scrollbar {
+  display: none;
+}
+
+.nav-links a {
+  display: inline-flex;
+  align-items: center;
+  font-size: var(--t-xs);
+  letter-spacing: var(--ls-label);
+  text-transform: uppercase;
+  color: var(--dim);
+  white-space: nowrap;
+  border-bottom: 1px solid transparent;
+  transition: color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+}
+
+.nav-links a:hover {
+  color: var(--ink);
+  border-bottom-color: var(--accent);
+}
+
+.nav-actions {
+  flex: none;
+  /* Also right-aligns the buttons on document pages, which have no link list. */
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: var(--s2);
+}
+
+.nav-actions .btn {
+  min-height: 2.25rem;
+}
+
+@media (max-width: 34rem) {
+  .nav-brand {
+    display: none;
+  }
+
+  .nav-links {
+    gap: var(--s3);
+  }
+}
+
+/* Hero ------------------------------------------------------------------- */
+
+.hero {
+  padding-block: var(--s9) var(--s10);
+}
+
+.hero-inner {
+  display: grid;
+  gap: var(--s8);
+}
+
+.hero-text {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s4);
+}
+
+.hero-name {
+  font-size: var(--t-4xl);
+}
+
+.hero-lead {
+  max-width: 46ch;
+  font-size: var(--t-lg);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+  margin-top: var(--s2);
+}
+
+.hero-art {
+  justify-self: center;
+  font-size: clamp(5px, 1.4vw, 13px);
+}
+
+@media (min-width: 62rem) {
+  .hero-inner {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--s10);
+  }
+}
+
+/* Sheets ----------------------------------------------------------------- */
+
+.sheet {
+  padding-block: var(--s9);
+  border-top: 1px solid var(--line);
+}
+
+.sheet-inner {
+  display: grid;
+  gap: var(--s5);
+}
+
+.sheet-tag {
+  display: flex;
+  align-items: baseline;
+  gap: var(--s2);
+}
+
+.sheet-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s6);
+  min-width: 0;
+}
+
+.sheet-head {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.sheet-note {
+  font-size: var(--t-sm);
+  color: var(--dim);
+}
+
+@media (min-width: 62rem) {
+  .sheet-inner {
+    grid-template-columns: 12rem minmax(0, 1fr);
+    gap: var(--s8);
+  }
+
+  .sheet-tag {
+    position: sticky;
+    top: calc(var(--nav-h) + var(--s5));
+    align-self: start;
+    flex-direction: column;
+    gap: var(--s1);
+  }
+}
+
+/* Numbered list (projects, places) -------------------------------------- */
+
+.rows {
+  border-top: 1px solid var(--line);
+}
+
+.row {
+  border-bottom: 1px solid var(--line);
+}
+
+.row-link {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) 1.25rem;
+  column-gap: var(--s3);
+  row-gap: var(--s2);
+  padding-block: var(--s4);
+}
+
+.row-idx {
+  grid-area: 1 / 1;
+  font-size: var(--t-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--dim);
+}
+
+.row-body {
+  grid-area: 1 / 2;
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-width: 0;
+}
+
+.row-name {
+  font-family: var(--font-display);
+  font-size: var(--t-lg);
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  transition: color var(--dur-1) var(--ease);
+}
+
+.row-desc {
+  font-size: var(--t-sm);
+  color: var(--dim);
+}
+
+.row-meta {
+  grid-area: 2 / 2 / 3 / 4;
+  font-size: var(--t-2xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.row-arrow {
+  grid-area: 1 / 3;
+  justify-self: end;
+  font-size: var(--t-sm);
+  color: var(--dim);
+  transition: transform var(--dur-1) var(--ease), color var(--dur-1) var(--ease);
+}
+
+.row-link:hover .row-name,
+.row-link:hover .row-arrow {
+  color: var(--accent);
+}
+
+.row-link:hover .row-arrow {
+  transform: translateX(3px);
+}
+
+@media (min-width: 56rem) {
+  .row-link {
+    grid-template-columns: 3rem minmax(0, 1fr) 13rem 1.25rem;
+    column-gap: var(--s4);
+  }
+
+  .row-meta {
+    grid-area: 1 / 3;
+    text-align: right;
+  }
+
+  .row-arrow {
+    grid-area: 1 / 4;
+  }
+}
+
+/* Track (training, service) --------------------------------------------- */
+
+.track {
+  border-top: 1px solid var(--line);
+}
+
+.track-item {
+  display: grid;
+  gap: var(--s2);
+  padding-block: var(--s4);
+  border-bottom: 1px solid var(--line);
+}
+
+.track-when {
+  font-size: var(--t-xs);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--dim);
+  font-variant-numeric: tabular-nums;
+}
+
+.track-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s1);
+  min-width: 0;
+}
+
+.track-what {
+  font-size: var(--t-md);
+  font-weight: 500;
+}
+
+.track-where {
+  font-size: var(--t-sm);
+}
+
+.track-note {
+  font-size: var(--t-sm);
+  color: var(--dim);
+  max-width: 62ch;
+}
+
+@media (min-width: 48rem) {
+  .track-item {
+    grid-template-columns: 9rem minmax(0, 1fr);
+    column-gap: var(--s4);
+  }
+}
+
+.link-line {
+  border-bottom: 1px solid var(--dim);
+  transition: color var(--dur-1) var(--ease), border-color var(--dur-1) var(--ease);
+}
+
+.link-line:hover {
+  color: var(--accent);
+  border-color: var(--accent);
+}
+
+/* Places ----------------------------------------------------------------- */
+
+.places {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(17rem, 1fr));
+  column-gap: var(--s6);
+}
+
+.place {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: var(--s3);
+  padding-block: var(--s2);
+  border-bottom: 1px solid var(--line);
+}
+
+.place-name {
+  font-size: var(--t-sm);
+}
+
+.place-note {
+  font-size: var(--t-2xs);
+  color: var(--dim);
+  text-align: right;
+}
+
+/* Stats, chips ----------------------------------------------------------- */
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(7rem, 1fr));
+  gap: var(--s5);
+}
+
+.stat-value {
+  display: block;
+  font-family: var(--font-display);
+  font-size: var(--t-2xl);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+}
+
+.stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--s2);
+}
+
+/* Contact ---------------------------------------------------------------- */
+
+.contact-grid {
+  display: grid;
+  gap: var(--s6);
+}
+
+@media (min-width: 56rem) {
+  .contact-grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 30rem);
+    gap: var(--s8);
+  }
+}
+
+.form {
+  display: grid;
+  gap: var(--s4);
+}
+
+.form-row {
+  display: grid;
+  gap: var(--s2);
+}
+
+.checkbox {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--s2);
+  font-size: var(--t-sm);
+  color: var(--dim);
+}
+
+.checkbox input {
+  flex: none;
+  margin-top: 0.2em;
+  accent-color: var(--accent);
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--s3);
+}
+
+.direct {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s3);
+}
+
+.direct-mail {
+  font-size: var(--t-lg);
+}
+
+/* Footer ----------------------------------------------------------------- */
+
+.footer {
+  margin-top: var(--s8);
+  padding-block: var(--s8) var(--s6);
+  border-top: 1px solid var(--line);
+}
+
+.footer-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: var(--s6);
+}
+
+.footer-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--s2);
+}
+
+.footer-col .label {
+  margin-bottom: var(--s1);
+}
+
+.footer-col p,
+.footer-col a {
+  font-size: var(--t-sm);
+  color: var(--dim);
+}
+
+.footer-col a:hover {
+  color: var(--accent);
+}
+
+.footer-bottom {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--s3);
+  margin-top: var(--s8);
+  padding-top: var(--s4);
+  border-top: 1px solid var(--line);
+  font-size: var(--t-xs);
+  color: var(--dim);
+}
+
+/* Document pages (privacy policies) -------------------------------------- */
+
+.doc {
+  padding-block: var(--s9) var(--s10);
+}
+
+.doc-head {
+  display: grid;
+  gap: var(--s3);
+  padding-bottom: var(--s5);
+  border-bottom: 1px solid var(--line);
+}
+
+.doc-title {
+  font-size: var(--t-2xl);
+}
+
+.doc-body {
+  display: grid;
+  gap: var(--s4);
+  max-width: var(--measure);
+  margin-top: var(--s6);
+}
+
+.doc-body h2 {
+  margin-top: var(--s5);
+  font-size: var(--t-xl);
+}
+
+.doc-app {
+  display: flex;
+  align-items: center;
+  gap: var(--s4);
+  margin-top: var(--s6);
+}
+
+.doc-app img {
+  flex: none;
+  width: 4.5rem;
+  height: 4.5rem;
+  border: 1px solid var(--line);
+}
+
+/* site.css drops the list markers, so document lists carry ASCII ones. */
+.doc-list {
+  display: grid;
+  gap: var(--s2);
+}
+
+.doc-list li {
+  position: relative;
+  padding-left: var(--s5);
+}
+
+.doc-list li::before {
+  content: '-';
+  position: absolute;
+  left: 0;
+  color: var(--accent);
+}

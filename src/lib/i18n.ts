@@ -18,11 +18,6 @@ export function readStoredLang(storage: StorageLike): Lang | null {
   return isLang(raw) ? raw : null;
 }
 
-/** A stored choice wins; otherwise the browser locale decides. */
-export function resolveInitialLang(storage: StorageLike, navigatorLanguage: string): Lang {
-  return readStoredLang(storage) ?? (navigatorLanguage.toLowerCase().startsWith('it') ? 'it' : DEFAULT_LANG);
-}
-
 // Both locales are authored inside this repository, so the markup is trusted.
 export function localizedMarkup(element: Element, lang: Lang): string | null {
   return element.getAttribute(`data-${lang}`);
@@ -56,8 +51,8 @@ export function applyLanguage(root: ParentNode, lang: Lang): number {
 }
 
 export function initLanguage(): Lang {
-  const stored = readStoredLang(localStorage);
-  const initial = stored ?? (document.documentElement.lang.startsWith('it') ? 'it' : DEFAULT_LANG);
+  // English by default: the pre-paint script in index.html already applied it.
+  const initial = readStoredLang(localStorage) ?? DEFAULT_LANG;
 
   document.documentElement.lang = initial;
   applyLanguage(document, initial);
