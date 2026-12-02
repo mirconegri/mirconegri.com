@@ -4,9 +4,9 @@
 [![Deploy](https://img.shields.io/badge/Deploy-Cloudflare-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://pages.cloudflare.com/)
 [![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 
-Personal site of Mirco Negri: three static HTML pages and a small TypeScript bundle. No framework, no runtime dependencies, no images.
+Personal site of Mirco Negri: three static HTML pages and a small TypeScript bundle (20 kB, 7 kB gzipped). No framework, no runtime dependencies, no images, no WebGL.
 
-The design is ASCII. One typeface (Space Mono), dashed rules, `[ brackets ]` instead of buttons, a tree for the projects, and a hero where the mountains are text. The mountains are generated in the browser and light up in rose where the pointer is.
+The design is ASCII. One typeface (Space Mono), dashed rules, `[ brackets ]` instead of buttons, a tree for the projects, and mountains that are text. The one big moment is the education section: it is a climb. Scrolling through it takes an ASCII camera up a mountain, a `@` up a trail of stations (2020 to 2027), and the sun, clouds and stars with it.
 
 ## Pages
 
@@ -21,7 +21,10 @@ The design is ASCII. One typeface (Space Mono), dashed rules, `[ brackets ]` ins
 - **English first, Italian on a button.** Every translated node carries `data-en` and `data-it`; the `EN | IT` switch swaps them in place, with no per-language routes. English is the default whatever the browser language is. `?lang=it` opens the page in Italian and remembers it.
 - **Dark and light.** The theme is set by an inline script in `<head>` before the first paint, so there is no flash. The switch is in the footer.
 - **No cookies, no analytics, no third-party requests.** `localStorage` keeps two values: `mn:lang` (`en` or `it`) and `mn:theme` (`dark` or `light`).
-- **Mountains.** `src/lib/mountains.ts` draws two seeded ridge lines in printable ASCII and redraws them when the width changes. Rows rise in once on load. With `prefers-reduced-motion` there is no animation and the glow stays still.
+- **Hero mountains.** `src/lib/mountains.ts` draws two seeded ridge lines in printable ASCII and redraws them when the width changes. Rows rise in once on load, and a rose glow follows the pointer.
+- **The climb.** `#education` is 2.4 screens tall with a pinned stage (`position: sticky`, no scroll hijacking: the page scrolls at its normal speed). `src/lib/scene.ts` draws three parallax ridge layers, a cloud band, a sun and stars as a function of scroll progress `p`; snow falls slowly when idle and fast while you scroll. `src/lib/climb.ts` drives it: the picture, the `@` marker, which stations are reached and the year. It only runs while the section is near the screen (0 animation frames a second elsewhere) and redraws about 15 times a second when idle.
+- **Small motion.** Headings and the name decode out of random characters, project rows type in as they are reached, and a thin line in the nav shows how far down the page you are (`src/lib/motion.ts`).
+- **Less motion.** Everything above is behind the `js-anim` class, which an inline script only sets when the visitor has not asked for reduced motion. With `prefers-reduced-motion`, or without script, the page is plain: one still mountain picture, the education list as a normal list, nothing hidden.
 - **Cursor.** A `+` follows a mouse (`pointer: fine` only). Touch and keyboard keep the normal cursor.
 - **Keyboard and touch.** Skip link, visible focus on everything, a live status for the form. Buttons, nav, footer and contact links are at least 44 px tall on touch; the inline links in the volunteering list are text-sized.
 
@@ -56,7 +59,11 @@ mirconegri.com/
 │   └── lib/
 │       ├── i18n.ts      # Language resolution and the data-en / data-it swap
 │       ├── theme.ts     # Theme resolution, persistence, switch
-│       ├── mountains.ts # ASCII mountains and the glow
+│       ├── ascii.ts     # Shared noise, shading and character-width helpers
+│       ├── mountains.ts # Hero mountains and the pointer glow
+│       ├── scene.ts     # The climb scene: layers, sun, clouds, stars, snow (pure, tested)
+│       ├── climb.ts     # Drives the scene and the trail from scroll progress
+│       ├── motion.ts    # Heading decode, reveal on first sight, nav progress line
 │       ├── cursor.ts    # The + cursor
 │       ├── contact.ts   # Validation and Formspree submission
 │       ├── storage.ts   # Safe localStorage
@@ -91,6 +98,7 @@ npm run serve     # local server
 ## Editing the content
 
 - **Text:** change both `data-en` and `data-it`, and the visible text inside the element (it is the fallback before the script runs). Meta tags use `data-content-*`, `aria-label` uses `data-label-*`, placeholders use `data-ph-*`.
+- **Education:** the list is also the trail of the climb. Keep it newest first and give each `<li>` a `data-year`; the marker climbs from the last row to the first.
 - **Projects:** one `<li>` per project in the `.tree` list. A project with no public repository uses a `<div class="proj">` instead of a link.
 - **Contact form:** posts to Formspree (`https://formspree.io/f/xpqedpyo` in `index.html`). The endpoint belongs to the author's account; replace it to reuse the form. The messages the script shows come from the `data-msg-*` attributes on the form.
 - **CV:** replace `assets/CV_Mirco_Negri.pdf`.

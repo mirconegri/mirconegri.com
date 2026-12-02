@@ -940,3 +940,279 @@ html.has-cursor textarea {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Education as a climb ---------------------------------------------------- */
+/* A tall section with a pinned stage. Scrolling through it climbs an ASCII mountain: the
+   trail on the left (the list, newest on top) and the picture on the right move together.
+   Without script or with reduced motion the stage is a normal block and the list is a list. */
+
+.climb-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    'h'
+    'view'
+    'path';
+  gap: var(--u2) var(--u6);
+}
+
+.climb-h {
+  grid-area: h;
+  margin-bottom: 0;
+}
+
+.path-wrap {
+  grid-area: path;
+  position: relative;
+}
+
+.climb-view {
+  grid-area: view;
+  position: relative;
+  --scene-fs: 0.75rem;
+  height: min(18rem, 38svh);
+  overflow: hidden;
+  border: 1px dashed var(--rule);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.climb-view:not(.has-art) {
+  visibility: hidden;
+}
+
+.scene {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  font-family: var(--font);
+  font-size: var(--scene-fs);
+  line-height: 1.1;
+  white-space: pre;
+  letter-spacing: 0;
+  overflow: hidden;
+}
+
+.scene-base {
+  color: var(--art);
+}
+
+.scene-glow {
+  color: var(--glow);
+  -webkit-mask-image: radial-gradient(circle 15rem at var(--gx, 72%) var(--gy, 40%), #000 0%, transparent 100%);
+  mask-image: radial-gradient(circle 15rem at var(--gx, 72%) var(--gy, 40%), #000 0%, transparent 100%);
+}
+
+.climb-hud {
+  position: absolute;
+  top: var(--u);
+  left: var(--u2);
+  margin: 0;
+  padding: 0 0.5ch;
+  background: var(--ground);
+  font-size: var(--fs-s);
+  color: var(--dim);
+}
+
+.climb-hud b {
+  color: var(--glow);
+  font-weight: 700;
+}
+
+/* The trail: a dashed line with an o at every station and an @ that climbs it. */
+.path {
+  position: relative;
+  padding-left: 4ch;
+  font-size: var(--fs-m);
+}
+
+.path::before {
+  content: '' / '';
+  position: absolute;
+  top: calc(var(--u) + 0.8lh);
+  bottom: calc(var(--u) + 0.2lh);
+  left: 1ch;
+  border-left: 1px dashed var(--rule);
+}
+
+.path > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 0 2ch;
+  padding-block: var(--u);
+  transition: opacity 300ms var(--ease);
+}
+
+.path > li::before {
+  content: 'o' / '';
+  position: absolute;
+  left: -3ch;
+  top: var(--u);
+  color: var(--dim);
+}
+
+.path .what {
+  grid-column: 1 / -1;
+  font-weight: 700;
+}
+
+.path .when,
+.path .where {
+  color: var(--dim);
+  font-size: var(--fs-s);
+}
+
+.climber {
+  position: absolute;
+  top: 0;
+  left: 1ch;
+  padding-block: var(--u);
+  color: var(--glow);
+  font-size: var(--fs-m);
+  font-weight: 700;
+  line-height: var(--lh);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.climb-stage:not(.is-live) .climber {
+  display: none;
+}
+
+/* While the climb runs, stations not yet reached are quiet. */
+.climb-stage.is-live .path > li:not(.on) {
+  opacity: 0.4;
+}
+
+.path > li.on::before {
+  color: var(--ink);
+}
+
+.path > li.at .when {
+  color: var(--glow);
+}
+
+@media (min-width: 52rem) {
+  .climb-grid {
+    grid-template-columns: minmax(0, 27rem) minmax(0, 1fr);
+    grid-template-areas:
+      'h h'
+      'path view';
+    align-items: stretch;
+  }
+
+  .climb-view {
+    --scene-fs: 0.875rem;
+    height: auto;
+    min-height: 26rem;
+  }
+
+  .path-wrap {
+    align-self: center;
+  }
+}
+
+/* Pinned: the stage holds still for 2.4 screens while the climb runs. */
+.js-anim .climb {
+  height: 240svh;
+  margin-top: var(--u8);
+  padding-block: 0;
+}
+
+.js-anim .climb-stage {
+  position: sticky;
+  top: var(--nav-h);
+  display: flex;
+  height: calc(100svh - var(--nav-h));
+  box-sizing: border-box;
+  padding-block: var(--u3);
+  flex-direction: column;
+  justify-content: center;
+}
+
+.js-anim .climb-grid {
+  grid-template-rows: auto minmax(0, 1fr) auto;
+}
+
+.js-anim .climb-view {
+  height: min(15rem, 32svh);
+}
+
+@media (min-width: 52rem) {
+  .js-anim .climb-grid {
+    max-height: 50rem;
+    grid-template-rows: auto minmax(0, 1fr);
+  }
+
+  .js-anim .climb-view {
+    height: auto;
+    min-height: min(34rem, 66svh);
+  }
+}
+
+/* Motion layer ------------------------------------------------------------ */
+/* Everything here is behind .js-anim, which the page only sets when the visitor has not
+   asked for reduced motion. The failsafe animations show the content anyway if the script
+   never runs. */
+
+@keyframes show {
+  to {
+    visibility: visible;
+    clip-path: inset(-1rem -3rem -1rem -3rem);
+  }
+}
+
+/* The name decodes at load; keep it hidden until the script starts it. */
+.js-anim .name:not(.is-decoded) {
+  visibility: hidden;
+  animation: show 0s 2s forwards;
+}
+
+/* Project rows type in as they are reached: a wipe from the left in coarse steps. The wipe
+   is on the row's content, not on the <li> the observer watches (a fully clipped element
+   counts as out of view). The trunk and the -- branch stay drawn. */
+.js-anim .tree > li[data-reveal] > .proj {
+  transition: clip-path 700ms steps(36, end) var(--d, 0ms);
+}
+
+.js-anim .tree > li[data-reveal]:not(.in) > .proj {
+  clip-path: inset(0 100% 0 0);
+  animation: show 0s 4s forwards;
+}
+
+.js-anim .tree > li[data-reveal].in > .proj {
+  clip-path: inset(-1rem -3rem -1rem -3rem);
+}
+
+/* How far down the page you are: a thin line along the bottom of the nav. */
+.js-anim .nav::after {
+  content: '' / '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--glow);
+  transform: scaleX(var(--p, 0));
+  transform-origin: 0 50%;
+  pointer-events: none;
+}
+
+/* The hero mountains sink and fade as the hero scrolls away (browsers with scroll timelines). */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    .mtn-wrap {
+      animation: sink linear both;
+      animation-timeline: view();
+      animation-range: exit 0% exit 100%;
+    }
+
+    @keyframes sink {
+      to {
+        transform: translateY(2.5rem);
+        opacity: 0.2;
+      }
+    }
+  }
+}

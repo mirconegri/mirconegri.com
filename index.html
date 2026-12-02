@@ -16,6 +16,7 @@
 <script>
   // Runs before first paint. Language: ?lang=it, then the saved choice, then English
   // (whatever the browser language is). Theme: saved choice, then the system setting.
+  // Motion: the js-anim class is only set when the visitor has not asked for less motion.
   (function () {
     var root = document.documentElement;
     var theme = null;
@@ -30,6 +31,7 @@
     }
     root.dataset.theme = theme;
     root.lang = lang === 'it' ? 'it' : 'en';
+    if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) root.classList.add('js-anim');
   })();
 </script>
 
@@ -63,7 +65,7 @@
 
   <section class="hero" id="top">
     <div class="wrap">
-      <h1 class="name">Mirco Negri</h1>
+      <h1 class="name" data-decode>Mirco Negri</h1>
       <p class="lead" data-en="Computer science student at the University of Trento. I build small apps and tools." data-it="Studente di informatica all'Università di Trento. Costruisco piccole app e strumenti.">Computer science student at the University of Trento. I build small apps and tools.</p>
       <p class="sub" data-en="Scout leader and volunteer rescuer." data-it="Capo scout e volontario soccorritore.">Scout leader and volunteer rescuer.</p>
       <p class="actions">
@@ -78,7 +80,7 @@
 
   <section class="sec" id="about">
     <div class="wrap">
-      <h2 data-en="about" data-it="chi sono">about</h2>
+      <h2 data-decode data-en="about" data-it="chi sono">about</h2>
       <div class="prose">
         <p data-en="I'm in my second year of computer science at the University of Trento. I like building small tools for problems I actually run into: booking laundry machines in a student residence, reading receipts, planning meals for scout camps." data-it="Sono al secondo anno di informatica all'Università di Trento. Mi piace costruire piccoli strumenti per problemi che incontro davvero: prenotare le lavatrici di una residenza universitaria, leggere gli scontrini, pianificare i pasti dei campi scout.">I'm in my second year of computer science at the University of Trento. I like building small tools for problems I actually run into: booking laundry machines in a student residence, reading receipts, planning meals for scout camps.</p>
         <p data-en="Outside class I lead a scout clan for 16 to 21 year olds in AGESCI, volunteer as a rescuer, and teach basic computer skills to adults." data-it="Fuori dalle lezioni seguo un clan scout di ragazzi dai 16 ai 21 anni in AGESCI, faccio il volontario soccorritore e insegno informatica di base agli adulti.">Outside class I lead a scout clan for 16 to 21 year olds in AGESCI, volunteer as a rescuer, and teach basic computer skills to adults.</p>
@@ -96,108 +98,108 @@
 
   <section class="sec" id="projects">
     <div class="wrap">
-      <h2 data-en="projects" data-it="progetti">projects</h2>
+      <h2 data-decode data-en="projects" data-it="progetti">projects</h2>
       <p class="intro" data-en="Made for myself or for a course. The code is on GitHub." data-it="Fatti per me o per un corso. Il codice è su GitHub.">Made for myself or for a course. The code is on GitHub.</p>
       <ul class="tree">
-        <li>
+        <li data-reveal>
           <a class="proj" href="https://github.com/mirconegri/LifeOsApp" target="_blank" rel="noopener">
             <span class="name-p">LifeOS</span>
             <span data-en="Offline Android app for exams, money, tasks and notes." data-it="App Android offline per esami, spese, attività e note.">Offline Android app for exams, money, tasks and notes.</span>
             <span class="stack">React Native, Expo</span>
           </a>
         </li>
-        <li>
+        <li data-reveal>
           <a class="proj" href="https://github.com/mirconegri/receipt-scanner" target="_blank" rel="noopener">
             <span class="name-p">Receipt Scanner</span>
             <span data-en="Reads paper receipts on the phone with on-device OCR. No cloud, no account." data-it="Legge gli scontrini sul telefono con OCR on-device. Niente cloud, niente account.">Reads paper receipts on the phone with on-device OCR. No cloud, no account.</span>
             <span class="stack">React Native, ML Kit</span>
           </a>
         </li>
-        <li>
+        <li data-reveal>
           <div class="proj">
             <span class="name-p">TEPO</span>
             <span data-en="Picks energy-saving works within a budget, for the Comune di Trento. Team project for Software Engineering." data-it="Sceglie gli interventi di risparmio energetico entro un budget, per il Comune di Trento. Progetto di gruppo per Ingegneria del Software.">Picks energy-saving works within a budget, for the Comune di Trento. Team project for Software Engineering.</span>
             <span class="stack">Java, React</span>
           </div>
         </li>
-        <li>
+        <li data-reveal>
           <a class="proj" href="https://github.com/mirconegri/DesktopQualityInspector" target="_blank" rel="noopener">
             <span class="name-p">DesktopQualityInspector</span>
             <span data-en="Watches a camera feed and boxes a mechanical part when it changes state, like an open or closed lever." data-it="Guarda un flusso video e segnala un pezzo meccanico quando cambia stato, per esempio una leva aperta o chiusa.">Watches a camera feed and boxes a mechanical part when it changes state, like an open or closed lever.</span>
             <span class="stack">Python, YOLO, OpenCV</span>
           </a>
         </li>
-        <li>
+        <li data-reveal>
           <a class="proj" href="https://github.com/mirconegri/LaundryBot" target="_blank" rel="noopener">
             <span class="name-p">LaundryBot</span>
             <span data-en="Telegram bot to book the laundry machines in a student residence." data-it="Bot Telegram per prenotare le lavatrici di una residenza universitaria.">Telegram bot to book the laundry machines in a student residence.</span>
             <span class="stack">Python</span>
           </a>
         </li>
-        <li>
+        <li data-reveal>
           <a class="proj" href="https://github.com/mirconegri/PomodoroGravityCube" target="_blank" rel="noopener">
             <span class="name-p">PomodoroGravityCube</span>
             <span data-en="Pomodoro timer in a wooden cube. Flip it onto a face to start 5, 15, 25 or 45 minutes." data-it="Timer pomodoro in un cubo di legno. Lo appoggi su una faccia per far partire 5, 15, 25 o 45 minuti.">Pomodoro timer in a wooden cube. Flip it onto a face to start 5, 15, 25 or 45 minutes.</span>
             <span class="stack">C++, Arduino</span>
           </a>
         </li>
-        <li>
+        <li data-reveal>
           <a class="proj" href="https://github.com/mirconegri/openrouter-widget" target="_blank" rel="noopener">
             <span class="name-p">OpenRouter Widget</span>
             <span data-en="Model prices and usage on the Android home screen." data-it="Prezzi e consumi dei modelli sulla home di Android.">Model prices and usage on the Android home screen.</span>
             <span class="stack">Kotlin</span>
           </a>
         </li>
-        <li>
+        <li data-reveal>
           <a class="proj" href="https://github.com/mirconegri/Quant-Tech-Rotator" target="_blank" rel="noopener">
             <span class="name-p">Quant-Tech-Rotator</span>
             <span data-en="Monthly momentum strategy on 10 US tech stocks, run on Alpaca paper trading." data-it="Strategia momentum mensile su 10 titoli tech USA, eseguita su Alpaca paper trading.">Monthly momentum strategy on 10 US tech stocks, run on Alpaca paper trading.</span>
             <span class="stack">Python</span>
           </a>
         </li>
-        <li>
+        <li data-reveal>
           <a class="proj" href="https://github.com/mirconegri/CarnivalVisualEffects" target="_blank" rel="noopener">
             <span class="name-p">CarnivalVisualEffects</span>
             <span data-en="Visuals in the browser that react to music. Made for a dorm Carnival DJ set." data-it="Visual nel browser che reagiscono alla musica. Fatti per un DJ set di Carnevale in residenza.">Visuals in the browser that react to music. Made for a dorm Carnival DJ set.</span>
             <span class="stack">JavaScript, Canvas</span>
           </a>
         </li>
-        <li>
+        <li data-reveal>
           <a class="proj" href="https://github.com/mirconegri/ScoutMealPlanner" target="_blank" rel="noopener">
             <span class="name-p">ScoutMealPlanner</span>
             <span data-en="Plans a camp menu and the shopping list." data-it="Pianifica il menu di un campo e la lista della spesa.">Plans a camp menu and the shopping list.</span>
             <span class="stack">Python</span>
           </a>
         </li>
-        <li>
+        <li data-reveal>
           <a class="proj" href="https://github.com/mirconegri/MovieRecommender" target="_blank" rel="noopener">
             <span class="name-p">MovieRecommender</span>
             <span data-en="Desktop app that recommends films from TMDb data." data-it="App desktop che consiglia film partendo dai dati di TMDb.">Desktop app that recommends films from TMDb data.</span>
             <span class="stack">Python, Tkinter</span>
           </a>
         </li>
-        <li>
+        <li data-reveal>
           <a class="proj" href="https://github.com/mirconegri/PdfMerger" target="_blank" rel="noopener">
             <span class="name-p">PdfMerger</span>
             <span data-en="Merges and splits PDFs on your own computer." data-it="Unisce e divide PDF sul tuo computer.">Merges and splits PDFs on your own computer.</span>
             <span class="stack">Python</span>
           </a>
         </li>
-        <li>
+        <li data-reveal>
           <a class="proj" href="https://github.com/mirconegri/QrGenerator" target="_blank" rel="noopener">
             <span class="name-p">QrGenerator</span>
             <span data-en="Makes QR codes from the terminal." data-it="Crea codici QR dal terminale.">Makes QR codes from the terminal.</span>
             <span class="stack">Python</span>
           </a>
         </li>
-        <li>
+        <li data-reveal>
           <a class="proj" href="https://github.com/mirconegri/University" target="_blank" rel="noopener">
             <span class="name-p">University</span>
             <span data-en="Notes and projects from my courses, mostly in LaTeX." data-it="Appunti e progetti dei miei corsi, quasi tutto in LaTeX.">Notes and projects from my courses, mostly in LaTeX.</span>
             <span class="stack">LaTeX</span>
           </a>
         </li>
-        <li>
+        <li data-reveal>
           <a class="proj" href="https://github.com/mirconegri/mirconegri.com" target="_blank" rel="noopener">
             <span class="name-p">mirconegri.com</span>
             <span data-en="This website. Static HTML and CSS with a little TypeScript." data-it="Questo sito. HTML e CSS statici con un po' di TypeScript.">This website. Static HTML and CSS with a little TypeScript.</span>
@@ -211,47 +213,57 @@
     </div>
   </section>
 
-  <section class="sec" id="education">
-    <div class="wrap">
-      <h2 data-en="education" data-it="formazione">education</h2>
-      <ol class="rows">
-        <li>
-          <span class="when" data-en="2027, planned" data-it="2027, previsto">2027, planned</span>
-          <span data-en="Erasmus exchange" data-it="Scambio Erasmus">Erasmus exchange</span>
-          <span class="where">Trondheim</span>
-        </li>
-        <li>
-          <span class="when" data-en="2025 - now" data-it="2025 - oggi">2025 - now</span>
-          <span data-en="BSc in Computer Science" data-it="Laurea triennale in Informatica">BSc in Computer Science</span>
-          <span class="where" data-en="University of Trento" data-it="Università di Trento">University of Trento</span>
-        </li>
-        <li>
-          <span class="when">2025</span>
-          <span>Everyday AI</span>
-          <span class="where" data-en="University of Trento / IBM" data-it="Università di Trento / IBM">University of Trento / IBM</span>
-        </li>
-        <li>
-          <span class="when">2024</span>
-          <span data-en="English C1" data-it="Inglese C1">English C1</span>
-          <span class="where">EF Education First, Dublin</span>
-        </li>
-        <li>
-          <span class="when">2023</span>
-          <span data-en="English B2" data-it="Inglese B2">English B2</span>
-          <span class="where">Cambridge</span>
-        </li>
-        <li>
-          <span class="when">2020 - 2025</span>
-          <span data-en="Scientific high school, applied sciences" data-it="Liceo scientifico, scienze applicate">Scientific high school, applied sciences</span>
-          <span class="where">Liceo Primo Levi</span>
-        </li>
-      </ol>
+  <section class="sec climb" id="education" data-climb>
+    <div class="climb-stage" data-climb-stage>
+      <div class="wrap climb-grid">
+        <h2 class="climb-h" data-decode data-en="education" data-it="formazione">education</h2>
+        <div class="path-wrap">
+          <ol class="path" data-path>
+            <li data-year="2027">
+              <span class="what" data-en="Erasmus exchange" data-it="Scambio Erasmus">Erasmus exchange</span>
+              <span class="when" data-en="2027, planned" data-it="2027, previsto">2027, planned</span>
+              <span class="where">Trondheim</span>
+            </li>
+            <li data-year="2025">
+              <span class="what" data-en="BSc in Computer Science" data-it="Laurea triennale in Informatica">BSc in Computer Science</span>
+              <span class="when" data-en="2025 - now" data-it="2025 - oggi">2025 - now</span>
+              <span class="where" data-en="University of Trento" data-it="Università di Trento">University of Trento</span>
+            </li>
+            <li data-year="2025">
+              <span class="what">Everyday AI</span>
+              <span class="when">2025</span>
+              <span class="where" data-en="University of Trento / IBM" data-it="Università di Trento / IBM">University of Trento / IBM</span>
+            </li>
+            <li data-year="2024">
+              <span class="what" data-en="English C1" data-it="Inglese C1">English C1</span>
+              <span class="when">2024</span>
+              <span class="where">EF Education First, Dublin</span>
+            </li>
+            <li data-year="2023">
+              <span class="what" data-en="English B2" data-it="Inglese B2">English B2</span>
+              <span class="when">2023</span>
+              <span class="where">Cambridge</span>
+            </li>
+            <li data-year="2020">
+              <span class="what" data-en="Scientific high school, applied sciences" data-it="Liceo scientifico, scienze applicate">Scientific high school, applied sciences</span>
+              <span class="when">2020 - 2025</span>
+              <span class="where">Liceo Primo Levi</span>
+            </li>
+          </ol>
+          <span class="climber" data-climber aria-hidden="true">@</span>
+        </div>
+        <div class="climb-view" data-climb-view aria-hidden="true">
+          <pre class="scene scene-base" data-scene-base></pre>
+          <pre class="scene scene-glow" data-scene-glow></pre>
+          <p class="climb-hud"><span data-en="year" data-it="anno">year</span> <b data-climb-year>2020</b></p>
+        </div>
+      </div>
     </div>
   </section>
 
   <section class="sec" id="volunteering">
     <div class="wrap">
-      <h2 data-en="volunteering" data-it="volontariato">volunteering</h2>
+      <h2 data-decode data-en="volunteering" data-it="volontariato">volunteering</h2>
       <ul class="rows rows--pair">
         <li>
           <span data-en="Scout leader, clan for ages 16 to 21" data-it="Capo scout, clan per ragazzi dai 16 ai 21 anni">Scout leader, clan for ages 16 to 21</span>
@@ -283,7 +295,7 @@
 
   <section class="sec" id="contact">
     <div class="wrap">
-      <h2 data-en="contact" data-it="contatti">contact</h2>
+      <h2 data-decode data-en="contact" data-it="contatti">contact</h2>
       <div class="contact">
         <div>
           <p data-en="Email is the fastest way. The form goes to the same inbox." data-it="L'email è il modo più veloce. Il modulo arriva nella stessa casella.">Email is the fastest way. The form goes to the same inbox.</p>
