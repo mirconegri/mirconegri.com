@@ -4,113 +4,104 @@
 [![Deploy](https://img.shields.io/badge/Deploy-Cloudflare-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://pages.cloudflare.com/)
 [![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 
-Personal site of Mirco Negri. Three static HTML pages with a small TypeScript bundle on top, no framework and no runtime dependencies.
+Personal site of Mirco Negri: three static HTML pages and a small TypeScript bundle. No framework, no runtime dependencies, no images.
 
-The design language is ASCII: bracketed indices, `->` arrows, ramp art drawn on a black field, hairline rules, square corners and a single amber accent. No images are used for decoration.
+The design is ASCII. One typeface (Space Mono), dashed rules, `[ brackets ]` instead of buttons, a tree for the projects, and a hero where the mountains are text. The mountains are generated in the browser and light up in rose where the pointer is.
 
-## Contents
+## Pages
 
-**index.html** — hero plus six numbered sections: `[01]` About, `[02]` Work (15 repositories), `[03]` Path, `[04]` Service, `[05]` Places, `[06]` Contact.
-**privacy.html** — privacy policy for this site.
-**lifeos-privacy.html** — privacy policy for the LifeOS companion app.
+| File | What it is |
+|---|---|
+| `index.html` | Hero, about, projects, education, volunteering, contact |
+| `privacy.html` | Privacy policy for this site |
+| `lifeos-privacy.html` | Privacy policy for the LifeOS app |
 
-- Bilingual, no per-language routes: every translated node carries `data-en` / `data-it`, and the toggle swaps them in place. **English is the default**, whatever the browser locale is.
-- Light and dark theme, applied before first paint by an inline script so there is no flash of the wrong theme.
-- No cookies, no analytics, no third-party requests. `localStorage` holds only the two preferences below.
-- Keyboard accessible: skip link, visible focus rings, `aria-live` form status, `prefers-reduced-motion` honoured.
+## How it behaves
+
+- **English first, Italian on a button.** Every translated node carries `data-en` and `data-it`; the `EN | IT` switch swaps them in place, with no per-language routes. English is the default whatever the browser language is. `?lang=it` opens the page in Italian and remembers it.
+- **Dark and light.** The theme is set by an inline script in `<head>` before the first paint, so there is no flash. The switch is in the footer.
+- **No cookies, no analytics, no third-party requests.** `localStorage` keeps two values: `mn:lang` (`en` or `it`) and `mn:theme` (`dark` or `light`).
+- **Mountains.** `src/lib/mountains.ts` draws two seeded ridge lines in printable ASCII and redraws them when the width changes. Rows rise in once on load. With `prefers-reduced-motion` there is no animation and the glow stays still.
+- **Cursor.** A `+` follows a mouse (`pointer: fine` only). Touch and keyboard keep the normal cursor.
+- **Keyboard and touch.** Skip link, visible focus on everything, a live status for the form. Buttons, nav, footer and contact links are at least 44 px tall on touch; the inline links in the volunteering list are text-sized.
 
 ## Design tokens
 
-Defined in `css/tokens.css`, consumed as custom properties everywhere else.
+All in `css/tokens.css`; everything else reads them as custom properties.
 
 | Token | Dark | Light |
 |---|---|---|
-| `--bg` | `#0a0b0c` | `#f4f2ec` |
-| `--panel` | `#101214` | `#fffefa` |
-| `--line` | `#24292e` | `#d9d5c9` |
-| `--ink` | `#e9e7e2` | `#14161a` |
-| `--dim` | `#8b9097` | `#666b72` |
-| `--accent` | `#ffb000` | `#b45309` |
+| `--ground` | `#0e1317` | `#e9ece9` |
+| `--raised` | `#161d23` | `#f5f7f5` |
+| `--ink` | `#e3e9ea` | `#121b20` |
+| `--dim` | `#8f9ca3` | `#4d5b62` |
+| `--glow` (accent) | `#f4909c` | `#a8324f` |
+| `--rule` (decoration) | `#44515b` | `#9aa6a3` |
+| `--field-line` (form edges) | `#6f7f89` | `#6a797f` |
 
-Type: JetBrains Mono for the interface, Inter for headings, both self-hosted. Sizes run on a fluid scale from `--t-2xs` to `--t-4xl`, spacing from `--s1` to `--s12`, one `--measure` for prose width.
+Spacing is an 8 px unit (`--u` to `--u12`). The type scale starts at 15 px and grows by 1.25 (`--fs-s` is 14 px). Text and accent colours pass 4.5:1 on their ground; form edges pass 3:1. Anything faint (`--rule`, `--art`) is decoration only.
 
-## Project structure
+## Structure
 
 ```
 mirconegri.com/
-├── index.html
-├── privacy.html
-├── lifeos-privacy.html
+├── index.html, privacy.html, lifeos-privacy.html
 ├── css/
-│   ├── fonts.css        # Self-hosted @font-face declarations
-│   ├── tokens.css       # Tokens, both themes, type scale, spacing
-│   ├── base.css         # Reset, elements, and the shared component classes
-│   └── site.css         # Page layout: nav, hero, sheets, rows, tracks, form, footer, documents
-├── js/
-│   └── app.js           # Build output — committed, do not edit by hand
+│   ├── fonts.css        # Space Mono @font-face (self-hosted)
+│   ├── tokens.css       # Tokens and both themes
+│   └── site.css         # Everything else: nav, hero, tree, ledgers, form, footer
+├── js/app.js            # Build output. Committed, do not edit by hand
 ├── src/
-│   ├── main.ts          # Boots the three modules below
+│   ├── main.ts          # Boots the modules below
 │   └── lib/
-│       ├── dom.ts       # select / selectAll / on helpers
 │       ├── i18n.ts      # Language resolution and the data-en / data-it swap
-│       ├── theme.ts     # Theme resolution, persistence, toggle
-│       └── contact.ts   # Validation and Formspree submission
-├── fonts/
-│   ├── inter/           # Headings
-│   ├── jetbrains-mono/  # Interface
-│   └── instrument-serif/ # Unused, left over from the previous design
-├── assets/
-│   ├── CV_Mirco_Negri.pdf  # Linked from the hero and the footer
-│   ├── lifeos-icon.png     # Used by lifeos-privacy.html
-│   └── *.png               # Screenshots of the previous design, no longer referenced
-└── scripts/
-    └── fetch-fonts.mjs  # Re-downloads the self-hosted woff2 files
+│       ├── theme.ts     # Theme resolution, persistence, switch
+│       ├── mountains.ts # ASCII mountains and the glow
+│       ├── cursor.ts    # The + cursor
+│       ├── contact.ts   # Validation and Formspree submission
+│       ├── storage.ts   # Safe localStorage
+│       └── dom.ts       # select / selectAll / on helpers
+├── fonts/space-mono/    # woff2 files and the OFL licence
+└── assets/              # CV (PDF) and the LifeOS icon
 ```
 
 ## Getting started
 
-Node 20.19 or newer (Vite 8 requires it).
+Node 20.19 or newer.
 
 ```bash
 npm install
 npm run build     # writes js/app.js
-npm run serve     # static server, prints its local URL
+npm run serve     # local server
 ```
 
-While editing, `npm run dev` runs `vite build --watch` and rewrites `js/app.js` on every save; refresh the browser to see it.
-
-**The bundle is committed.** The host serves this repository root directly, so it reads `js/app.js` as-is — run `npm run build` and commit the result with any change to `src/`. The same build empties `js/` first, so keep nothing else in there.
+`npm run dev` rebuilds `js/app.js` on every save.
 
 | Script | Does |
 |---|---|
-| `npm run dev` | Rebuild `js/app.js` on change |
+| `npm run dev` | Rebuild on change |
 | `npm run build` | One production build into `js/` |
-| `npm run serve` | Static dev server |
+| `npm run serve` | Local server |
 | `npm run typecheck` | `tsc --noEmit` |
 | `npm run lint` | Biome |
-| `npm test` | Vitest |
+| `npm test` | Vitest with jsdom (`src/**/*.test.ts`) |
 
-Tests run on Vitest with jsdom (`src/**/*.test.ts`). There are no test files yet, so `npm test` currently exits with an error. `src/lib/i18n.ts`, `theme.ts` and `contact.ts` are the parts worth covering: language and theme resolution, and `validateContact`.
+**The bundle is committed.** Cloudflare serves the repository root as it is and runs no build, so run `npm run build` and commit `js/app.js` with any change to `src/`.
 
-## Configuration
+## Editing the content
 
-| Item | Location | Notes |
-|---|---|---|
-| Formspree endpoint | `index.html`, `<form action="https://formspree.io/f/xpqedpyo">` | Tied to the author's Formspree account — swap the endpoint ID to reuse the form |
-| CV file | `assets/CV_Mirco_Negri.pdf` | Linked from the hero and the footer |
-| LifeOS icon | `assets/lifeos-icon.png` | Used by `lifeos-privacy.html` |
-| `mn:lang` | `localStorage` | `en` or `it`, written by the language toggle |
-| `mn:theme` | `localStorage` | `dark` or `light`, written by the theme toggle |
-
-Preferences are resolved in two places: an inline script in the `<head>` of each page applies them before first paint, and `src/lib/theme.ts` / `src/lib/i18n.ts` re-read them on load and wire the toggles.
+- **Text:** change both `data-en` and `data-it`, and the visible text inside the element (it is the fallback before the script runs). Meta tags use `data-content-*`, `aria-label` uses `data-label-*`, placeholders use `data-ph-*`.
+- **Projects:** one `<li>` per project in the `.tree` list. A project with no public repository uses a `<div class="proj">` instead of a link.
+- **Contact form:** posts to Formspree (`https://formspree.io/f/xpqedpyo` in `index.html`). The endpoint belongs to the author's account; replace it to reuse the form. The messages the script shows come from the `data-msg-*` attributes on the form.
+- **CV:** replace `assets/CV_Mirco_Negri.pdf`.
 
 ## Deploy
 
-Cloudflare, on the repository root. A push to `main` deploys in about 30 seconds, which is why `js/app.js` is tracked.
+Cloudflare Pages on the repository root. A push to `main` deploys in about 30 seconds.
 
 ## Author
 
-**Mirco Negri** — Computer Science @ UniTrento
+**Mirco Negri** — Computer Science, University of Trento
 
 [![GitHub](https://img.shields.io/badge/GitHub-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/mirconegri)
 [![LinkedIn](https://img.shields.io/badge/LinkedIn-0077B5?style=for-the-badge&logo=linkedin&logoColor=white)](https://www.linkedin.com/in/mirco-negri-263810225)
@@ -118,4 +109,4 @@ Cloudflare, on the repository root. A push to `main` deploys in about 30 seconds
 
 ## License
 
-MIT — see [LICENSE](LICENSE).
+MIT, see [LICENSE](LICENSE). Space Mono is under the SIL Open Font License, see `fonts/space-mono/OFL.txt`.

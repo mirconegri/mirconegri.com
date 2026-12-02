@@ -3,59 +3,64 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="theme-color" content="#0a0b0c" />
+<meta name="theme-color" content="#0e1317" />
 <title>Privacy Policy - LifeOS | Mirco Negri</title>
 <meta name="description" content="LifeOS is an offline Android app: what it stores, what it never sends, and how to delete everything." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230e1317'/%3E%3Ctext x='16' y='23.5' font-family='monospace' font-size='21' font-weight='700' text-anchor='middle' fill='%23f4909c'%3EM%3C/text%3E%3C/svg%3E" />
 <link rel="canonical" href="https://mirconegri.com/lifeos-privacy.html" />
 
 <script>
-  // Applies the stored theme and language before first paint.
+  // Runs before first paint. Language: ?lang=it, then the saved choice, then English
+  // (whatever the browser language is). Theme: saved choice, then the system setting.
   (function () {
     var root = document.documentElement;
+    var theme = null;
+    var lang = null;
     try {
-      var theme = localStorage.getItem('mn:theme');
-      if (theme !== 'dark' && theme !== 'light') {
-        theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-      }
-      root.dataset.theme = theme;
-      var lang = localStorage.getItem('mn:lang');
-      // English by default, whatever the browser locale says.
-      root.lang = lang === 'it' ? 'it' : 'en';
-    } catch (error) {
-      root.dataset.theme = 'dark';
+      theme = localStorage.getItem('mn:theme');
+      var param = new URLSearchParams(location.search).get('lang');
+      lang = param === 'it' || param === 'en' ? param : localStorage.getItem('mn:lang');
+    } catch (error) {}
+    if (theme !== 'dark' && theme !== 'light') {
+      theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
     }
+    root.dataset.theme = theme;
+    root.lang = lang === 'it' ? 'it' : 'en';
   })();
 </script>
 
-<link rel="preload" href="fonts/jetbrains-mono/jetbrains-mono-400.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="fonts/space-mono/space-mono-400.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="fonts/space-mono/space-mono-700.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="css/fonts.css" />
 <link rel="stylesheet" href="css/tokens.css" />
-<link rel="stylesheet" href="css/base.css" />
 <link rel="stylesheet" href="css/site.css" />
 </head>
 <body>
-<a class="skip-link" href="#main">Skip to content</a>
+<a class="skip-link" href="#main" data-en="Skip to content" data-it="Vai al contenuto">Skip to content</a>
 
-<nav class="nav" aria-label="Primary">
-  <div class="wrap nav-inner">
-    <a class="nav-brand" href="index.html"><span class="sig" aria-hidden="true">&gt;&gt;</span> Mirco Negri</a>
-    <div class="nav-actions">
-      <button type="button" class="btn" data-lang-toggle aria-label="Switch to Italian">IT</button>
-      <button type="button" class="btn" data-theme-toggle aria-label="Switch to light theme">light</button>
+<header class="nav">
+  <div class="wrap nav-in">
+    <a class="brand" href="index.html">mirconegri.com</a>
+    <nav class="nav-links" aria-label="Site" data-label-en="Site" data-label-it="Sito">
+      <a class="br" href="index.html">home</a>
+    </nav>
+    <div class="switch" role="group" aria-label="Language" data-label-en="Language" data-label-it="Lingua">
+      <button type="button" lang="en" data-set-lang="en" aria-pressed="true">EN</button>
+      <button type="button" lang="it" data-set-lang="it" aria-pressed="false">IT</button>
     </div>
   </div>
-</nav>
+</header>
 
 <main id="main" class="wrap doc">
   <header class="doc-head">
-    <p class="label" data-en="LifeOS - Android app" data-it="LifeOS - app Android">LifeOS - Android app</p>
+    <p class="dim" data-en="LifeOS - Android app" data-it="LifeOS - app Android">LifeOS - Android app</p>
     <h1 class="doc-title">Privacy Policy</h1>
-    <p class="label" data-en="Last updated: July 2026" data-it="Ultimo aggiornamento: luglio 2026">Last updated: July 2026</p>
+    <p class="dim" data-en="Last updated: July 2026" data-it="Ultimo aggiornamento: luglio 2026">Last updated: July 2026</p>
   </header>
 
   <div class="doc-app">
     <img src="assets/lifeos-icon.png" alt="" width="72" height="72" />
-    <p class="label">Personal Operating System</p>
+    <p class="dim">Personal Operating System</p>
   </div>
 
   <div class="doc-body">
@@ -104,10 +109,18 @@
   </div>
 </main>
 
-<footer>
-  <div class="wrap footer-bottom">
-    <p>Mirco Negri &copy; 2026</p>
-    <p><a class="link-line" href="index.html" data-en="Back to the site" data-it="Torna al sito">Back to the site</a></p>
+<footer class="foot">
+  <div class="wrap">
+    <div class="foot-in">
+      <p>&copy; 2026 Mirco Negri</p>
+      <div class="foot-links">
+        <a class="br" href="index.html" data-en="back to the site" data-it="torna al sito">back to the site</a>
+        <span class="switch" role="group" aria-label="Theme" data-label-en="Theme" data-label-it="Tema">
+          <button type="button" data-set-theme="dark" aria-pressed="true">dark</button>
+          <button type="button" data-set-theme="light" aria-pressed="false">light</button>
+        </span>
+      </div>
+    </div>
   </div>
 </footer>
 

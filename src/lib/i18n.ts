@@ -1,48 +1,65 @@
-import { on, select, selectAll } from './dom';
+import { on, selectAll } from './dom';
+import { getStorage, save, type StorageLike } from './storage';
 
 export type Lang = 'en' | 'it';
 
 export const LANG_STORAGE_KEY = 'mn:lang';
 export const DEFAULT_LANG: Lang = 'en';
 
-export interface StorageLike {
-  getItem(key: string): string | null;
-}
-
 export function isLang(value: unknown): value is Lang {
   return value === 'en' || value === 'it';
 }
 
-export function readStoredLang(storage: StorageLike): Lang | null {
-  const raw = storage.getItem(LANG_STORAGE_KEY);
-  return isLang(raw) ? raw : null;
+export function readStoredLang(storage: Pick<StorageLike, 'getItem'> | null): Lang | null {
+  try {
+    const raw = storage?.getItem(LANG_STORAGE_KEY);
+    return isLang(raw) ? raw : null;
+  } catch {
+    return null;
+  }
 }
 
-// Both locales are authored inside this repository, so the markup is trusted.
-export function localizedMarkup(element: Element, lang: Lang): string | null {
-  return element.getAttribute(`data-${lang}`);
+/** `?lang=it` makes a link open in Italian. Anything else is ignored. */
+export function langFromSearch(search: string): Lang | null {
+  const value = new URLSearchParams(search).get('lang');
+  return isLang(value) ? value : null;
 }
 
-export function localizedPlaceholder(element: Element, lang: Lang): string | null {
-  return element.getAttribute(`data-ph-${lang}`);
+/** The link wins, then the saved choice, then English whatever the browser locale is. */
+export function resolveInitialLang(search: string, storage: Pick<StorageLike, 'getItem'> | null): Lang {
+  return langFromSearch(search) ?? readStoredLang(storage) ?? DEFAULT_LANG;
 }
 
-/** Swaps every translated node under root and returns how many were applied. */
+/**
+ * Swaps every translated node under root and returns how many were applied.
+ *   data-en / data-it                  inner HTML (the markup is authored in this repo, so it is trusted)
+ *   data-content-en / data-content-it  `content` of a <meta>
+ *   data-label-en / data-label-it      aria-label
+ *   data-ph-en / data-ph-it            placeholder
+ */
 export function applyLanguage(root: ParentNode, lang: Lang): number {
   let applied = 0;
 
   for (const element of selectAll<HTMLElement>('[data-en], [data-it]', root)) {
-    const markup = localizedMarkup(element, lang);
-    if (markup !== null) {
-      element.innerHTML = markup;
-      applied += 1;
-    }
+    const markup = element.getAttribute(`data-${lang}`);
+    if (markup === null) continue;
+    // <title> only holds text.
+    if (element.tagName === 'TITLE') element.textContent = markup;
+    else element.innerHTML = markup;
+    applied += 1;
   }
 
-  for (const field of selectAll<HTMLInputElement | HTMLTextAreaElement>('[data-ph-en], [data-ph-it]', root)) {
-    const placeholder = localizedPlaceholder(field, lang);
-    if (placeholder !== null) {
-      field.placeholder = placeholder;
+  const attributes: Array<[string, string]> = [
+    ['content', 'data-content'],
+    ['aria-label', 'data-label'],
+    ['placeholder', 'data-ph'],
+  ];
+
+  for (const [target, prefix] of attributes) {
+    for (const element of selectAll<HTMLElement>(`[${prefix}-en], [${prefix}-it]`, root)) {
+      const value = element.getAttribute(`${prefix}-${lang}`);
+      if (value === null) continue;
+      element.setAttribute(target, value);
       applied += 1;
     }
   }
@@ -51,26 +68,31 @@ export function applyLanguage(root: ParentNode, lang: Lang): number {
 }
 
 export function initLanguage(): Lang {
-  // English by default: the pre-paint script in index.html already applied it.
-  const initial = readStoredLang(localStorage) ?? DEFAULT_LANG;
+  const storage = getStorage();
+  const fromLink = langFromSearch(window.location.search);
+  const initial = resolveInitialLang(window.location.search, storage);
 
-  document.documentElement.lang = initial;
-  applyLanguage(document, initial);
+  // A shared Italian link also carries over to the other pages.
+  if (fromLink) save(storage, LANG_STORAGE_KEY, fromLink);
 
-  const button = select<HTMLButtonElement>('[data-lang-toggle]');
-  if (button) {
-    const sync = () => {
-      const active = document.documentElement.lang as Lang;
-      button.textContent = active === 'en' ? 'IT' : 'EN';
-      button.setAttribute('aria-label', active === 'en' ? 'Passa all’italiano' : 'Switch to English');
-    };
-    sync();
+  const buttons = selectAll<HTMLButtonElement>('[data-set-lang]');
+
+  const set = (lang: Lang) => {
+    document.documentElement.lang = lang;
+    applyLanguage(document, lang);
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', String(button.dataset.setLang === lang));
+    }
+  };
+
+  set(initial);
+
+  for (const button of buttons) {
     on(button, 'click', () => {
-      const next: Lang = document.documentElement.lang === 'en' ? 'it' : 'en';
-      localStorage.setItem(LANG_STORAGE_KEY, next);
-      document.documentElement.lang = next;
-      applyLanguage(document, next);
-      sync();
+      const next = button.dataset.setLang;
+      if (!isLang(next) || next === document.documentElement.lang) return;
+      save(storage, LANG_STORAGE_KEY, next);
+      set(next);
       document.dispatchEvent(new CustomEvent('mn:languagechange', { detail: next }));
     });
   }

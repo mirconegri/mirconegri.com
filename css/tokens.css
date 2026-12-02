@@ -1,83 +1,74 @@
-/* Design system.
-   Two families: JetBrains Mono carries the interface (labels, data, body),
-   Inter carries display type only. Two themes, six colour roles, zero radii. */
+/* Design tokens.
+   One monospace family, one accent, two themes. Every glyph on the page sits on the
+   same character grid, so the ASCII art and the text line up.
+
+   Colour world: the Dolomites above Trento. Night rock and snow for the ground and the
+   ink, enrosadira (the rose-pink alpenglow on the peaks) for the single accent. */
 
 :root {
-  /* Type ---------------------------------------------------------------- */
-  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
-  --font-display: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --font: 'Space Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace;
 
-  --t-2xs: 0.625rem; /* 10px - corner chrome */
-  --t-xs: 0.6875rem; /* 11px - micro labels */
-  --t-sm: 0.8125rem; /* 13px - meta */
-  --t-md: clamp(0.875rem, 0.84rem + 0.16vw, 0.9375rem); /* body */
-  --t-lg: clamp(1rem, 0.95rem + 0.25vw, 1.125rem); /* lead */
-  --t-xl: clamp(1.25rem, 1.13rem + 0.6vw, 1.625rem);
-  --t-2xl: clamp(1.625rem, 1.35rem + 1.35vw, 2.5rem);
-  --t-3xl: clamp(2.25rem, 1.6rem + 3.2vw, 4rem);
-  --t-4xl: clamp(2.75rem, 1.6rem + 5.6vw, 6.5rem);
+  /* Type scale, ratio 1.25 from 15px. Space Mono is wide (0.612em per character). */
+  --fs-s: 0.875rem;
+  --fs-m: 0.9375rem;
+  --fs-l: 1.1875rem;
+  --fs-xl: 1.5rem;
+  --fs-hero: clamp(2.5rem, 1.2rem + 7.2vw, 6.25rem);
+  --lh: 1.65;
 
-  --lh-tight: 0.98;
-  --lh-snug: 1.18;
-  --lh-body: 1.65;
-  --ls-label: 0.16em;
+  /* Space: 8px base unit. */
+  --u: 0.5rem;
+  --u2: 1rem;
+  --u3: 1.5rem;
+  --u4: 2rem;
+  --u6: 3rem;
+  --u8: 4rem;
+  --u12: 6rem;
 
-  /* Space: 4px base, twelve steps --------------------------------------- */
-  --s1: 0.25rem;
-  --s2: 0.5rem;
-  --s3: 0.75rem;
-  --s4: 1rem;
-  --s5: 1.5rem;
-  --s6: 2rem;
-  --s7: 3rem;
-  --s8: 4rem;
-  --s9: 6rem;
-  --s10: 8rem;
-  --s11: 12rem;
-  --s12: 16rem;
-
-  /* Layout -------------------------------------------------------------- */
-  --page: 1180px;
-  --gutter: clamp(1rem, 5vw, 4rem);
+  /* Layout */
+  --wrap: 68rem;
+  --gutter: clamp(1rem, 4vw, 2.5rem);
+  --measure: 64ch;
   --nav-h: 3.25rem;
-  --measure: 66ch;
-  --r: 0;
 
-  /* Motion -------------------------------------------------------------- */
-  --dur-1: 120ms;
-  --dur-2: 240ms;
-  --dur-3: 480ms;
-  --ease: cubic-bezier(0.2, 0.7, 0.3, 1);
+  /* Motion: short, ease-out, transform and opacity only. */
+  --fast: 120ms;
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
 
   --z-nav: 40;
   --z-skip: 60;
+  --z-cursor: 100;
 }
 
-/* Terminal: near-black ground, amber phosphor. */
+/* Night: the default. */
 :root,
 html[data-theme='dark'] {
   color-scheme: dark;
 
-  --bg: #0a0b0c;
-  --panel: #101214;
-  --line: #24292e;
-  --ink: #e9e7e2;
-  --dim: #8b9097;
-  --accent: #ffb000;
-  --accent-ink: #0a0b0c;
-  --sel: #2a2f36;
+  --ground: #0e1317;
+  --raised: #161d23;
+  --ink: #e3e9ea;
+  --dim: #8f9ca3;
+  --glow: #f4909c;
+  --glow-ink: #0e1317; /* text on a --glow fill */
+  --rule: #44515b; /* tree lines, dashed dividers */
+  --field-line: #6f7f89; /* form field and checkbox edges, 3:1 or more on both surfaces */
+  --art: #607079; /* ASCII mountains before the glow reaches them */
+  --sel: #2b3640;
 }
 
-/* Paper: printed sheet, same structure, ink instead of phosphor. */
+/* Day: limestone paper, same structure. */
 html[data-theme='light'] {
   color-scheme: light;
 
-  --bg: #f4f2ec;
-  --panel: #fffefa;
-  --line: #d9d5c9;
-  --ink: #14161a;
-  --dim: #666b72;
-  --accent: #b45309;
-  --accent-ink: #fffefa;
-  --sel: #e3ded0;
+  --ground: #e9ece9;
+  --raised: #f5f7f5;
+  --ink: #121b20;
+  --dim: #4d5b62;
+  --glow: #a8324f;
+  --glow-ink: #f5f7f5;
+  --rule: #9aa6a3;
+  --field-line: #6a797f;
+  --art: #75838a;
+  --sel: #cdd5d2;
 }

@@ -1,60 +1,60 @@
-import { on, select } from './dom';
+import { on, select, selectAll } from './dom';
+import { getStorage, save, type StorageLike } from './storage';
 
 export type Theme = 'dark' | 'light';
 
 export const THEME_STORAGE_KEY = 'mn:theme';
 
-export interface StorageLike {
-  getItem(key: string): string | null;
-}
+const THEME_COLOR: Record<Theme, string> = { dark: '#0e1317', light: '#e9ece9' };
 
 export function isTheme(value: unknown): value is Theme {
   return value === 'dark' || value === 'light';
 }
 
-export function readStoredTheme(storage: StorageLike): Theme | null {
-  const raw = storage.getItem(THEME_STORAGE_KEY);
-  return isTheme(raw) ? raw : null;
+export function readStoredTheme(storage: Pick<StorageLike, 'getItem'> | null): Theme | null {
+  try {
+    const raw = storage?.getItem(THEME_STORAGE_KEY);
+    return isTheme(raw) ? raw : null;
+  } catch {
+    return null;
+  }
 }
 
-/** A stored choice wins; otherwise the operating system preference decides. */
-export function resolveInitialTheme(storage: StorageLike, prefersLight: boolean): Theme {
+/** A saved choice wins; otherwise the operating system preference decides. */
+export function resolveInitialTheme(storage: Pick<StorageLike, 'getItem'> | null, prefersLight: boolean): Theme {
   return readStoredTheme(storage) ?? (prefersLight ? 'light' : 'dark');
-}
-
-export function otherTheme(theme: Theme): Theme {
-  return theme === 'dark' ? 'light' : 'dark';
 }
 
 export function applyTheme(root: HTMLElement, theme: Theme): void {
   root.dataset.theme = theme;
   const meta = select<HTMLMetaElement>('meta[name="theme-color"]');
-  if (meta) meta.content = theme === 'dark' ? '#0a0b0c' : '#f4f2ec';
+  if (meta) meta.content = THEME_COLOR[theme];
 }
 
-/** Resolves the theme the inline head script already applied, then wires the toggle. */
+/** Picks up the theme the inline script in <head> already applied, then wires the switch. */
 export function initTheme(): Theme {
+  const storage = getStorage();
   const prefersLight = window.matchMedia('(prefers-color-scheme: light)').matches;
-  const initial = isTheme(document.documentElement.dataset.theme)
-    ? (document.documentElement.dataset.theme as Theme)
-    : resolveInitialTheme(localStorage, prefersLight);
+  const current = document.documentElement.dataset.theme;
+  const initial: Theme = isTheme(current) ? current : resolveInitialTheme(storage, prefersLight);
 
-  applyTheme(document.documentElement, initial);
+  const buttons = selectAll<HTMLButtonElement>('[data-set-theme]');
 
-  const button = select<HTMLButtonElement>('[data-theme-toggle]');
-  if (button) {
-    const sync = () => {
-      const next = otherTheme(document.documentElement.dataset.theme as Theme);
-      // The button names the theme it switches to, like the language toggle.
-      button.textContent = next;
-      button.setAttribute('aria-label', `Switch to ${next} theme`);
-    };
-    sync();
+  const set = (theme: Theme) => {
+    applyTheme(document.documentElement, theme);
+    for (const button of buttons) {
+      button.setAttribute('aria-pressed', String(button.dataset.setTheme === theme));
+    }
+  };
+
+  set(initial);
+
+  for (const button of buttons) {
     on(button, 'click', () => {
-      const next = otherTheme(document.documentElement.dataset.theme as Theme);
-      localStorage.setItem(THEME_STORAGE_KEY, next);
-      applyTheme(document.documentElement, next);
-      sync();
+      const next = button.dataset.setTheme;
+      if (!isTheme(next)) return;
+      save(storage, THEME_STORAGE_KEY, next);
+      set(next);
       document.dispatchEvent(new CustomEvent('mn:themechange', { detail: next }));
     });
   }
