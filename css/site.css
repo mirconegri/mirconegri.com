@@ -365,6 +365,17 @@ code {
   text-wrap: balance;
 }
 
+/* Loose letters (see play.ts): each one is moved on its own, a word never breaks. */
+.name .word {
+  display: inline-block;
+  white-space: nowrap;
+}
+
+.name .ch {
+  display: inline-block;
+  will-change: transform;
+}
+
 .lead {
   margin-top: var(--u3);
   max-width: 34ch;
@@ -385,64 +396,108 @@ code {
   max-width: none;
 }
 
-/* ASCII mountains. Two stacked copies of the same text: the base in a quiet tone, the
-   glow copy in the accent, revealed through a mask that follows the pointer. */
-.mtn-wrap {
-  margin-top: var(--u6);
+/* The world: the sky over Trento as it is now, drawn in characters. Three stacked copies of
+   the picture. The ground (mountains) is quiet and blushes at sunrise and sunset, the air
+   (sun, moon, stars, cloud) is ink and warms the same way, and a glow copy in the accent is
+   revealed around the pointer. --warm (0..1) is set by the script from the sun's height. */
+.world {
+  --warm: 0;
+  --world-fs: 0.75rem;
+  display: none;
+  max-width: 100rem;
+  margin: var(--u6) auto 0;
+  padding-inline: var(--gutter);
 }
 
-.mtn {
-  --rows: 14;
-  --mtn-fs: 0.75rem;
+.world.is-live {
+  display: block;
+}
+
+.world-view {
+  --rows: 20;
   position: relative;
-  min-height: calc(var(--rows) * 1.1 * var(--mtn-fs));
+  min-height: calc(var(--rows) * 1.1 * var(--world-fs));
   overflow: hidden;
+  touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
+  cursor: grab;
 }
 
-.mtn-layer {
+.world-view.is-dragging {
+  cursor: grabbing;
+}
+
+.wl {
   margin: 0;
   font-family: var(--font);
-  font-size: var(--mtn-fs);
+  font-size: var(--world-fs);
   line-height: 1.1;
   white-space: pre;
   letter-spacing: 0;
 }
 
-.mtn-base {
+.wl-ground {
   color: var(--art);
+  color: color-mix(in srgb, var(--glow) calc(var(--warm) * 55%), var(--art));
 }
 
-.mtn-glow {
+.wl-air {
+  position: absolute;
+  inset: 0;
+  color: var(--ink);
+  color: color-mix(in srgb, var(--glow) calc(var(--warm) * 90%), var(--ink));
+}
+
+.wl-glow {
   position: absolute;
   inset: 0;
   color: var(--glow);
-  -webkit-mask-image: radial-gradient(circle 20rem at var(--gx, 72%) var(--gy, 55%), #000 0%, transparent 100%);
-  mask-image: radial-gradient(circle 20rem at var(--gx, 72%) var(--gy, 55%), #000 0%, transparent 100%);
+  -webkit-mask-image: radial-gradient(circle 14rem at var(--gx, 50%) var(--gy, 40%), #000 0%, transparent 100%);
+  mask-image: radial-gradient(circle 14rem at var(--gx, 50%) var(--gy, 40%), #000 0%, transparent 100%);
 }
 
-.mtn .ln {
-  display: block;
-  animation: rise 640ms var(--ease) both;
-  animation-delay: calc(var(--i) * 45ms);
+.world-hud {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 var(--u3);
+  margin-top: var(--u);
+  border-top: 1px dashed var(--rule);
+  font-size: var(--fs-s);
 }
 
-@keyframes rise {
-  from {
-    opacity: 0;
-    transform: translateY(0.5rem);
-  }
+.world-clock {
+  flex: 1 1 22ch;
+  padding-block: var(--u);
+  color: var(--ink);
+}
 
-  to {
-    opacity: 1;
-    transform: none;
-  }
+.world-controls {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.world-hint {
+  flex-basis: 100%;
+  color: var(--dim);
+  transition: opacity 600ms var(--ease);
+}
+
+.world[data-touched] .world-hint {
+  opacity: 0;
 }
 
 @media (min-width: 52rem) {
-  .mtn {
-    --mtn-fs: 0.875rem;
+  .world {
+    --world-fs: 0.875rem;
+  }
+}
+
+@media (min-width: 90rem) {
+  .world {
+    --world-fs: 1rem;
   }
 }
 
@@ -908,6 +963,19 @@ textarea.field {
   transition: transform 200ms var(--ease);
 }
 
+.cursor.is-drag .cursor-glyph {
+  font-size: 1.125rem;
+  letter-spacing: -0.1em;
+}
+
+.embers {
+  position: fixed;
+  top: 0;
+  left: 0;
+  z-index: calc(var(--z-cursor) - 1);
+  pointer-events: none;
+}
+
 .cursor.is-link .cursor-glyph {
   transform: rotate(45deg) scale(1.25);
 }
@@ -916,6 +984,10 @@ html.has-cursor,
 html.has-cursor a,
 html.has-cursor button,
 html.has-cursor label {
+  cursor: none;
+}
+
+html.has-cursor .world-view {
   cursor: none;
 }
 
@@ -928,10 +1000,6 @@ html.has-cursor textarea {
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
-  }
-
-  .mtn .ln {
-    animation: none;
   }
 
   *,
@@ -1163,8 +1231,8 @@ html.has-cursor textarea {
   }
 }
 
-/* The name decodes at load; keep it hidden until the script starts it. */
-.js-anim .name:not(.is-decoded) {
+/* The name's letters drop in at load; keep it hidden until the script has split it. */
+.js-anim .name:not(.is-ready) {
   visibility: hidden;
   animation: show 0s 2s forwards;
 }
@@ -1199,10 +1267,10 @@ html.has-cursor textarea {
   pointer-events: none;
 }
 
-/* The hero mountains sink and fade as the hero scrolls away (browsers with scroll timelines). */
+/* The sky sinks and fades as the hero scrolls away (browsers with scroll timelines). */
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
-    .mtn-wrap {
+    .world {
       animation: sink linear both;
       animation-timeline: view();
       animation-range: exit 0% exit 100%;

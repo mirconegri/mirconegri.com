@@ -65,7 +65,7 @@
 
   <section class="hero" id="top">
     <div class="wrap">
-      <h1 class="name" data-decode>Mirco Negri</h1>
+      <h1 class="name">Mirco Negri</h1>
       <p class="lead" data-en="Computer science student at the University of Trento. I build small apps and tools." data-it="Studente di informatica all'Università di Trento. Costruisco piccole app e strumenti.">Computer science student at the University of Trento. I build small apps and tools.</p>
       <p class="sub" data-en="Scout leader and volunteer rescuer." data-it="Capo scout e volontario soccorritore.">Scout leader and volunteer rescuer.</p>
       <p class="actions">
@@ -73,8 +73,22 @@
         <a class="btn btn-quiet" href="#contact" data-en="Contact" data-it="Contatti">Contact</a>
       </p>
     </div>
-    <div class="wrap mtn-wrap">
-      <div class="mtn" data-mountains aria-hidden="true"></div>
+    <div class="world" data-world>
+      <div class="world-view" data-world-view aria-hidden="true">
+        <pre class="wl wl-ground" data-world-ground></pre>
+        <pre class="wl wl-air" data-world-air></pre>
+        <pre class="wl wl-glow" data-world-glow></pre>
+      </div>
+      <div class="world-hud">
+        <p class="world-clock" data-world-clock></p>
+        <div class="world-controls" role="group" aria-label="Time of the day" data-label-en="Time of the day" data-label-it="Ora del giorno">
+          <button class="btn btn-quiet" type="button" data-world-step="-1" aria-label="One hour earlier" data-label-en="One hour earlier" data-label-it="Un'ora prima">-1h</button>
+          <button class="btn btn-quiet" type="button" data-world-now data-en="now" data-it="ora" disabled>now</button>
+          <button class="btn btn-quiet" type="button" data-world-step="1" aria-label="One hour later" data-label-en="One hour later" data-label-it="Un'ora dopo">+1h</button>
+          <button class="btn btn-quiet" type="button" data-world-play aria-pressed="false" data-en="play" data-it="avvia">play</button>
+        </div>
+        <p class="world-hint" data-en="Drag the sky sideways to move the clock." data-it="Trascina il cielo di lato per spostare l'orologio.">Drag the sky sideways to move the clock.</p>
+      </div>
     </div>
   </section>
 

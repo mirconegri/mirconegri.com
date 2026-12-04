@@ -1,4 +1,6 @@
-import { createScene, renderClimb, Snow } from './scene';
+import { createScene, Snow } from './scene';
+
+const renderClimb = (cols: number, rows: number, p: number, t = 0, seed = 7): string[] => createScene(cols, rows, seed).render(p, t);
 
 const COLS = 72;
 const ROWS = 36;

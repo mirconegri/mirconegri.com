@@ -1,5 +1,5 @@
 /**
- * Small pure helpers shared by the ASCII pictures (hero mountains, the climb).
+ * Small pure helpers shared by the ASCII pictures (the hero sky, the climb).
  * Everything is seeded and deterministic: same input, same picture.
  */
 

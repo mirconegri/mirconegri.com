@@ -155,10 +155,6 @@ export function createScene(cols: number, rows: number, seed = 7): Scene {
   return { cols, rows, render, sun };
 }
 
-export function renderClimb(cols: number, rows: number, p: number, t = 0, seed = 7): string[] {
-  return createScene(cols, rows, seed).render(p, t);
-}
-
 /** Falling snow on top of the picture. It falls slowly when idle and fast while you scroll. */
 export class Snow {
   private readonly x: Float32Array;

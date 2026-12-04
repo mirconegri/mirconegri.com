@@ -19,11 +19,3 @@ export function on(
   target.addEventListener(type, listener, options);
   return () => target.removeEventListener(type, listener, options);
 }
-
-/** Calls the handler immediately with the current state, then on every change. */
-export function watchMedia(query: string, handler: (matches: boolean) => void): () => void {
-  const list = window.matchMedia(query);
-  const listener = () => handler(list.matches);
-  listener();
-  return on(list, 'change', listener);
-}

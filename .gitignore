@@ -1,6 +1,3 @@
 node_modules/
-.omc/
-.dsh/
 .DS_Store
 *.log
-powershell.bat

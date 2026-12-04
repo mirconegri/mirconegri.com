@@ -4,9 +4,9 @@
 [![Deploy](https://img.shields.io/badge/Deploy-Cloudflare-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://pages.cloudflare.com/)
 [![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 
-Personal site of Mirco Negri: three static HTML pages and a small TypeScript bundle (20 kB, 7 kB gzipped). No framework, no runtime dependencies, no images, no WebGL.
+Personal site of Mirco Negri: three static HTML pages and a small TypeScript bundle (39 kB, 13.5 kB gzipped). No framework, no runtime dependencies, no images, no WebGL.
 
-The design is ASCII. One typeface (Space Mono), dashed rules, `[ brackets ]` instead of buttons, a tree for the projects, and mountains that are text. The one big moment is the education section: it is a climb. Scrolling through it takes an ASCII camera up a mountain, a `@` up a trail of stations (2020 to 2027), and the sun, clouds and stars with it.
+The design is ASCII. One typeface (Space Mono), dashed rules, `[ brackets ]` instead of buttons, a tree for the projects, and mountains that are text. Two big moments. The hero is a window on Trento's sky as it is right now, which you can drag. The education section is a climb: scrolling takes an ASCII camera up a mountain and a `@` up a trail of stations (2020 to 2027).
 
 ## Pages
 
@@ -21,11 +21,12 @@ The design is ASCII. One typeface (Space Mono), dashed rules, `[ brackets ]` ins
 - **English first, Italian on a button.** Every translated node carries `data-en` and `data-it`; the `EN | IT` switch swaps them in place, with no per-language routes. English is the default whatever the browser language is. `?lang=it` opens the page in Italian and remembers it.
 - **Dark and light.** The theme is set by an inline script in `<head>` before the first paint, so there is no flash. The switch is in the footer.
 - **No cookies, no analytics, no third-party requests.** `localStorage` keeps two values: `mn:lang` (`en` or `it`) and `mn:theme` (`dark` or `light`).
-- **Hero mountains.** `src/lib/mountains.ts` draws two seeded ridge lines in printable ASCII and redraws them when the width changes. Rows rise in once on load, and a rose glow follows the pointer.
+- **The hero sky.** `src/lib/sky.ts` computes the sun and the moon over Trento (46.07 N, 11.12 E) for any moment, with the moon's real phase; `src/lib/horizon.ts` draws that as three ridges plus sun, moon, stars that turn and drifting cloud; `src/lib/world.ts` is the page part. It opens on the real time in Trento (the clock under it is always Trento's, not the visitor's) and dawns in over a couple of seconds. Drag it sideways (one screen width is 12 hours) and flick it, step an hour with `-1h` / `+1h`, jump back with `now`, or press `play` to watch a day pass in about 25 seconds. The peaks blush at sunrise and sunset (`--warm`), birds cross by day, shooting stars fall on dark nights, and a tap sends a ring across the picture. A rose glow follows the pointer, or rests on the sun or the moon. In December the sun barely clears the peaks, as it does there. About 0.4 ms a frame, no canvas.
 - **The climb.** `#education` is 2.4 screens tall with a pinned stage (`position: sticky`, no scroll hijacking: the page scrolls at its normal speed). `src/lib/scene.ts` draws three parallax ridge layers, a cloud band, a sun and stars as a function of scroll progress `p`; snow falls slowly when idle and fast while you scroll. `src/lib/climb.ts` drives it: the picture, the `@` marker, which stations are reached and the year. It only runs while the section is near the screen (0 animation frames a second elsewhere) and redraws about 15 times a second when idle.
-- **Small motion.** Headings and the name decode out of random characters, project rows type in as they are reached, and a thin line in the nav shows how far down the page you are (`src/lib/motion.ts`).
-- **Less motion.** Everything above is behind the `js-anim` class, which an inline script only sets when the visitor has not asked for reduced motion. With `prefers-reduced-motion`, or without script, the page is plain: one still mountain picture, the education list as a normal list, nothing hidden.
-- **Cursor.** A `+` follows a mouse (`pointer: fine` only). Touch and keyboard keep the normal cursor.
+- **Small motion.** Headings decode out of random characters, project rows type in as they are reached, and a thin line in the nav shows how far down the page you are (`src/lib/motion.ts`). The name is made of loose letters that drop in and spring away from a mouse pointer (`src/lib/play.ts`).
+- **Less motion.** Everything above is behind the `js-anim` class, which an inline script only sets when the visitor has not asked for reduced motion. With `prefers-reduced-motion` the page is plain: the sky is drawn once (you can still drag it or step the clock, nothing moves by itself, there is no `play`), the name is left alone, the education list is a normal list, nothing is hidden. Without script the hero is just the text.
+- **Cursor.** A `+` follows a mouse (`pointer: fine` only), turns into `x` over links and `<+>` over the sky, and sheds small embers as it moves (one canvas, drawn only while there are embers). Touch and keyboard keep the normal cursor.
+- **Touch.** The sky only claims horizontal drags (`touch-action: pan-y`), so the page still scrolls with a thumb on it. The buttons under it do the same job from a keyboard.
 - **Keyboard and touch.** Skip link, visible focus on everything, a live status for the form. Buttons, nav, footer and contact links are at least 44 px tall on touch; the inline links in the volunteering list are text-sized.
 
 ## Design tokens
@@ -60,11 +61,15 @@ mirconegri.com/
 │       ├── i18n.ts      # Language resolution and the data-en / data-it swap
 │       ├── theme.ts     # Theme resolution, persistence, switch
 │       ├── ascii.ts     # Shared noise, shading and character-width helpers
-│       ├── mountains.ts # Hero mountains and the pointer glow
+│       ├── sky.ts       # Sun, moon and light over Trento for any date (pure, tested)
+│       ├── horizon.ts   # The hero picture from a sky: ridges, sun, moon phase, stars (pure, tested)
+│       ├── ambient.ts   # Birds, shooting stars and tap rings over that picture
+│       ├── world.ts     # The hero: clock, drag, play, buttons, glow
+│       ├── play.ts      # The name's loose letters and their springs
 │       ├── scene.ts     # The climb scene: layers, sun, clouds, stars, snow (pure, tested)
 │       ├── climb.ts     # Drives the scene and the trail from scroll progress
 │       ├── motion.ts    # Heading decode, reveal on first sight, nav progress line
-│       ├── cursor.ts    # The + cursor
+│       ├── cursor.ts    # The + cursor and the embers
 │       ├── contact.ts   # Validation and Formspree submission
 │       ├── storage.ts   # Safe localStorage
 │       └── dom.ts       # select / selectAll / on helpers
