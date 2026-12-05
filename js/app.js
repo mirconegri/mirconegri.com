@@ -305,7 +305,7 @@ function ie(e) {
 		let n = e.dataset.panel ?? "";
 		z(n) && t.set(n, e);
 	}
-	let n = _("[data-packets]"), r = n ? re(n) : null, i = null, a = null, s = !1;
+	let n = _("[data-packets]"), r = n ? re(n) : null, i = null, a = null, s = /* @__PURE__ */ new Set();
 	function c(e) {
 		let t = `${location.pathname}${location.search}`;
 		try {
@@ -319,15 +319,7 @@ function ie(e) {
 	}
 	function u(e) {
 		let n = t.get(e);
-		if (n) {
-			s = !0;
-			try {
-				n.open && n.close();
-			} finally {
-				s = !1;
-			}
-			i === e && (i = null);
-		}
+		n && (a?.(), a = null, n.open && (s.add(e), n.close()), i === e && (i = null));
 	}
 	function d(n, a) {
 		let o = t.get(n);
@@ -337,7 +329,7 @@ function ie(e) {
 		i && t.get(i)?.close();
 	}
 	for (let [n, r] of t) y(r, "close", () => {
-		a?.(), a = null, !s && (i === n && (i = null), c(null), e.onClosed(n));
+		s.delete(n) || (a?.(), a = null, i === n && (i = null), c(null), e.onClosed(n));
 	}), y(r, "click", (t) => {
 		let n = t.target;
 		if (n === r) {

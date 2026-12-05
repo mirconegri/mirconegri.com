@@ -106,8 +106,12 @@ export function initPanels(options: PanelsOptions): Panels {
 
   let current: PanelId | null = null;
   let stopDecode: (() => void) | null = null;
-  /** Set while the code itself closes a panel, so the close handler leaves the address alone. */
-  let quiet = false;
+  /**
+   * Panels the code itself is closing. A dialog reports `close` in a later task, so the handler
+   * has to recognise its own panel then; a flag cleared right after `close()` would be too early,
+   * and the swapped-out panel would wipe the address of the one that replaced it.
+   */
+  const closedByCode = new Set<PanelId>();
 
   function setHash(id: PanelId | null): void {
     const base = `${location.pathname}${location.search}`;
@@ -130,11 +134,11 @@ export function initPanels(options: PanelsOptions): Panels {
   function closeNow(id: PanelId): void {
     const dialog = dialogs.get(id);
     if (!dialog) return;
-    quiet = true;
-    try {
-      if (dialog.open) dialog.close();
-    } finally {
-      quiet = false;
+    stopDecode?.();
+    stopDecode = null;
+    if (dialog.open) {
+      closedByCode.add(id);
+      dialog.close();
     }
     if (current === id) current = null;
   }
@@ -166,9 +170,9 @@ export function initPanels(options: PanelsOptions): Panels {
   for (const [id, dialog] of dialogs) {
     // Escape, the close button and a click on the backdrop all end up here.
     on(dialog, 'close', () => {
+      if (closedByCode.delete(id)) return;
       stopDecode?.();
       stopDecode = null;
-      if (quiet) return;
       if (current === id) current = null;
       setHash(null);
       options.onClosed(id);
