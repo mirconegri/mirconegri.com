@@ -1,0 +1,118 @@
+/* The two privacy pages: a plain document in the same room. */
+
+.doc-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--u2);
+  padding: 0 var(--gutter);
+  border-bottom: 1px solid var(--line);
+}
+
+.doc-brand {
+  padding: var(--u) 0;
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.doc-brand:hover {
+  color: var(--sig);
+}
+
+.doc-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--u);
+}
+
+.doc {
+  max-width: 46rem;
+  margin: 0 auto;
+  padding: var(--u6) var(--gutter) var(--u8);
+}
+
+.doc-head {
+  margin-bottom: var(--u4);
+  padding-bottom: var(--u3);
+  border-bottom: 1px dashed var(--field-line);
+}
+
+.doc-kicker,
+.doc-date {
+  color: var(--mid);
+  font-size: var(--fs-s);
+}
+
+.doc-title {
+  margin: var(--u) 0;
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.doc-app {
+  display: flex;
+  align-items: center;
+  gap: var(--u2);
+  margin-bottom: var(--u4);
+  color: var(--mid);
+  font-size: var(--fs-s);
+}
+
+.doc-app img {
+  display: block;
+  width: 72px;
+  height: 72px;
+  border: 1px solid var(--field-line);
+}
+
+.doc-body > * + * {
+  margin-top: var(--u2);
+}
+
+.doc-body h2 {
+  margin-top: var(--u4);
+  font-size: var(--fs-m);
+  font-weight: 700;
+}
+
+.doc-body p,
+.doc-list li {
+  max-width: 66ch;
+}
+
+.doc-list {
+  padding-left: 0;
+}
+
+.doc-list li {
+  position: relative;
+  padding-left: 2ch;
+}
+
+.doc-list li::before {
+  content: '-';
+  position: absolute;
+  left: 0;
+  color: var(--sig);
+}
+
+.doc-body code {
+  padding: 0 0.3em;
+  background: var(--raised);
+  border: 1px solid var(--line);
+  font-size: 0.92em;
+}
+
+.doc-foot {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--u2);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--u2) var(--gutter);
+  border-top: 1px solid var(--line);
+  color: var(--mid);
+  font-size: var(--fs-xs);
+}

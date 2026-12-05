@@ -3,7 +3,7 @@
   "version": "4.0.0",
   "private": true,
   "type": "module",
-  "description": "Personal website of Mirco Negri.",
+  "description": "Personal website of Mirco Negri: an ASCII radio receiver.",
   "license": "MIT",
   "scripts": {
     "dev": "vite build --watch",

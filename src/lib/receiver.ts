@@ -1,0 +1,513 @@
+import { type CellSize, buildAtlas, drawCells, measureChar } from './atlas';
+import { BAND, CHANNELS, SPAN, type ChannelId, channelById, formatFreq, freqAtFraction, jump } from './band';
+import { on, select, selectAll } from './dom';
+import { type Cells, type Grid, type Scratch, makeCells, makeScratch, renderField } from './field';
+import { type Mask, fitTitle } from './glyphs';
+import type { Lang } from './i18n';
+import { spectrumRows } from './spectrum';
+import { Tuner, type TunerView } from './tuner';
+
+/**
+ * The receiver: the ASCII field on a 2D canvas, the dial, the readout and every way to move the dial.
+ *
+ * Nothing here runs on its own. A frame is requested when the dial moves, the window changes size or the
+ * language changes, and then the loop ends. The only time frames follow one another is during a sweep
+ * that the visitor asked for (a preset, the up and down keys), and it lasts well under a second.
+ */
+
+const FAMILY = "'Space Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace";
+/** Below this dial width the whole band no longer fits, so the scale slides under a fixed needle. */
+const SLIDING_BELOW = 760;
+const SLIDING_PPM = 56;
+const SWEEP_MS = 700;
+const JUMP_MS = 450;
+
+const NAMES: Record<ChannelId, Record<Lang, string>> = {
+  identity: { en: 'identity', it: 'identità' },
+  projects: { en: 'projects', it: 'progetti' },
+  lab: { en: 'lab', it: 'laboratorio' },
+  archive: { en: 'archive', it: 'archivio' },
+  contact: { en: 'contact', it: 'contatti' },
+};
+
+const COPY = {
+  en: {
+    none: 'no signal',
+    weak: 'weak signal',
+    locked: 'locked',
+    tuning: 'tuning',
+    open: '[open]',
+    hintMouse: 'Move the mouse across the band to tune.',
+    hintTouch: 'Drag the dial sideways to tune.',
+    keysMouse: 'click locks, arrows tune, enter opens, i for the index',
+    keysTouch: 'drag to tune, tap a found signal to open it',
+    found: (n: string, name: string) => `Signal ${n}, ${name}. Press enter to open.`,
+    lost: 'No signal.',
+    value: (f: string, text: string) => `${f} megahertz, ${text}`,
+  },
+  it: {
+    none: 'nessun segnale',
+    weak: 'segnale debole',
+    locked: 'bloccato',
+    tuning: 'in ricerca',
+    open: '[apri]',
+    hintMouse: 'Muovi il mouse lungo la banda per sintonizzare.',
+    hintTouch: 'Trascina il quadrante di lato per sintonizzare.',
+    keysMouse: 'il clic blocca, le frecce sintonizzano, invio apre, i per l’indice',
+    keysTouch: 'trascina per sintonizzare, tocca un segnale trovato per aprirlo',
+    found: (n: string, name: string) => `Segnale ${n}, ${name}. Premi invio per aprire.`,
+    lost: 'Nessun segnale.',
+    value: (f: string, text: string) => `${f} megahertz, ${text}`,
+  },
+} as const;
+
+export interface ReceiverOptions {
+  /** Raw dial position at load, in MHz. */
+  start: number;
+  reduceMotion: boolean;
+  /** True while a panel is open: the dial ignores input. */
+  isBlocked: () => boolean;
+  onOpen: (id: ChannelId) => void;
+  onIndex: () => void;
+}
+
+export interface Receiver {
+  tuner: Tuner;
+  /** Slides to a signal through the static, then opens it. */
+  sweepAndOpen: (id: ChannelId) => void;
+  /** Redraws what depends on the language. */
+  refresh: () => void;
+  focus: () => void;
+}
+
+interface Layout {
+  grid: Grid;
+  cell: CellSize;
+  ppm: number;
+  dialWidth: number;
+  sliding: boolean;
+}
+
+function currentLang(): Lang {
+  return document.documentElement.lang === 'it' ? 'it' : 'en';
+}
+
+function pad(n: number): string {
+  return String(n).padStart(2, '0');
+}
+
+interface Elements {
+  stage: HTMLElement;
+  canvas: HTMLCanvasElement;
+  dial: HTMLElement;
+  track: HTMLElement;
+  spectrum: HTMLElement;
+  scale: HTMLElement;
+  needle: HTMLElement;
+}
+
+function collect(): Elements | null {
+  const stage = select<HTMLElement>('[data-stage]');
+  const canvas = select<HTMLCanvasElement>('[data-field]');
+  const dial = select<HTMLElement>('[data-dial]');
+  const track = select<HTMLElement>('[data-track]');
+  const spectrum = select<HTMLElement>('[data-spectrum]');
+  const scale = select<HTMLElement>('[data-scale]');
+  const needle = select<HTMLElement>('[data-needle]');
+  if (!stage || !canvas || !dial || !track || !spectrum || !scale || !needle) return null;
+  return { stage, canvas, dial, track, spectrum, scale, needle };
+}
+
+export function mountReceiver(options: ReceiverOptions): Receiver | null {
+  const elements = collect();
+  if (!elements) return null;
+  const { stage, canvas, dial, track, spectrum, scale, needle } = elements;
+  const freqEl = select<HTMLElement>('[data-freq]');
+  const meterEl = select<HTMLElement>('[data-meter]');
+  const channelEl = select<HTMLElement>('[data-channel]');
+  const stateEl = select<HTMLElement>('[data-state]');
+  const openBtn = select<HTMLButtonElement>('[data-open]');
+  const hintEl = select<HTMLElement>('[data-hint]');
+  const announceEl = select<HTMLElement>('[data-announce]');
+
+  const presets = selectAll<HTMLButtonElement>('[data-preset]');
+  const tuner = new Tuner(options.start);
+  const coarse = window.matchMedia('(pointer: coarse)').matches;
+  const ctx = canvas.getContext('2d');
+
+  let layout: Layout | null = null;
+  let atlas: HTMLCanvasElement | null = null;
+  let cells: Cells | null = null;
+  let scratch: Scratch | null = null;
+  let titleKey = '';
+  let titleMask: Mask | null = null;
+  let layoutDirty = true;
+  let queued = false;
+  let interacted = false;
+  let hintKey = '';
+  let announced: ChannelId | null = null;
+  let pointerType = 'mouse';
+
+  /* ------------------------------------------------------------- scale */
+
+  for (let f = BAND.min; f <= BAND.max; f += 2) {
+    const label = document.createElement('span');
+    label.textContent = String(f);
+    label.style.left = `calc(var(--ppm) * ${f - BAND.min} * 1px)`;
+    scale.append(label);
+  }
+
+  /* ------------------------------------------------------------ layout */
+
+  function measure(): void {
+    const rect = stage.getBoundingClientRect();
+    const width = Math.max(1, Math.floor(rect.width));
+    const height = Math.max(1, Math.floor(rect.height));
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const fontSize = width < 640 ? 12 : 14;
+    const cssW = measureChar(FAMILY, fontSize);
+    const cssH = Math.round(fontSize * 1.2);
+    const cell: CellSize = { w: Math.max(1, Math.round(cssW * dpr)), h: Math.max(1, Math.round(cssH * dpr)) };
+    const cols = Math.max(8, Math.floor((width * dpr) / cell.w));
+    const rows = Math.max(4, Math.floor((height * dpr) / cell.h));
+
+    canvas.width = cols * cell.w;
+    canvas.height = rows * cell.h;
+    const w = canvas.width / dpr;
+    const h = canvas.height / dpr;
+    canvas.style.width = `${w}px`;
+    canvas.style.height = `${h}px`;
+    canvas.style.left = `${Math.max(0, Math.floor((width - w) / 2))}px`;
+    canvas.style.top = `${Math.max(0, Math.floor((height - h) / 2))}px`;
+
+    const grid: Grid = { cols, rows, aspect: cell.h / cell.w };
+    cells = makeCells(grid);
+    scratch = makeScratch(grid);
+
+    const styles = getComputedStyle(document.documentElement);
+    const tone = (name: string, fallback: string) => styles.getPropertyValue(name).trim() || fallback;
+    atlas = buildAtlas({
+      family: FAMILY,
+      size: fontSize,
+      dpr,
+      cell,
+      colors: [tone('--tone-0', '#383c3f'), tone('--tone-1', '#6c7175'), tone('--tone-2', '#d9d7cf'), tone('--tone-3', '#ffb02e')],
+    });
+
+    const dialWidth = Math.max(1, dial.clientWidth);
+    const sliding = dialWidth < SLIDING_BELOW;
+    const ppm = sliding ? SLIDING_PPM : dialWidth / SPAN;
+    track.style.setProperty('--ppm', String(ppm));
+    track.style.width = `${SPAN * ppm}px`;
+
+    // Spread the spectrum columns over exactly the width of the scale.
+    const specSize = Number.parseFloat(getComputedStyle(spectrum).fontSize) || 11;
+    const charWidth = measureChar(FAMILY, specSize);
+    const columns = Math.max(10, Math.round((SPAN * ppm) / charWidth));
+    spectrum.style.letterSpacing = `${(SPAN * ppm) / columns - charWidth}px`;
+    spectrum.textContent = spectrumRows(columns).join('\n');
+
+    layout = { grid, cell, ppm, dialWidth, sliding };
+  }
+
+  /* ------------------------------------------------------------- paint */
+
+  function setText(element: HTMLElement | null, text: string): void {
+    if (element && element.textContent !== text) element.textContent = text;
+  }
+
+  function paintField(view: TunerView): void {
+    if (!ctx || !atlas || !cells || !scratch || !layout) return;
+    const { grid, cell } = layout;
+    const lang = currentLang();
+    const channel = view.reading.channel;
+    const key = `${channel.id}|${lang}|${grid.cols}x${grid.rows}`;
+    if (key !== titleKey) {
+      titleKey = key;
+      titleMask = fitTitle(channel.title[lang], grid.cols, grid.rows);
+    }
+    renderField(
+      { grid, f: view.f, channel: channel.id, delta: view.reading.delta, strength: view.reading.strength, title: titleMask },
+      cells,
+      scratch,
+    );
+    drawCells(ctx, atlas, cells, grid, cell);
+  }
+
+  function paintInstrument(view: TunerView): void {
+    if (!layout) return;
+    const lang = currentLang();
+    const t = COPY[lang];
+    const { f, reading, tuned, locked } = view;
+    const channel = reading.channel;
+    const name = NAMES[channel.id][lang];
+
+    setText(freqEl, formatFreq(f));
+    const filled = Math.round(reading.strength * 10);
+    setText(meterEl, `[${'#'.repeat(filled)}${'-'.repeat(10 - filled)}]`);
+
+    const label = tuned ? `${pad(channel.n)} ${name}` : reading.strength >= 0.12 ? t.weak : t.none;
+    setText(channelEl, label);
+    if (channelEl) channelEl.dataset.state = tuned ? 'found' : 'none';
+    setText(stateEl, locked ? t.locked : t.tuning);
+    if (stateEl) stateEl.dataset.state = locked ? 'locked' : 'free';
+
+    if (openBtn) {
+      openBtn.hidden = !tuned;
+      setText(openBtn, t.open);
+    }
+
+    dial.setAttribute('aria-valuenow', f.toFixed(2));
+    dial.setAttribute('aria-valuetext', t.value(formatFreq(f), tuned ? `${name}` : t.none));
+
+    const { ppm, dialWidth, sliding } = layout;
+    const at = (f - BAND.min) * ppm;
+    needle.style.transform = `translateX(${Math.round(sliding ? dialWidth / 2 : at)}px)`;
+    track.style.transform = sliding ? `translateX(${Math.round(dialWidth / 2 - at)}px)` : 'translateX(0)';
+
+    for (const preset of presets) {
+      if (tuned && preset.dataset.preset === channel.id) preset.setAttribute('aria-current', 'true');
+      else preset.removeAttribute('aria-current');
+    }
+
+    const nextHint = `${lang}|${interacted}`;
+    if (nextHint !== hintKey) {
+      hintKey = nextHint;
+      setText(hintEl, interacted ? (coarse ? t.keysTouch : t.keysMouse) : coarse ? t.hintTouch : t.hintMouse);
+    }
+
+    const now = tuned ? channel.id : null;
+    if (now !== announced) {
+      announced = now;
+      setText(announceEl, now ? t.found(pad(channel.n), name) : t.lost);
+    }
+  }
+
+  function frame(): void {
+    queued = false;
+    if (layoutDirty) {
+      measure();
+      layoutDirty = false;
+    }
+    const view = tuner.view;
+    paintField(view);
+    paintInstrument(view);
+  }
+
+  function request(): void {
+    if (queued) return;
+    queued = true;
+    requestAnimationFrame(frame);
+  }
+
+  function markInteracted(): void {
+    if (!interacted) {
+      interacted = true;
+      request();
+    }
+  }
+
+  tuner.subscribe(() => request());
+
+  /* ------------------------------------------------------------- input */
+
+  const blocked = () => options.isBlocked();
+
+  function freqFromX(clientX: number): number {
+    const rect = dial.getBoundingClientRect();
+    return freqAtFraction((clientX - rect.left) / Math.max(1, rect.width));
+  }
+
+  function inInstrument(target: EventTarget | null): boolean {
+    return target instanceof Node && (stage.contains(target) || dial.contains(target));
+  }
+
+  function sweepAndOpen(id: ChannelId): void {
+    const channel = channelById(id);
+    if (!channel) return;
+    markInteracted();
+    if (options.reduceMotion) {
+      tuner.tuneTo(channel.freq);
+      options.onOpen(id);
+      return;
+    }
+    tuner.sweepTo(channel.freq, SWEEP_MS, () => options.onOpen(id));
+  }
+
+  function jumpTo(dir: 1 | -1): void {
+    const next = jump(tuner.view.f, dir);
+    if (!next) return;
+    markInteracted();
+    tuner.sweepTo(next.freq, options.reduceMotion ? 0 : JUMP_MS);
+  }
+
+  function openFound(): void {
+    const view = tuner.view;
+    if (view.tuned) options.onOpen(view.reading.channel.id);
+  }
+
+  // Mouse: hovering tunes, a click locks (and opens a found signal), a second click lets go.
+  on(document, 'pointermove', (event) => {
+    const e = event as PointerEvent;
+    pointerType = e.pointerType;
+    if (blocked() || e.pointerType !== 'mouse' || !inInstrument(e.target)) return;
+    markInteracted();
+    tuner.set(freqFromX(e.clientX));
+  });
+
+  const onClick = (event: Event) => {
+    if (blocked() || pointerType !== 'mouse') return;
+    const e = event as MouseEvent;
+    markInteracted();
+    if (tuner.view.locked) {
+      tuner.setLocked(false);
+      tuner.set(freqFromX(e.clientX));
+    } else {
+      tuner.setLocked(true);
+      openFound();
+    }
+  };
+  on(stage, 'click', onClick);
+  on(dial, 'click', onClick);
+
+  // Touch and pen: dragging turns the dial, a short tap on a found signal opens it.
+  let drag: { x: number; moved: number; at: number } | null = null;
+
+  const onDown = (event: Event) => {
+    const e = event as PointerEvent;
+    pointerType = e.pointerType;
+    if (blocked() || e.pointerType === 'mouse') return;
+    drag = { x: e.clientX, moved: 0, at: performance.now() };
+    (e.currentTarget as Element | null)?.setPointerCapture?.(e.pointerId);
+  };
+  const onMove = (event: Event) => {
+    const e = event as PointerEvent;
+    if (!drag || blocked() || e.pointerType === 'mouse' || !layout) return;
+    const dx = e.clientX - drag.x;
+    drag.x = e.clientX;
+    drag.moved += Math.abs(dx);
+    if (dx === 0) return;
+    markInteracted();
+    // Sliding: the finger holds the scale. Full band: the finger holds the needle.
+    tuner.nudge(((layout.sliding ? -1 : 1) * dx) / layout.ppm);
+  };
+  const onUp = () => {
+    const gesture = drag;
+    drag = null;
+    if (!gesture || blocked()) return;
+    if (gesture.moved < 10 && performance.now() - gesture.at < 500) openFound();
+  };
+  for (const target of [stage, dial]) {
+    on(target, 'pointerdown', onDown);
+    on(target, 'pointermove', onMove);
+    on(target, 'pointerup', onUp);
+    on(target, 'pointercancel', () => {
+      drag = null;
+    });
+  }
+
+  // Wheel: fine adjustment. Shift makes it coarser.
+  const onWheel = (event: Event) => {
+    if (blocked()) return;
+    const e = event as WheelEvent;
+    e.preventDefault();
+    const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
+    const delta = (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * unit;
+    markInteracted();
+    tuner.step(delta * 0.0005 * (e.shiftKey ? 5 : 1));
+  };
+  on(stage, 'wheel', onWheel, { passive: false });
+  on(dial, 'wheel', onWheel, { passive: false });
+
+  // Keyboard.
+  on(document, 'keydown', (event) => {
+    const e = event as KeyboardEvent;
+    if (e.defaultPrevented || e.ctrlKey || e.metaKey || e.altKey || blocked()) return;
+    const target = e.target instanceof HTMLElement ? e.target : null;
+    if (target && (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName))) return;
+    const onControl = !!target && target !== document.body && target !== dial && !!target.closest('button, a, summary');
+
+    switch (e.key) {
+      case 'ArrowLeft':
+      case 'ArrowRight': {
+        e.preventDefault();
+        markInteracted();
+        tuner.step((e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 0.5 : 0.05));
+        break;
+      }
+      case 'ArrowUp':
+      case 'ArrowDown':
+        e.preventDefault();
+        jumpTo(e.key === 'ArrowUp' ? -1 : 1);
+        break;
+      case 'Home':
+        e.preventDefault();
+        tuner.nudge(BAND.min - tuner.position);
+        break;
+      case 'End':
+        e.preventDefault();
+        tuner.nudge(BAND.max - tuner.position);
+        break;
+      case 'Enter':
+        if (!onControl && tuner.view.tuned) {
+          e.preventDefault();
+          openFound();
+        }
+        break;
+      case 'Escape':
+        if (tuner.view.locked) tuner.setLocked(false);
+        break;
+      case 'i':
+      case 'I':
+        options.onIndex();
+        break;
+      default: {
+        const channel = CHANNELS.find((c) => String(c.n) === e.key);
+        if (channel) sweepAndOpen(channel.id);
+      }
+    }
+  });
+
+  for (const preset of presets) {
+    on(preset, 'click', () => {
+      const id = preset.dataset.preset;
+      if (id && channelById(id)) sweepAndOpen(id as ChannelId);
+    });
+  }
+  if (openBtn) on(openBtn, 'click', openFound);
+
+  /* ------------------------------------------------------------ layout */
+
+  const markLayout = () => {
+    layoutDirty = true;
+    request();
+  };
+  if (typeof ResizeObserver === 'function') {
+    const observer = new ResizeObserver(markLayout);
+    observer.observe(stage);
+    observer.observe(dial);
+  }
+  on(window, 'resize', markLayout);
+
+  // Wait for the font, so the first picture is already in Space Mono.
+  const fonts = document.fonts;
+  if (fonts?.load) {
+    const ready = Promise.all([fonts.load(`400 14px "Space Mono"`), fonts.load(`700 14px "Space Mono"`)]).catch(() => undefined);
+    const timeout = new Promise((resolve) => window.setTimeout(resolve, 1200));
+    Promise.race([ready, timeout]).then(markLayout);
+  } else {
+    markLayout();
+  }
+
+  return {
+    tuner,
+    sweepAndOpen,
+    refresh: () => {
+      titleKey = '';
+      hintKey = '';
+      announced = null;
+      request();
+    },
+    focus: () => dial.focus({ preventScroll: true }),
+  };
+}

@@ -1,32 +1,57 @@
-import { mountClimb } from './lib/climb';
+import { type ChannelId, channelById, isChannelId } from './lib/band';
 import { initContact } from './lib/contact';
-import { initCursor } from './lib/cursor';
-import { select } from './lib/dom';
 import { initLanguage } from './lib/i18n';
-import { initMotion } from './lib/motion';
-import { mountLetters } from './lib/play';
-import { initTheme } from './lib/theme';
-import { mountWorld } from './lib/world';
+import { type Panels, initPanels, panelFromHash } from './lib/panels';
+import { type Receiver, mountReceiver } from './lib/receiver';
 
-/** Theme and language translate the static markup; the rest binds to what the page has. */
+/** Language translates the markup; the receiver and the panels bind to what the page has. */
 function boot(): void {
-  initTheme();
   initLanguage();
   initContact();
 
   const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  initMotion();
 
-  const name = select<HTMLElement>('.name');
-  if (name) mountLetters(name, reduceMotion);
+  // Opening at an address like /#lab starts the dial on that signal; otherwise just below the first
+  // one, close enough that the receiver shows a ghost of it forming in the static.
+  const fromAddress = panelFromHash(window.location.hash);
+  const startChannel = fromAddress && isChannelId(fromAddress) ? channelById(fromAddress) : undefined;
+  const start = startChannel?.freq ?? 90.62;
 
-  const world = select<HTMLElement>('[data-world]');
-  if (world) mountWorld(world, reduceMotion);
+  let panels: Panels | null = null;
+  let receiver: Receiver | null = null;
 
-  const climb = select<HTMLElement>('[data-climb]');
-  if (climb) mountClimb(climb, reduceMotion);
+  receiver = mountReceiver({
+    start,
+    reduceMotion,
+    isBlocked: () => panels?.current() != null,
+    onOpen: (id) => panels?.open(id),
+    onIndex: () => panels?.open('index'),
+  });
 
-  initCursor();
+  panels = initPanels({
+    reduceMotion,
+    onOpened: (id) => {
+      // However a panel was reached (address, index, a button inside another), the dial follows it.
+      if (id !== 'index' && receiver) receiver.tuner.tuneTo(channelById(id)?.freq ?? receiver.tuner.view.f);
+    },
+    onClosed: () => receiver?.focus(),
+    go: (target) => {
+      const [id, sub] = target.split(':');
+      if (id && isChannelId(id)) panels?.open(id, sub);
+    },
+    openChannel: (id: ChannelId) => {
+      // From the index: leave the panel, then slide to the signal so the way there is seen.
+      panels?.close();
+      receiver?.sweepAndOpen(id);
+    },
+  });
+
+  document.addEventListener('mn:languagechange', () => {
+    receiver?.refresh();
+    panels?.refresh();
+  });
+
+  panels.syncFromHash();
 }
 
 if (document.readyState === 'loading') {

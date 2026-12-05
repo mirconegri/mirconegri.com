@@ -2,36 +2,32 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<meta name="theme-color" content="#0e1317" />
-<title data-en="Mirco Negri - Computer science student in Trento" data-it="Mirco Negri - Studente di informatica a Trento">Mirco Negri - Computer science student in Trento</title>
-<meta name="description" content="Mirco Negri, computer science student at the University of Trento. Small apps and tools, scouting and volunteering." data-content-en="Mirco Negri, computer science student at the University of Trento. Small apps and tools, scouting and volunteering." data-content-it="Mirco Negri, studente di informatica all'Università di Trento. Piccole app e strumenti, scoutismo e volontariato." />
-<meta property="og:title" content="Mirco Negri" />
-<meta property="og:description" content="Computer science student at the University of Trento. Small apps and tools, scouting and volunteering." />
-<meta property="og:url" content="https://mirconegri.com" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#08090a" />
+<title>Mirco Negri | Signal Room</title>
+<meta name="description" content="Mirco Negri, computer science student at the University of Trento. Tune the receiver to read about him: identity, projects, lab, archive, contact."
+      data-content-en="Mirco Negri, computer science student at the University of Trento. Tune the receiver to read about him: identity, projects, lab, archive, contact."
+      data-content-it="Mirco Negri, studente di informatica all'Università di Trento. Sintonizza il ricevitore per leggere di lui: identità, progetti, laboratorio, archivio, contatti." />
+<meta property="og:title" content="Mirco Negri | Signal Room" />
+<meta property="og:description" content="A radio receiver made of text. Tune it to read about Mirco Negri." />
 <meta property="og:type" content="website" />
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230e1317'/%3E%3Ctext x='16' y='23.5' font-family='monospace' font-size='21' font-weight='700' text-anchor='middle' fill='%23f4909c'%3EM%3C/text%3E%3C/svg%3E" />
+<meta property="og:url" content="https://mirconegri.com/" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2308090a'/%3E%3Ctext x='16' y='23.5' font-family='monospace' font-size='21' font-weight='700' text-anchor='middle' fill='%23ffb02e'%3EM%3C/text%3E%3C/svg%3E" />
 <link rel="canonical" href="https://mirconegri.com/" />
 
 <script>
   // Runs before first paint. Language: ?lang=it, then the saved choice, then English
-  // (whatever the browser language is). Theme: saved choice, then the system setting.
-  // Motion: the js-anim class is only set when the visitor has not asked for less motion.
+  // (whatever the browser language is). `js` tells the stylesheet the receiver will be there;
+  // without it every signal is shown as a plain page.
   (function () {
     var root = document.documentElement;
-    var theme = null;
     var lang = null;
     try {
-      theme = localStorage.getItem('mn:theme');
       var param = new URLSearchParams(location.search).get('lang');
       lang = param === 'it' || param === 'en' ? param : localStorage.getItem('mn:lang');
     } catch (error) {}
-    if (theme !== 'dark' && theme !== 'light') {
-      theme = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
-    }
-    root.dataset.theme = theme;
     root.lang = lang === 'it' ? 'it' : 'en';
-    if (!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) root.classList.add('js-anim');
+    root.classList.add('js');
   })();
 </script>
 
@@ -39,349 +35,576 @@
 <link rel="preload" href="fonts/space-mono/space-mono-700.woff2" as="font" type="font/woff2" crossorigin />
 <link rel="stylesheet" href="css/fonts.css" />
 <link rel="stylesheet" href="css/tokens.css" />
-<link rel="stylesheet" href="css/site.css" />
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/room.css" />
 </head>
-<body>
-<a class="skip-link" href="#main" data-en="Skip to content" data-it="Vai al contenuto">Skip to content</a>
+<body class="room">
+<a class="skip-link" href="#index" data-en="Skip to the index" data-it="Vai all'indice">Skip to the index</a>
 
-<header class="nav">
-  <div class="wrap nav-in">
-    <a class="brand" href="#top">mirconegri.com</a>
-    <nav class="nav-links" aria-label="Sections" data-label-en="Sections" data-label-it="Sezioni">
-      <a class="br" href="#about" data-en="about" data-it="chi sono">about</a>
-      <a class="br" href="#projects" data-en="projects" data-it="progetti">projects</a>
-      <a class="br nav-opt" href="#education" data-en="education" data-it="formazione">education</a>
-      <a class="br nav-opt" href="#volunteering" data-en="volunteering" data-it="volontariato">volunteering</a>
-      <a class="br" href="#contact" data-en="contact" data-it="contatti">contact</a>
-    </nav>
-    <div class="switch" role="group" aria-label="Language" data-label-en="Language" data-label-it="Lingua">
+<header class="bar">
+  <div class="bar-id">
+    <h1 class="bar-name">Mirco Negri</h1>
+    <p class="bar-sub" data-en="signal room" data-it="stazione radio">signal room</p>
+  </div>
+  <p class="bar-lead" data-en="Computer science student at the University of Trento. I build small apps and tools." data-it="Studente di informatica all'Università di Trento. Costruisco piccole app e strumenti.">Computer science student at the University of Trento. I build small apps and tools.</p>
+  <nav class="bar-nav" aria-label="Site" data-label-en="Site" data-label-it="Sito">
+    <a class="chip" href="#index" data-open-index data-en="[index]" data-it="[indice]">[index]</a>
+    <span class="switch" role="group" aria-label="Language" data-label-en="Language" data-label-it="Lingua">
       <button type="button" lang="en" data-set-lang="en" aria-pressed="true">EN</button>
       <button type="button" lang="it" data-set-lang="it" aria-pressed="false">IT</button>
-    </div>
-  </div>
+    </span>
+  </nav>
 </header>
 
-<main id="main">
-
-  <section class="hero" id="top">
-    <div class="wrap">
-      <h1 class="name">Mirco Negri</h1>
-      <p class="lead" data-en="Computer science student at the University of Trento. I build small apps and tools." data-it="Studente di informatica all'Università di Trento. Costruisco piccole app e strumenti.">Computer science student at the University of Trento. I build small apps and tools.</p>
-      <p class="sub" data-en="Scout leader and volunteer rescuer." data-it="Capo scout e volontario soccorritore.">Scout leader and volunteer rescuer.</p>
-      <p class="actions">
-        <a class="btn" href="assets/CV_Mirco_Negri.pdf" download>CV (PDF)</a>
-        <a class="btn btn-quiet" href="#contact" data-en="Contact" data-it="Contatti">Contact</a>
-      </p>
-    </div>
-    <div class="world" data-world>
-      <div class="world-view" data-world-view aria-hidden="true">
-        <pre class="wl wl-ground" data-world-ground></pre>
-        <pre class="wl wl-air" data-world-air></pre>
-        <pre class="wl wl-glow" data-world-glow></pre>
-      </div>
-      <div class="world-hud">
-        <p class="world-clock" data-world-clock></p>
-        <div class="world-controls" role="group" aria-label="Time of the day" data-label-en="Time of the day" data-label-it="Ora del giorno">
-          <button class="btn btn-quiet" type="button" data-world-step="-1" aria-label="One hour earlier" data-label-en="One hour earlier" data-label-it="Un'ora prima">-1h</button>
-          <button class="btn btn-quiet" type="button" data-world-now data-en="now" data-it="ora" disabled>now</button>
-          <button class="btn btn-quiet" type="button" data-world-step="1" aria-label="One hour later" data-label-en="One hour later" data-label-it="Un'ora dopo">+1h</button>
-          <button class="btn btn-quiet" type="button" data-world-play aria-pressed="false" data-en="play" data-it="avvia">play</button>
-        </div>
-        <p class="world-hint" data-en="Drag the sky sideways to move the clock." data-it="Trascina il cielo di lato per spostare l'orologio.">Drag the sky sideways to move the clock.</p>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec" id="about">
-    <div class="wrap">
-      <h2 data-decode data-en="about" data-it="chi sono">about</h2>
-      <div class="prose">
-        <p data-en="I'm in my second year of computer science at the University of Trento. I like building small tools for problems I actually run into: booking laundry machines in a student residence, reading receipts, planning meals for scout camps." data-it="Sono al secondo anno di informatica all'Università di Trento. Mi piace costruire piccoli strumenti per problemi che incontro davvero: prenotare le lavatrici di una residenza universitaria, leggere gli scontrini, pianificare i pasti dei campi scout.">I'm in my second year of computer science at the University of Trento. I like building small tools for problems I actually run into: booking laundry machines in a student residence, reading receipts, planning meals for scout camps.</p>
-        <p data-en="Outside class I lead a scout clan for 16 to 21 year olds in AGESCI, volunteer as a rescuer, and teach basic computer skills to adults." data-it="Fuori dalle lezioni seguo un clan scout di ragazzi dai 16 ai 21 anni in AGESCI, faccio il volontario soccorritore e insegno informatica di base agli adulti.">Outside class I lead a scout clan for 16 to 21 year olds in AGESCI, volunteer as a rescuer, and teach basic computer skills to adults.</p>
-      </div>
-      <dl class="facts">
-        <dt data-en="programming" data-it="linguaggi">programming</dt>
-        <dd>C, C++, Java, Python, TypeScript, Kotlin, SQL, SML</dd>
-        <dt data-en="tools" data-it="strumenti">tools</dt>
-        <dd>Git, Linux, LaTeX</dd>
-        <dt data-en="interests" data-it="interessi">interests</dt>
-        <dd data-en="machine learning, big data, mobile, systems" data-it="machine learning, big data, mobile, sistemi">machine learning, big data, mobile, systems</dd>
-      </dl>
-    </div>
-  </section>
-
-  <section class="sec" id="projects">
-    <div class="wrap">
-      <h2 data-decode data-en="projects" data-it="progetti">projects</h2>
-      <p class="intro" data-en="Made for myself or for a course. The code is on GitHub." data-it="Fatti per me o per un corso. Il codice è su GitHub.">Made for myself or for a course. The code is on GitHub.</p>
-      <ul class="tree">
-        <li data-reveal>
-          <a class="proj" href="https://github.com/mirconegri/LifeOsApp" target="_blank" rel="noopener">
-            <span class="name-p">LifeOS</span>
-            <span data-en="Offline Android app for exams, money, tasks and notes." data-it="App Android offline per esami, spese, attività e note.">Offline Android app for exams, money, tasks and notes.</span>
-            <span class="stack">React Native, Expo</span>
-          </a>
-        </li>
-        <li data-reveal>
-          <a class="proj" href="https://github.com/mirconegri/receipt-scanner" target="_blank" rel="noopener">
-            <span class="name-p">Receipt Scanner</span>
-            <span data-en="Reads paper receipts on the phone with on-device OCR. No cloud, no account." data-it="Legge gli scontrini sul telefono con OCR on-device. Niente cloud, niente account.">Reads paper receipts on the phone with on-device OCR. No cloud, no account.</span>
-            <span class="stack">React Native, ML Kit</span>
-          </a>
-        </li>
-        <li data-reveal>
-          <div class="proj">
-            <span class="name-p">TEPO</span>
-            <span data-en="Picks energy-saving works within a budget, for the Comune di Trento. Team project for Software Engineering." data-it="Sceglie gli interventi di risparmio energetico entro un budget, per il Comune di Trento. Progetto di gruppo per Ingegneria del Software.">Picks energy-saving works within a budget, for the Comune di Trento. Team project for Software Engineering.</span>
-            <span class="stack">Java, React</span>
-          </div>
-        </li>
-        <li data-reveal>
-          <a class="proj" href="https://github.com/mirconegri/DesktopQualityInspector" target="_blank" rel="noopener">
-            <span class="name-p">DesktopQualityInspector</span>
-            <span data-en="Watches a camera feed and boxes a mechanical part when it changes state, like an open or closed lever." data-it="Guarda un flusso video e segnala un pezzo meccanico quando cambia stato, per esempio una leva aperta o chiusa.">Watches a camera feed and boxes a mechanical part when it changes state, like an open or closed lever.</span>
-            <span class="stack">Python, YOLO, OpenCV</span>
-          </a>
-        </li>
-        <li data-reveal>
-          <a class="proj" href="https://github.com/mirconegri/LaundryBot" target="_blank" rel="noopener">
-            <span class="name-p">LaundryBot</span>
-            <span data-en="Telegram bot to book the laundry machines in a student residence." data-it="Bot Telegram per prenotare le lavatrici di una residenza universitaria.">Telegram bot to book the laundry machines in a student residence.</span>
-            <span class="stack">Python</span>
-          </a>
-        </li>
-        <li data-reveal>
-          <a class="proj" href="https://github.com/mirconegri/PomodoroGravityCube" target="_blank" rel="noopener">
-            <span class="name-p">PomodoroGravityCube</span>
-            <span data-en="Pomodoro timer in a wooden cube. Flip it onto a face to start 5, 15, 25 or 45 minutes." data-it="Timer pomodoro in un cubo di legno. Lo appoggi su una faccia per far partire 5, 15, 25 o 45 minuti.">Pomodoro timer in a wooden cube. Flip it onto a face to start 5, 15, 25 or 45 minutes.</span>
-            <span class="stack">C++, Arduino</span>
-          </a>
-        </li>
-        <li data-reveal>
-          <a class="proj" href="https://github.com/mirconegri/openrouter-widget" target="_blank" rel="noopener">
-            <span class="name-p">OpenRouter Widget</span>
-            <span data-en="Model prices and usage on the Android home screen." data-it="Prezzi e consumi dei modelli sulla home di Android.">Model prices and usage on the Android home screen.</span>
-            <span class="stack">Kotlin</span>
-          </a>
-        </li>
-        <li data-reveal>
-          <a class="proj" href="https://github.com/mirconegri/Quant-Tech-Rotator" target="_blank" rel="noopener">
-            <span class="name-p">Quant-Tech-Rotator</span>
-            <span data-en="Monthly momentum strategy on 10 US tech stocks, run on Alpaca paper trading." data-it="Strategia momentum mensile su 10 titoli tech USA, eseguita su Alpaca paper trading.">Monthly momentum strategy on 10 US tech stocks, run on Alpaca paper trading.</span>
-            <span class="stack">Python</span>
-          </a>
-        </li>
-        <li data-reveal>
-          <a class="proj" href="https://github.com/mirconegri/CarnivalVisualEffects" target="_blank" rel="noopener">
-            <span class="name-p">CarnivalVisualEffects</span>
-            <span data-en="Visuals in the browser that react to music. Made for a dorm Carnival DJ set." data-it="Visual nel browser che reagiscono alla musica. Fatti per un DJ set di Carnevale in residenza.">Visuals in the browser that react to music. Made for a dorm Carnival DJ set.</span>
-            <span class="stack">JavaScript, Canvas</span>
-          </a>
-        </li>
-        <li data-reveal>
-          <a class="proj" href="https://github.com/mirconegri/ScoutMealPlanner" target="_blank" rel="noopener">
-            <span class="name-p">ScoutMealPlanner</span>
-            <span data-en="Plans a camp menu and the shopping list." data-it="Pianifica il menu di un campo e la lista della spesa.">Plans a camp menu and the shopping list.</span>
-            <span class="stack">Python</span>
-          </a>
-        </li>
-        <li data-reveal>
-          <a class="proj" href="https://github.com/mirconegri/MovieRecommender" target="_blank" rel="noopener">
-            <span class="name-p">MovieRecommender</span>
-            <span data-en="Desktop app that recommends films from TMDb data." data-it="App desktop che consiglia film partendo dai dati di TMDb.">Desktop app that recommends films from TMDb data.</span>
-            <span class="stack">Python, Tkinter</span>
-          </a>
-        </li>
-        <li data-reveal>
-          <a class="proj" href="https://github.com/mirconegri/PdfMerger" target="_blank" rel="noopener">
-            <span class="name-p">PdfMerger</span>
-            <span data-en="Merges and splits PDFs on your own computer." data-it="Unisce e divide PDF sul tuo computer.">Merges and splits PDFs on your own computer.</span>
-            <span class="stack">Python</span>
-          </a>
-        </li>
-        <li data-reveal>
-          <a class="proj" href="https://github.com/mirconegri/QrGenerator" target="_blank" rel="noopener">
-            <span class="name-p">QrGenerator</span>
-            <span data-en="Makes QR codes from the terminal." data-it="Crea codici QR dal terminale.">Makes QR codes from the terminal.</span>
-            <span class="stack">Python</span>
-          </a>
-        </li>
-        <li data-reveal>
-          <a class="proj" href="https://github.com/mirconegri/University" target="_blank" rel="noopener">
-            <span class="name-p">University</span>
-            <span data-en="Notes and projects from my courses, mostly in LaTeX." data-it="Appunti e progetti dei miei corsi, quasi tutto in LaTeX.">Notes and projects from my courses, mostly in LaTeX.</span>
-            <span class="stack">LaTeX</span>
-          </a>
-        </li>
-        <li data-reveal>
-          <a class="proj" href="https://github.com/mirconegri/mirconegri.com" target="_blank" rel="noopener">
-            <span class="name-p">mirconegri.com</span>
-            <span data-en="This website. Static HTML and CSS with a little TypeScript." data-it="Questo sito. HTML e CSS statici con un po' di TypeScript.">This website. Static HTML and CSS with a little TypeScript.</span>
-            <span class="stack">HTML, CSS, TypeScript</span>
-          </a>
-        </li>
-      </ul>
-      <p class="intro more">
-        <a class="link-line" href="https://github.com/mirconegri" target="_blank" rel="noopener" data-en="All repositories on GitHub" data-it="Tutte le repository su GitHub">All repositories on GitHub</a>
-      </p>
-    </div>
-  </section>
-
-  <section class="sec climb" id="education" data-climb>
-    <div class="climb-stage" data-climb-stage>
-      <div class="wrap climb-grid">
-        <h2 class="climb-h" data-decode data-en="education" data-it="formazione">education</h2>
-        <div class="path-wrap">
-          <ol class="path" data-path>
-            <li data-year="2027">
-              <span class="what" data-en="Erasmus exchange" data-it="Scambio Erasmus">Erasmus exchange</span>
-              <span class="when" data-en="2027, planned" data-it="2027, previsto">2027, planned</span>
-              <span class="where">Trondheim</span>
-            </li>
-            <li data-year="2025">
-              <span class="what" data-en="BSc in Computer Science" data-it="Laurea triennale in Informatica">BSc in Computer Science</span>
-              <span class="when" data-en="2025 - now" data-it="2025 - oggi">2025 - now</span>
-              <span class="where" data-en="University of Trento" data-it="Università di Trento">University of Trento</span>
-            </li>
-            <li data-year="2025">
-              <span class="what">Everyday AI</span>
-              <span class="when">2025</span>
-              <span class="where" data-en="University of Trento / IBM" data-it="Università di Trento / IBM">University of Trento / IBM</span>
-            </li>
-            <li data-year="2024">
-              <span class="what" data-en="English C1" data-it="Inglese C1">English C1</span>
-              <span class="when">2024</span>
-              <span class="where">EF Education First, Dublin</span>
-            </li>
-            <li data-year="2023">
-              <span class="what" data-en="English B2" data-it="Inglese B2">English B2</span>
-              <span class="when">2023</span>
-              <span class="where">Cambridge</span>
-            </li>
-            <li data-year="2020">
-              <span class="what" data-en="Scientific high school, applied sciences" data-it="Liceo scientifico, scienze applicate">Scientific high school, applied sciences</span>
-              <span class="when">2020 - 2025</span>
-              <span class="where">Liceo Primo Levi</span>
-            </li>
-          </ol>
-          <span class="climber" data-climber aria-hidden="true">@</span>
-        </div>
-        <div class="climb-view" data-climb-view aria-hidden="true">
-          <pre class="scene scene-base" data-scene-base></pre>
-          <pre class="scene scene-glow" data-scene-glow></pre>
-          <p class="climb-hud"><span data-en="year" data-it="anno">year</span> <b data-climb-year>2020</b></p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <section class="sec" id="volunteering">
-    <div class="wrap">
-      <h2 data-decode data-en="volunteering" data-it="volontariato">volunteering</h2>
-      <ul class="rows rows--pair">
-        <li>
-          <span data-en="Scout leader, clan for ages 16 to 21" data-it="Capo scout, clan per ragazzi dai 16 ai 21 anni">Scout leader, clan for ages 16 to 21</span>
-          <span class="where"><a class="link-line" href="https://www.agesci.it/" target="_blank" rel="noopener">AGESCI</a></span>
-        </li>
-        <li>
-          <span data-en="Volunteer rescuer" data-it="Volontario soccorritore">Volunteer rescuer</span>
-          <span class="where"><a class="link-line" href="https://www.avpcastelmassa.it/" target="_blank" rel="noopener">A.V.P. Associazione Volontari Polesani</a></span>
-        </li>
-        <li>
-          <span data-en="Food collection and sorting" data-it="Raccolta e selezione del cibo">Food collection and sorting</span>
-          <span class="where">Fondazione Banco Alimentare ETS</span>
-        </li>
-        <li>
-          <span data-en="Meals for people living on the street" data-it="Pasti per chi vive in strada">Meals for people living on the street</span>
-          <span class="where"><a class="link-line" href="https://www.sermig.org/" target="_blank" rel="noopener">Sermig</a>, <a class="link-line" href="https://www.rondadellacaritaverona.org/" target="_blank" rel="noopener">Ronda della Carità</a></span>
-        </li>
-        <li>
-          <span data-en="Basic computer skills for adults" data-it="Informatica di base per adulti">Basic computer skills for adults</span>
-          <span class="where" data-en="Digital inclusion project" data-it="Progetto di inclusione digitale">Digital inclusion project</span>
-        </li>
-        <li>
-          <span data-en="Member of the tech community" data-it="Socio della community tech">Member of the tech community</span>
-          <span class="where"><a class="link-line" href="https://speckand.tech/" target="_blank" rel="noopener">Speck&amp;Tech</a></span>
-        </li>
-      </ul>
-    </div>
-  </section>
-
-  <section class="sec" id="contact">
-    <div class="wrap">
-      <h2 data-decode data-en="contact" data-it="contatti">contact</h2>
-      <div class="contact">
-        <div>
-          <p data-en="Email is the fastest way. The form goes to the same inbox." data-it="L'email è il modo più veloce. Il modulo arriva nella stessa casella.">Email is the fastest way. The form goes to the same inbox.</p>
-          <dl class="links">
-            <dt>email</dt>
-            <dd><a class="link-line" href="mailto:mirconegri06@gmail.com">mirconegri06@gmail.com</a></dd>
-            <dt>github</dt>
-            <dd><a class="link-line" href="https://github.com/mirconegri" target="_blank" rel="noopener">mirconegri</a></dd>
-            <dt>linkedin</dt>
-            <dd><a class="link-line" href="https://www.linkedin.com/in/mirco-negri-263810225" target="_blank" rel="noopener">Mirco Negri</a></dd>
-            <dt>telegram</dt>
-            <dd><a class="link-line" href="https://t.me/mirco_ne" target="_blank" rel="noopener">@mirco_ne</a></dd>
-          </dl>
-        </div>
-
-        <form class="form" data-contact action="https://formspree.io/f/xpqedpyo" method="POST"
-              data-msg-required-en="Fill in your name, email and message."
-              data-msg-required-it="Compila nome, email e messaggio."
-              data-msg-email-en="That email address does not look right."
-              data-msg-email-it="Questo indirizzo email non sembra corretto."
-              data-msg-consent-en="Accept the privacy policy to send the message."
-              data-msg-consent-it="Accetta la privacy policy per inviare il messaggio."
-              data-msg-sending-en="Sending..."
-              data-msg-sending-it="Invio..."
-              data-msg-success-en="Message sent. Thank you."
-              data-msg-success-it="Messaggio inviato. Grazie."
-              data-msg-error-en="The message was not sent. Try again, or email me directly."
-              data-msg-error-it="Il messaggio non è partito. Riprova, o scrivimi direttamente.">
-          <div class="field-row">
-            <label for="contact-name" data-en="name" data-it="nome">name</label>
-            <input class="field" id="contact-name" type="text" name="name" required autocomplete="name" />
-          </div>
-          <div class="field-row">
-            <label for="contact-email">email</label>
-            <input class="field" id="contact-email" type="email" name="email" required autocomplete="email" />
-          </div>
-          <div class="field-row">
-            <label for="contact-message" data-en="message" data-it="messaggio">message</label>
-            <textarea class="field" id="contact-message" name="message" rows="5" required></textarea>
-          </div>
-          <label class="consent">
-            <input type="checkbox" name="consent" required />
-            <span><span data-en="I have read and accept the" data-it="Ho letto e accetto la">I have read and accept the</span> <a class="link-line" href="privacy.html" data-en="privacy policy" data-it="privacy policy">privacy policy</a>.</span>
-          </label>
-          <input class="sr-only" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
-          <div class="form-end">
-            <button type="submit" class="btn" data-en="send" data-it="invia">send</button>
-            <p class="status" data-contact-status role="status" aria-live="polite"></p>
-          </div>
-        </form>
-      </div>
-    </div>
-  </section>
-
+<main id="main" class="stage" data-stage>
+  <canvas class="stage-canvas" data-field aria-hidden="true"></canvas>
+  <p class="sr-only" role="status" aria-live="polite" data-announce></p>
 </main>
 
-<footer class="foot">
-  <div class="wrap">
-    <div class="foot-in">
-      <p>&copy; 2026 Mirco Negri</p>
-      <div class="foot-links">
-        <a class="br" href="privacy.html">privacy</a>
-        <a class="br" href="#top" data-en="top" data-it="su">top</a>
-        <span class="switch" role="group" aria-label="Theme" data-label-en="Theme" data-label-it="Tema">
-          <button type="button" data-set-theme="dark" aria-pressed="true">dark</button>
-          <button type="button" data-set-theme="light" aria-pressed="false">light</button>
-        </span>
+<footer class="rx" data-rx>
+  <div class="ro">
+    <p class="ro-freq"><b data-freq>90.84</b> <span>MHz</span></p>
+    <p class="ro-sig"><span data-en="signal" data-it="segnale">signal</span> <span class="meter" data-meter>[----------]</span></p>
+    <p class="ro-ch" data-channel></p>
+    <p class="ro-state" data-state></p>
+    <button type="button" class="chip ro-open" data-open hidden></button>
+  </div>
+
+  <div class="dial" data-dial role="slider" tabindex="0" aria-orientation="horizontal" aria-valuemin="88" aria-valuemax="108" aria-valuenow="90.84" aria-label="Frequency" data-label-en="Frequency" data-label-it="Frequenza">
+    <div class="dial-track" data-track>
+      <pre class="spectrum" data-spectrum aria-hidden="true"></pre>
+      <div class="scale" data-scale aria-hidden="true"></div>
+    </div>
+    <i class="needle" data-needle aria-hidden="true"></i>
+  </div>
+
+  <ol class="presets" aria-label="Presets" data-label-en="Presets" data-label-it="Preselezioni">
+    <li><button type="button" class="preset" data-preset="identity" aria-label="Signal 1, identity, 91.1 megahertz" data-label-en="Signal 1, identity, 91.1 megahertz" data-label-it="Segnale 1, identità, 91,1 megahertz"><b>01</b><span>91.1</span></button></li>
+    <li><button type="button" class="preset" data-preset="projects" aria-label="Signal 2, projects, 94.7 megahertz" data-label-en="Signal 2, projects, 94.7 megahertz" data-label-it="Segnale 2, progetti, 94,7 megahertz"><b>02</b><span>94.7</span></button></li>
+    <li><button type="button" class="preset" data-preset="lab" aria-label="Signal 3, lab, 98.3 megahertz" data-label-en="Signal 3, lab, 98.3 megahertz" data-label-it="Segnale 3, laboratorio, 98,3 megahertz"><b>03</b><span>98.3</span></button></li>
+    <li><button type="button" class="preset" data-preset="archive" aria-label="Signal 4, archive, 102.6 megahertz" data-label-en="Signal 4, archive, 102.6 megahertz" data-label-it="Segnale 4, archivio, 102,6 megahertz"><b>04</b><span>102.6</span></button></li>
+    <li><button type="button" class="preset" data-preset="contact" aria-label="Signal 5, contact, 106.4 megahertz" data-label-en="Signal 5, contact, 106.4 megahertz" data-label-it="Segnale 5, contatti, 106,4 megahertz"><b>05</b><span>106.4</span></button></li>
+  </ol>
+
+  <p class="hint" data-hint></p>
+  <p class="legal"><a class="link" href="privacy.html">privacy</a> <span>&copy; 2026 Mirco Negri</span></p>
+</footer>
+
+<div class="crt" aria-hidden="true"></div>
+
+<!-- 00 INDEX -->
+<dialog class="panel panel--index" id="panel-index" data-panel="index" aria-labelledby="t-index">
+  <div class="panel-in">
+    <header class="panel-head">
+      <p class="panel-tag"><span class="tag-n">00</span><span data-en="all signals" data-it="tutti i segnali">all signals</span></p>
+      <h2 class="panel-title" id="t-index" data-decode data-en="Index" data-it="Indice">Index</h2>
+      <button class="panel-close" type="button" data-close data-label-en="Close, back to the receiver" data-label-it="Chiudi, torna al ricevitore" aria-label="Close, back to the receiver"><span data-en="[close]" data-it="[chiudi]">[close]</span></button>
+    </header>
+    <div class="panel-body">
+      <p class="lead-line" data-en="Five signals on one band. Tune the dial to find them, or open one from here." data-it="Cinque segnali su una sola banda. Sintonizza il quadrante per trovarli, oppure aprine uno da qui.">Five signals on one band. Tune the dial to find them, or open one from here.</p>
+      <ol class="idx">
+        <li><button type="button" class="idx-item" data-open-channel="identity"><span class="idx-n">01</span><span class="idx-f">91.10</span><span class="idx-t" data-en="identity" data-it="identità">identity</span><span class="idx-d" data-en="who I am, on one page" data-it="chi sono, in una pagina">who I am, on one page</span></button></li>
+        <li><button type="button" class="idx-item" data-open-channel="projects"><span class="idx-n">02</span><span class="idx-f">94.70</span><span class="idx-t" data-en="projects" data-it="progetti">projects</span><span class="idx-d" data-en="15 small apps and tools" data-it="15 piccole app e strumenti">15 small apps and tools</span></button></li>
+        <li><button type="button" class="idx-item" data-open-channel="lab"><span class="idx-n">03</span><span class="idx-f">98.30</span><span class="idx-t" data-en="lab" data-it="laboratorio">lab</span><span class="idx-d" data-en="what I tried, with proof" data-it="cosa ho provato, con le prove">what I tried, with proof</span></button></li>
+        <li><button type="button" class="idx-item" data-open-channel="archive"><span class="idx-n">04</span><span class="idx-f">102.60</span><span class="idx-t" data-en="archive" data-it="archivio">archive</span><span class="idx-d" data-en="CV, volunteering, records" data-it="CV, volontariato, titoli">CV, volunteering, records</span></button></li>
+        <li><button type="button" class="idx-item" data-open-channel="contact"><span class="idx-n">05</span><span class="idx-f">106.40</span><span class="idx-t" data-en="contact" data-it="contatti">contact</span><span class="idx-d" data-en="email, form, links" data-it="email, modulo, link">email, form, links</span></button></li>
+      </ol>
+      <p class="keys" data-en="Keys: left and right tune, up and down jump to the next signal, enter opens, esc goes back, i opens this index." data-it="Tasti: sinistra e destra sintonizzano, su e giù saltano al segnale successivo, invio apre, esc torna indietro, i apre questo indice.">Keys: left and right tune, up and down jump to the next signal, enter opens, esc goes back, i opens this index.</p>
+    </div>
+  </div>
+</dialog>
+
+<!-- 01 IDENTITY -->
+<dialog class="panel" id="panel-identity" data-panel="identity" aria-labelledby="t-identity">
+  <div class="panel-in">
+    <header class="panel-head">
+      <p class="panel-tag"><span class="tag-n">01</span><span>91.10 MHz</span><span class="tag-crc" data-crc></span></p>
+      <h2 class="panel-title" id="t-identity" data-decode data-en="Operator identification report" data-it="Rapporto di identificazione dell'operatore">Operator identification report</h2>
+      <button class="panel-close" type="button" data-close data-label-en="Close, back to the receiver" data-label-it="Chiudi, torna al ricevitore" aria-label="Close, back to the receiver"><span data-en="[close]" data-it="[chiudi]">[close]</span></button>
+    </header>
+    <div class="panel-body" data-report>
+      <dl class="rec">
+        <div><dt data-en="operator" data-it="operatore">operator</dt><dd>Mirco Negri</dd></div>
+        <div><dt data-en="handle" data-it="alias">handle</dt><dd>mirconegri</dd></div>
+        <div><dt data-en="status" data-it="stato">status</dt><dd data-en="Second-year BSc student in Computer Science, University of Trento." data-it="Studente al secondo anno di Informatica, Università di Trento.">Second-year BSc student in Computer Science, University of Trento.</dd></div>
+        <div><dt data-en="signal" data-it="segnale">signal</dt><dd data-en="I build small tools for problems I actually run into: booking laundry machines in a student residence, reading receipts, planning meals for scout camps." data-it="Costruisco piccoli strumenti per problemi che incontro davvero: prenotare le lavatrici di una residenza universitaria, leggere gli scontrini, pianificare i pasti dei campi scout.">I build small tools for problems I actually run into: booking laundry machines in a student residence, reading receipts, planning meals for scout camps.</dd></div>
+        <div><dt data-en="off air" data-it="fuori onda">off air</dt><dd data-en="Scout leader of a clan for 16 to 21 year olds in AGESCI. Volunteer rescuer. I teach basic computer skills to adults." data-it="Capo scout di un clan di ragazzi dai 16 ai 21 anni in AGESCI. Volontario soccorritore. Insegno informatica di base agli adulti.">Scout leader of a clan for 16 to 21 year olds in AGESCI. Volunteer rescuer. I teach basic computer skills to adults.</dd></div>
+        <div><dt data-en="languages" data-it="linguaggi">languages</dt><dd>C, C++, Java, Python, TypeScript, Kotlin, SQL, SML</dd></div>
+        <div><dt data-en="tools" data-it="strumenti">tools</dt><dd>Git, Linux, LaTeX</dd></div>
+        <div><dt data-en="interests" data-it="interessi">interests</dt><dd data-en="machine learning, big data, mobile, systems" data-it="machine learning, big data, mobile, sistemi">machine learning, big data, mobile, systems</dd></div>
+      </dl>
+    </div>
+    <footer class="panel-foot">
+      <span></span>
+      <button type="button" class="chip" data-go="projects"><span data-en="02 projects" data-it="02 progetti">02 projects</span> &gt;</button>
+    </footer>
+  </div>
+</dialog>
+
+<!-- 02 PROJECTS -->
+<dialog class="panel panel--wide" id="panel-projects" data-panel="projects" aria-labelledby="t-projects">
+  <div class="panel-in">
+    <header class="panel-head">
+      <p class="panel-tag"><span class="tag-n">02</span><span>94.70 MHz</span><span class="tag-crc" data-crc></span></p>
+      <h2 class="panel-title" id="t-projects" data-decode data-en="Intercepted packets" data-it="Pacchetti intercettati">Intercepted packets</h2>
+      <button class="panel-close" type="button" data-close data-label-en="Close, back to the receiver" data-label-it="Chiudi, torna al ricevitore" aria-label="Close, back to the receiver"><span data-en="[close]" data-it="[chiudi]">[close]</span></button>
+    </header>
+    <div class="panel-body packets" data-packets data-view="list">
+      <div class="pk-list">
+        <p class="lead-line" data-en="15 packets. Made for myself or for a course. The code is on GitHub." data-it="15 pacchetti. Fatti per me o per un corso. Il codice è su GitHub.">15 packets. Made for myself or for a course. The code is on GitHub.</p>
+        <ol class="pk-items">
+          <li><button type="button" class="pk-item" data-pkt="lifeos"><span class="pk-n">01</span><span class="pk-name">LifeOS</span><span class="pk-stack">React Native, Expo</span></button></li>
+          <li><button type="button" class="pk-item" data-pkt="receipt-scanner"><span class="pk-n">02</span><span class="pk-name">Receipt Scanner</span><span class="pk-stack">React Native, ML Kit</span></button></li>
+          <li><button type="button" class="pk-item" data-pkt="tepo"><span class="pk-n">03</span><span class="pk-name">TEPO</span><span class="pk-stack">Java, React</span></button></li>
+          <li><button type="button" class="pk-item" data-pkt="desktop-quality-inspector"><span class="pk-n">04</span><span class="pk-name">DesktopQualityInspector</span><span class="pk-stack">Python, YOLO, OpenCV</span></button></li>
+          <li><button type="button" class="pk-item" data-pkt="laundrybot"><span class="pk-n">05</span><span class="pk-name">LaundryBot</span><span class="pk-stack">Python</span></button></li>
+          <li><button type="button" class="pk-item" data-pkt="pomodoro-gravity-cube"><span class="pk-n">06</span><span class="pk-name">PomodoroGravityCube</span><span class="pk-stack">C++, Arduino</span></button></li>
+          <li><button type="button" class="pk-item" data-pkt="openrouter-widget"><span class="pk-n">07</span><span class="pk-name">OpenRouter Widget</span><span class="pk-stack">Kotlin</span></button></li>
+          <li><button type="button" class="pk-item" data-pkt="quant-tech-rotator"><span class="pk-n">08</span><span class="pk-name">Quant-Tech-Rotator</span><span class="pk-stack">Python</span></button></li>
+          <li><button type="button" class="pk-item" data-pkt="carnival-visual-effects"><span class="pk-n">09</span><span class="pk-name">CarnivalVisualEffects</span><span class="pk-stack">JavaScript, Canvas</span></button></li>
+          <li><button type="button" class="pk-item" data-pkt="scout-meal-planner"><span class="pk-n">10</span><span class="pk-name">ScoutMealPlanner</span><span class="pk-stack">Python</span></button></li>
+          <li><button type="button" class="pk-item" data-pkt="movie-recommender"><span class="pk-n">11</span><span class="pk-name">MovieRecommender</span><span class="pk-stack">Python, Tkinter</span></button></li>
+          <li><button type="button" class="pk-item" data-pkt="pdf-merger"><span class="pk-n">12</span><span class="pk-name">PdfMerger</span><span class="pk-stack">Python</span></button></li>
+          <li><button type="button" class="pk-item" data-pkt="qr-generator"><span class="pk-n">13</span><span class="pk-name">QrGenerator</span><span class="pk-stack">Python</span></button></li>
+          <li><button type="button" class="pk-item" data-pkt="university"><span class="pk-n">14</span><span class="pk-name">University</span><span class="pk-stack">LaTeX</span></button></li>
+          <li><button type="button" class="pk-item" data-pkt="mirconegri-com"><span class="pk-n">15</span><span class="pk-name">mirconegri.com</span><span class="pk-stack">TypeScript, Canvas 2D</span></button></li>
+        </ol>
+        <p class="more"><a class="link" href="https://github.com/mirconegri" target="_blank" rel="noopener" data-en="All repositories on GitHub" data-it="Tutte le repository su GitHub">All repositories on GitHub</a></p>
+      </div>
+
+      <div class="pk-view">
+        <button type="button" class="chip pk-back" data-pk-back data-en="[all packets]" data-it="[tutti i pacchetti]">[all packets]</button>
+
+        <article class="pk" id="pkt-lifeos" data-packet="lifeos">
+          <pre class="sig" data-sig="LifeOS" aria-hidden="true"></pre>
+          <p class="pk-id" data-en="packet 01 / 15" data-it="pacchetto 01 / 15">packet 01 / 15</p>
+          <h3 class="pk-title">LifeOS</h3>
+          <dl class="rec">
+            <div><dt data-en="what" data-it="cosa">what</dt><dd data-en="Offline Android app for exams, money, tasks and notes." data-it="App Android offline per esami, spese, attività e note.">Offline Android app for exams, money, tasks and notes.</dd></div>
+            <div><dt data-en="stack" data-it="tecnologie">stack</dt><dd>React Native, Expo</dd></div>
+            <div><dt data-en="source" data-it="codice">source</dt><dd><a class="link" href="https://github.com/mirconegri/LifeOsApp" target="_blank" rel="noopener">github.com/mirconegri/LifeOsApp</a></dd></div>
+            <div><dt data-en="privacy" data-it="privacy">privacy</dt><dd><a class="link" href="lifeos-privacy.html" data-en="what the app stores and what it never sends" data-it="cosa salva l'app e cosa non invia mai">what the app stores and what it never sends</a></dd></div>
+          </dl>
+        </article>
+
+        <article class="pk" id="pkt-receipt-scanner" data-packet="receipt-scanner" hidden>
+          <pre class="sig" data-sig="Receipt Scanner" aria-hidden="true"></pre>
+          <p class="pk-id" data-en="packet 02 / 15" data-it="pacchetto 02 / 15">packet 02 / 15</p>
+          <h3 class="pk-title">Receipt Scanner</h3>
+          <dl class="rec">
+            <div><dt data-en="what" data-it="cosa">what</dt><dd data-en="Reads paper receipts on the phone with on-device OCR. No cloud, no account." data-it="Legge gli scontrini sul telefono con OCR on-device. Niente cloud, niente account.">Reads paper receipts on the phone with on-device OCR. No cloud, no account.</dd></div>
+            <div><dt data-en="stack" data-it="tecnologie">stack</dt><dd>React Native, ML Kit</dd></div>
+            <div><dt data-en="source" data-it="codice">source</dt><dd><a class="link" href="https://github.com/mirconegri/receipt-scanner" target="_blank" rel="noopener">github.com/mirconegri/receipt-scanner</a></dd></div>
+          </dl>
+        </article>
+
+        <article class="pk" id="pkt-tepo" data-packet="tepo" hidden>
+          <pre class="sig" data-sig="TEPO" aria-hidden="true"></pre>
+          <p class="pk-id" data-en="packet 03 / 15" data-it="pacchetto 03 / 15">packet 03 / 15</p>
+          <h3 class="pk-title">TEPO</h3>
+          <dl class="rec">
+            <div><dt data-en="what" data-it="cosa">what</dt><dd data-en="Picks energy-saving works within a budget, for the Comune di Trento. Team project for Software Engineering." data-it="Sceglie gli interventi di risparmio energetico entro un budget, per il Comune di Trento. Progetto di gruppo per Ingegneria del Software.">Picks energy-saving works within a budget, for the Comune di Trento. Team project for Software Engineering.</dd></div>
+            <div><dt data-en="stack" data-it="tecnologie">stack</dt><dd>Java, React</dd></div>
+            <div><dt data-en="source" data-it="codice">source</dt><dd data-en="no public link" data-it="nessun link pubblico">no public link</dd></div>
+          </dl>
+        </article>
+
+        <article class="pk" id="pkt-desktop-quality-inspector" data-packet="desktop-quality-inspector" hidden>
+          <pre class="sig" data-sig="DesktopQualityInspector" aria-hidden="true"></pre>
+          <p class="pk-id" data-en="packet 04 / 15" data-it="pacchetto 04 / 15">packet 04 / 15</p>
+          <h3 class="pk-title">DesktopQualityInspector</h3>
+          <dl class="rec">
+            <div><dt data-en="what" data-it="cosa">what</dt><dd data-en="Watches a camera feed and boxes a mechanical part when it changes state, like an open or closed lever." data-it="Guarda un flusso video e segnala un pezzo meccanico quando cambia stato, per esempio una leva aperta o chiusa.">Watches a camera feed and boxes a mechanical part when it changes state, like an open or closed lever.</dd></div>
+            <div><dt data-en="stack" data-it="tecnologie">stack</dt><dd>Python, YOLO, OpenCV</dd></div>
+            <div><dt data-en="source" data-it="codice">source</dt><dd><a class="link" href="https://github.com/mirconegri/DesktopQualityInspector" target="_blank" rel="noopener">github.com/mirconegri/DesktopQualityInspector</a></dd></div>
+          </dl>
+        </article>
+
+        <article class="pk" id="pkt-laundrybot" data-packet="laundrybot" hidden>
+          <pre class="sig" data-sig="LaundryBot" aria-hidden="true"></pre>
+          <p class="pk-id" data-en="packet 05 / 15" data-it="pacchetto 05 / 15">packet 05 / 15</p>
+          <h3 class="pk-title">LaundryBot</h3>
+          <dl class="rec">
+            <div><dt data-en="what" data-it="cosa">what</dt><dd data-en="Telegram bot to book the laundry machines in a student residence." data-it="Bot Telegram per prenotare le lavatrici di una residenza universitaria.">Telegram bot to book the laundry machines in a student residence.</dd></div>
+            <div><dt data-en="stack" data-it="tecnologie">stack</dt><dd>Python</dd></div>
+            <div><dt data-en="source" data-it="codice">source</dt><dd><a class="link" href="https://github.com/mirconegri/LaundryBot" target="_blank" rel="noopener">github.com/mirconegri/LaundryBot</a></dd></div>
+          </dl>
+        </article>
+
+        <article class="pk" id="pkt-pomodoro-gravity-cube" data-packet="pomodoro-gravity-cube" hidden>
+          <pre class="sig" data-sig="PomodoroGravityCube" aria-hidden="true"></pre>
+          <p class="pk-id" data-en="packet 06 / 15" data-it="pacchetto 06 / 15">packet 06 / 15</p>
+          <h3 class="pk-title">PomodoroGravityCube</h3>
+          <dl class="rec">
+            <div><dt data-en="what" data-it="cosa">what</dt><dd data-en="Pomodoro timer in a wooden cube. Flip it onto a face to start 5, 15, 25 or 45 minutes." data-it="Timer pomodoro in un cubo di legno. Lo appoggi su una faccia per far partire 5, 15, 25 o 45 minuti.">Pomodoro timer in a wooden cube. Flip it onto a face to start 5, 15, 25 or 45 minutes.</dd></div>
+            <div><dt data-en="stack" data-it="tecnologie">stack</dt><dd>C++, Arduino</dd></div>
+            <div><dt data-en="source" data-it="codice">source</dt><dd><a class="link" href="https://github.com/mirconegri/PomodoroGravityCube" target="_blank" rel="noopener">github.com/mirconegri/PomodoroGravityCube</a></dd></div>
+          </dl>
+        </article>
+
+        <article class="pk" id="pkt-openrouter-widget" data-packet="openrouter-widget" hidden>
+          <pre class="sig" data-sig="OpenRouter Widget" aria-hidden="true"></pre>
+          <p class="pk-id" data-en="packet 07 / 15" data-it="pacchetto 07 / 15">packet 07 / 15</p>
+          <h3 class="pk-title">OpenRouter Widget</h3>
+          <dl class="rec">
+            <div><dt data-en="what" data-it="cosa">what</dt><dd data-en="Model prices and usage on the Android home screen." data-it="Prezzi e consumi dei modelli sulla home di Android.">Model prices and usage on the Android home screen.</dd></div>
+            <div><dt data-en="stack" data-it="tecnologie">stack</dt><dd>Kotlin</dd></div>
+            <div><dt data-en="source" data-it="codice">source</dt><dd><a class="link" href="https://github.com/mirconegri/openrouter-widget" target="_blank" rel="noopener">github.com/mirconegri/openrouter-widget</a></dd></div>
+          </dl>
+        </article>
+
+        <article class="pk" id="pkt-quant-tech-rotator" data-packet="quant-tech-rotator" hidden>
+          <pre class="sig" data-sig="Quant-Tech-Rotator" aria-hidden="true"></pre>
+          <p class="pk-id" data-en="packet 08 / 15" data-it="pacchetto 08 / 15">packet 08 / 15</p>
+          <h3 class="pk-title">Quant-Tech-Rotator</h3>
+          <dl class="rec">
+            <div><dt data-en="what" data-it="cosa">what</dt><dd data-en="Monthly momentum strategy on 10 US tech stocks, run on Alpaca paper trading." data-it="Strategia momentum mensile su 10 titoli tech USA, eseguita su Alpaca paper trading.">Monthly momentum strategy on 10 US tech stocks, run on Alpaca paper trading.</dd></div>
+            <div><dt data-en="stack" data-it="tecnologie">stack</dt><dd>Python</dd></div>
+            <div><dt data-en="source" data-it="codice">source</dt><dd><a class="link" href="https://github.com/mirconegri/Quant-Tech-Rotator" target="_blank" rel="noopener">github.com/mirconegri/Quant-Tech-Rotator</a></dd></div>
+          </dl>
+        </article>
+
+        <article class="pk" id="pkt-carnival-visual-effects" data-packet="carnival-visual-effects" hidden>
+          <pre class="sig" data-sig="CarnivalVisualEffects" aria-hidden="true"></pre>
+          <p class="pk-id" data-en="packet 09 / 15" data-it="pacchetto 09 / 15">packet 09 / 15</p>
+          <h3 class="pk-title">CarnivalVisualEffects</h3>
+          <dl class="rec">
+            <div><dt data-en="what" data-it="cosa">what</dt><dd data-en="Visuals in the browser that react to music. Made for a dorm Carnival DJ set." data-it="Visual nel browser che reagiscono alla musica. Fatti per un DJ set di Carnevale in residenza.">Visuals in the browser that react to music. Made for a dorm Carnival DJ set.</dd></div>
+            <div><dt data-en="stack" data-it="tecnologie">stack</dt><dd>JavaScript, Canvas</dd></div>
+            <div><dt data-en="source" data-it="codice">source</dt><dd><a class="link" href="https://github.com/mirconegri/CarnivalVisualEffects" target="_blank" rel="noopener">github.com/mirconegri/CarnivalVisualEffects</a></dd></div>
+          </dl>
+        </article>
+
+        <article class="pk" id="pkt-scout-meal-planner" data-packet="scout-meal-planner" hidden>
+          <pre class="sig" data-sig="ScoutMealPlanner" aria-hidden="true"></pre>
+          <p class="pk-id" data-en="packet 10 / 15" data-it="pacchetto 10 / 15">packet 10 / 15</p>
+          <h3 class="pk-title">ScoutMealPlanner</h3>
+          <dl class="rec">
+            <div><dt data-en="what" data-it="cosa">what</dt><dd data-en="Plans a camp menu and the shopping list." data-it="Pianifica il menu di un campo e la lista della spesa.">Plans a camp menu and the shopping list.</dd></div>
+            <div><dt data-en="stack" data-it="tecnologie">stack</dt><dd>Python</dd></div>
+            <div><dt data-en="source" data-it="codice">source</dt><dd><a class="link" href="https://github.com/mirconegri/ScoutMealPlanner" target="_blank" rel="noopener">github.com/mirconegri/ScoutMealPlanner</a></dd></div>
+          </dl>
+        </article>
+
+        <article class="pk" id="pkt-movie-recommender" data-packet="movie-recommender" hidden>
+          <pre class="sig" data-sig="MovieRecommender" aria-hidden="true"></pre>
+          <p class="pk-id" data-en="packet 11 / 15" data-it="pacchetto 11 / 15">packet 11 / 15</p>
+          <h3 class="pk-title">MovieRecommender</h3>
+          <dl class="rec">
+            <div><dt data-en="what" data-it="cosa">what</dt><dd data-en="Desktop app that recommends films from TMDb data." data-it="App desktop che consiglia film partendo dai dati di TMDb.">Desktop app that recommends films from TMDb data.</dd></div>
+            <div><dt data-en="stack" data-it="tecnologie">stack</dt><dd>Python, Tkinter</dd></div>
+            <div><dt data-en="source" data-it="codice">source</dt><dd><a class="link" href="https://github.com/mirconegri/MovieRecommender" target="_blank" rel="noopener">github.com/mirconegri/MovieRecommender</a></dd></div>
+          </dl>
+        </article>
+
+        <article class="pk" id="pkt-pdf-merger" data-packet="pdf-merger" hidden>
+          <pre class="sig" data-sig="PdfMerger" aria-hidden="true"></pre>
+          <p class="pk-id" data-en="packet 12 / 15" data-it="pacchetto 12 / 15">packet 12 / 15</p>
+          <h3 class="pk-title">PdfMerger</h3>
+          <dl class="rec">
+            <div><dt data-en="what" data-it="cosa">what</dt><dd data-en="Merges and splits PDFs on your own computer." data-it="Unisce e divide PDF sul tuo computer.">Merges and splits PDFs on your own computer.</dd></div>
+            <div><dt data-en="stack" data-it="tecnologie">stack</dt><dd>Python</dd></div>
+            <div><dt data-en="source" data-it="codice">source</dt><dd><a class="link" href="https://github.com/mirconegri/PdfMerger" target="_blank" rel="noopener">github.com/mirconegri/PdfMerger</a></dd></div>
+          </dl>
+        </article>
+
+        <article class="pk" id="pkt-qr-generator" data-packet="qr-generator" hidden>
+          <pre class="sig" data-sig="QrGenerator" aria-hidden="true"></pre>
+          <p class="pk-id" data-en="packet 13 / 15" data-it="pacchetto 13 / 15">packet 13 / 15</p>
+          <h3 class="pk-title">QrGenerator</h3>
+          <dl class="rec">
+            <div><dt data-en="what" data-it="cosa">what</dt><dd data-en="Makes QR codes from the terminal." data-it="Crea codici QR dal terminale.">Makes QR codes from the terminal.</dd></div>
+            <div><dt data-en="stack" data-it="tecnologie">stack</dt><dd>Python</dd></div>
+            <div><dt data-en="source" data-it="codice">source</dt><dd><a class="link" href="https://github.com/mirconegri/QrGenerator" target="_blank" rel="noopener">github.com/mirconegri/QrGenerator</a></dd></div>
+          </dl>
+        </article>
+
+        <article class="pk" id="pkt-university" data-packet="university" hidden>
+          <pre class="sig" data-sig="University" aria-hidden="true"></pre>
+          <p class="pk-id" data-en="packet 14 / 15" data-it="pacchetto 14 / 15">packet 14 / 15</p>
+          <h3 class="pk-title">University</h3>
+          <dl class="rec">
+            <div><dt data-en="what" data-it="cosa">what</dt><dd data-en="Notes and projects from my courses, mostly in LaTeX." data-it="Appunti e progetti dei miei corsi, quasi tutto in LaTeX.">Notes and projects from my courses, mostly in LaTeX.</dd></div>
+            <div><dt data-en="stack" data-it="tecnologie">stack</dt><dd>LaTeX</dd></div>
+            <div><dt data-en="source" data-it="codice">source</dt><dd><a class="link" href="https://github.com/mirconegri/University" target="_blank" rel="noopener">github.com/mirconegri/University</a></dd></div>
+          </dl>
+        </article>
+
+        <article class="pk" id="pkt-mirconegri-com" data-packet="mirconegri-com" hidden>
+          <pre class="sig" data-sig="mirconegri.com" aria-hidden="true"></pre>
+          <p class="pk-id" data-en="packet 15 / 15" data-it="pacchetto 15 / 15">packet 15 / 15</p>
+          <h3 class="pk-title">mirconegri.com</h3>
+          <dl class="rec">
+            <div><dt data-en="what" data-it="cosa">what</dt><dd data-en="This website: a radio receiver made of text. The field is drawn on a 2D canvas, only when something changes. No WebGL, no runtime dependencies." data-it="Questo sito: un ricevitore radio fatto di testo. Il campo è disegnato su un canvas 2D, solo quando qualcosa cambia. Niente WebGL, nessuna dipendenza a runtime.">This website: a radio receiver made of text. The field is drawn on a 2D canvas, only when something changes. No WebGL, no runtime dependencies.</dd></div>
+            <div><dt data-en="stack" data-it="tecnologie">stack</dt><dd>HTML, CSS, TypeScript, Canvas 2D</dd></div>
+            <div><dt data-en="source" data-it="codice">source</dt><dd><a class="link" href="https://github.com/mirconegri/mirconegri.com" target="_blank" rel="noopener">github.com/mirconegri/mirconegri.com</a></dd></div>
+          </dl>
+        </article>
       </div>
     </div>
-    <p class="foot-note" data-en="No cookies, no analytics. Set in Space Mono. The mountains are text." data-it="Nessun cookie, nessuna analytics. Composto in Space Mono. Le montagne sono testo.">No cookies, no analytics. Set in Space Mono. The mountains are text.</p>
+    <footer class="panel-foot">
+      <button type="button" class="chip" data-go="identity">&lt; <span data-en="01 identity" data-it="01 identità">01 identity</span></button>
+      <button type="button" class="chip" data-go="lab"><span data-en="03 lab" data-it="03 laboratorio">03 lab</span> &gt;</button>
+    </footer>
   </div>
-</footer>
+</dialog>
+
+<!-- 03 LAB -->
+<dialog class="panel panel--wide" id="panel-lab" data-panel="lab" aria-labelledby="t-lab">
+  <div class="panel-in">
+    <header class="panel-head">
+      <p class="panel-tag"><span class="tag-n">03</span><span>98.30 MHz</span><span class="tag-crc" data-crc></span></p>
+      <h2 class="panel-title" id="t-lab" data-decode data-en="Lab log" data-it="Registro di laboratorio">Lab log</h2>
+      <button class="panel-close" type="button" data-close data-label-en="Close, back to the receiver" data-label-it="Chiudi, torna al ricevitore" aria-label="Close, back to the receiver"><span data-en="[close]" data-it="[chiudi]">[close]</span></button>
+    </header>
+    <div class="panel-body lab">
+      <p class="lead-line" data-en="What I tried, what came out of it, and where you can check it. Each entry says how it can be verified." data-it="Cosa ho provato, cosa ne è uscito e dove puoi verificarlo. Ogni voce dice come si può controllare.">What I tried, what came out of it, and where you can check it. Each entry says how it can be verified.</p>
+
+      <section class="lab-group" aria-labelledby="lab-built">
+        <h3 class="lab-h" id="lab-built"><span data-en="built" data-it="costruito">built</span> <span class="lab-sub" data-en="code you can read" data-it="codice che puoi leggere">code you can read</span></h3>
+        <ol class="exp">
+          <li class="exp-item">
+            <p class="exp-title" data-en="Text recognition on the phone" data-it="Riconoscimento del testo sul telefono">Text recognition on the phone</p>
+            <p class="exp-text" data-en="A scanner that reads paper receipts with on-device OCR. No cloud, no account." data-it="Uno scanner che legge gli scontrini di carta con OCR on-device. Niente cloud, niente account.">A scanner that reads paper receipts with on-device OCR. No cloud, no account.</p>
+            <p class="exp-meta"><span>React Native, ML Kit</span><button type="button" class="link" data-go="projects:receipt-scanner" data-en="packet 02" data-it="pacchetto 02">packet 02</button></p>
+          </li>
+          <li class="exp-item">
+            <p class="exp-title" data-en="Object detection" data-it="Riconoscimento di oggetti">Object detection</p>
+            <p class="exp-text" data-en="Watches a camera feed and boxes a mechanical part when it changes state, like an open or closed lever." data-it="Guarda un flusso video e segnala un pezzo meccanico quando cambia stato, per esempio una leva aperta o chiusa.">Watches a camera feed and boxes a mechanical part when it changes state, like an open or closed lever.</p>
+            <p class="exp-meta"><span>Python, YOLO, OpenCV</span><button type="button" class="link" data-go="projects:desktop-quality-inspector" data-en="packet 04" data-it="pacchetto 04">packet 04</button></p>
+          </li>
+          <li class="exp-item">
+            <p class="exp-title" data-en="A mobile app that works offline" data-it="Un'app mobile che funziona offline">A mobile app that works offline</p>
+            <p class="exp-text" data-en="Exams, money, tasks and notes kept on the phone, with no backend. Its privacy page says what it stores and what it never sends." data-it="Esami, spese, attività e note tenuti sul telefono, senza backend. La sua pagina privacy dice cosa salva e cosa non invia mai.">Exams, money, tasks and notes kept on the phone, with no backend. Its privacy page says what it stores and what it never sends.</p>
+            <p class="exp-meta"><span>React Native, Expo</span><button type="button" class="link" data-go="projects:lifeos" data-en="packet 01" data-it="pacchetto 01">packet 01</button></p>
+          </li>
+          <li class="exp-item">
+            <p class="exp-title" data-en="An Android widget" data-it="Un widget Android">An Android widget</p>
+            <p class="exp-text" data-en="Model prices and usage on the home screen." data-it="Prezzi e consumi dei modelli sulla home.">Model prices and usage on the home screen.</p>
+            <p class="exp-meta"><span>Kotlin</span><button type="button" class="link" data-go="projects:openrouter-widget" data-en="packet 07" data-it="pacchetto 07">packet 07</button></p>
+          </li>
+          <li class="exp-item">
+            <p class="exp-title" data-en="Hardware" data-it="Elettronica">Hardware</p>
+            <p class="exp-text" data-en="A pomodoro timer in a wooden cube. Flip it onto a face to start 5, 15, 25 or 45 minutes." data-it="Un timer pomodoro in un cubo di legno. Lo appoggi su una faccia per far partire 5, 15, 25 o 45 minuti.">A pomodoro timer in a wooden cube. Flip it onto a face to start 5, 15, 25 or 45 minutes.</p>
+            <p class="exp-meta"><span>C++, Arduino</span><button type="button" class="link" data-go="projects:pomodoro-gravity-cube" data-en="packet 06" data-it="pacchetto 06">packet 06</button></p>
+          </li>
+          <li class="exp-item">
+            <p class="exp-title" data-en="A quantitative strategy" data-it="Una strategia quantitativa">A quantitative strategy</p>
+            <p class="exp-text" data-en="Monthly momentum on 10 US tech stocks, run on Alpaca paper trading, so no real money is at stake." data-it="Momentum mensile su 10 titoli tech USA, eseguito su Alpaca paper trading, quindi senza soldi veri in gioco.">Monthly momentum on 10 US tech stocks, run on Alpaca paper trading, so no real money is at stake.</p>
+            <p class="exp-meta"><span>Python</span><button type="button" class="link" data-go="projects:quant-tech-rotator" data-en="packet 08" data-it="pacchetto 08">packet 08</button></p>
+          </li>
+          <li class="exp-item">
+            <p class="exp-title" data-en="Visuals that react to music" data-it="Visual che reagiscono alla musica">Visuals that react to music</p>
+            <p class="exp-text" data-en="Made for a dorm Carnival DJ set." data-it="Fatti per un DJ set di Carnevale in residenza.">Made for a dorm Carnival DJ set.</p>
+            <p class="exp-meta"><span>JavaScript, Canvas</span><button type="button" class="link" data-go="projects:carnival-visual-effects" data-en="packet 09" data-it="pacchetto 09">packet 09</button></p>
+          </li>
+          <li class="exp-item">
+            <p class="exp-title" data-en="This receiver" data-it="Questo ricevitore">This receiver</p>
+            <p class="exp-text" data-en="The page you are on. It redraws the field only when you touch the dial. No WebGL, no animation loop, no runtime dependencies." data-it="La pagina in cui ti trovi. Ridisegna il campo solo quando tocchi il quadrante. Niente WebGL, nessun ciclo di animazione, nessuna dipendenza a runtime.">The page you are on. It redraws the field only when you touch the dial. No WebGL, no animation loop, no runtime dependencies.</p>
+            <p class="exp-meta"><span>TypeScript, Canvas 2D</span><button type="button" class="link" data-go="projects:mirconegri-com" data-en="packet 15" data-it="pacchetto 15">packet 15</button></p>
+          </li>
+          <li class="exp-item">
+            <p class="exp-title" data-en="Small automations" data-it="Piccole automazioni">Small automations</p>
+            <p class="exp-text" data-en="A Telegram bot for laundry machines, a camp menu planner, a QR code maker, a PDF merger." data-it="Un bot Telegram per le lavatrici, un pianificatore di menu per i campi, un generatore di QR, un unisci-PDF.">A Telegram bot for laundry machines, a camp menu planner, a QR code maker, a PDF merger.</p>
+            <p class="exp-meta"><span>Python</span><span class="exp-links"><button type="button" class="link" data-go="projects:laundrybot" aria-label="Packet 05" data-label-en="Packet 05" data-label-it="Pacchetto 05">05</button><button type="button" class="link" data-go="projects:scout-meal-planner" aria-label="Packet 10" data-label-en="Packet 10" data-label-it="Pacchetto 10">10</button><button type="button" class="link" data-go="projects:pdf-merger" aria-label="Packet 12" data-label-en="Packet 12" data-label-it="Pacchetto 12">12</button><button type="button" class="link" data-go="projects:qr-generator" aria-label="Packet 13" data-label-en="Packet 13" data-label-it="Pacchetto 13">13</button></span></p>
+          </li>
+          <li class="exp-item">
+            <p class="exp-title" data-en="Recommendations from data" data-it="Consigli a partire dai dati">Recommendations from data</p>
+            <p class="exp-text" data-en="A desktop app that recommends films from TMDb data." data-it="Un'app desktop che consiglia film partendo dai dati di TMDb.">A desktop app that recommends films from TMDb data.</p>
+            <p class="exp-meta"><span>Python, Tkinter</span><button type="button" class="link" data-go="projects:movie-recommender" data-en="packet 11" data-it="pacchetto 11">packet 11</button></p>
+          </li>
+          <li class="exp-item">
+            <p class="exp-title" data-en="Course notes" data-it="Appunti dei corsi">Course notes</p>
+            <p class="exp-text" data-en="Notes and projects from my courses, mostly typeset in LaTeX." data-it="Appunti e progetti dei miei corsi, quasi tutto composto in LaTeX.">Notes and projects from my courses, mostly typeset in LaTeX.</p>
+            <p class="exp-meta"><span>LaTeX</span><button type="button" class="link" data-go="projects:university" data-en="packet 14" data-it="pacchetto 14">packet 14</button></p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="lab-group" aria-labelledby="lab-applied">
+        <h3 class="lab-h" id="lab-applied"><span data-en="applied" data-it="applicato">applied</span> <span class="lab-sub" data-en="used with and for other people" data-it="usato con e per altre persone">used with and for other people</span></h3>
+        <ol class="exp">
+          <li class="exp-item">
+            <p class="exp-title" data-en="Software engineering in a team" data-it="Ingegneria del software in gruppo">Software engineering in a team</p>
+            <p class="exp-text" data-en="TEPO picks energy-saving works within a budget, for the Comune di Trento. A team project for the Software Engineering course." data-it="TEPO sceglie gli interventi di risparmio energetico entro un budget, per il Comune di Trento. Un progetto di gruppo per il corso di Ingegneria del Software.">TEPO picks energy-saving works within a budget, for the Comune di Trento. A team project for the Software Engineering course.</p>
+            <p class="exp-meta"><span>Java, React</span><button type="button" class="link" data-go="projects:tepo" data-en="packet 03" data-it="pacchetto 03">packet 03</button></p>
+          </li>
+          <li class="exp-item">
+            <p class="exp-title" data-en="Teaching" data-it="Insegnare">Teaching</p>
+            <p class="exp-text" data-en="Basic computer skills for adults, in a digital inclusion project." data-it="Informatica di base per adulti, in un progetto di inclusione digitale.">Basic computer skills for adults, in a digital inclusion project.</p>
+            <p class="exp-meta"><span data-en="volunteering" data-it="volontariato">volunteering</span><button type="button" class="link" data-go="archive" data-en="archive" data-it="archivio">archive</button></p>
+          </li>
+          <li class="exp-item">
+            <p class="exp-title" data-en="Leading a group" data-it="Guidare un gruppo">Leading a group</p>
+            <p class="exp-text" data-en="Scout leader of a clan for 16 to 21 year olds in AGESCI." data-it="Capo scout di un clan di ragazzi dai 16 ai 21 anni in AGESCI.">Scout leader of a clan for 16 to 21 year olds in AGESCI.</p>
+            <p class="exp-meta"><span>AGESCI</span><button type="button" class="link" data-go="archive" data-en="archive" data-it="archivio">archive</button></p>
+          </li>
+          <li class="exp-item">
+            <p class="exp-title" data-en="Emergency response" data-it="Soccorso">Emergency response</p>
+            <p class="exp-text" data-en="Volunteer rescuer with A.V.P. Associazione Volontari Polesani." data-it="Volontario soccorritore con A.V.P. Associazione Volontari Polesani.">Volunteer rescuer with A.V.P. Associazione Volontari Polesani.</p>
+            <p class="exp-meta"><span>A.V.P.</span><button type="button" class="link" data-go="archive" data-en="archive" data-it="archivio">archive</button></p>
+          </li>
+        </ol>
+      </section>
+
+      <section class="lab-group" aria-labelledby="lab-credentials">
+        <h3 class="lab-h" id="lab-credentials"><span data-en="credentials" data-it="titoli e corsi">credentials</span> <span class="lab-sub" data-en="from other institutions" data-it="di altre istituzioni">from other institutions</span></h3>
+        <ol class="exp">
+          <li class="exp-item">
+            <p class="exp-title" data-en="English C1" data-it="Inglese C1">English C1</p>
+            <p class="exp-meta"><span>EF Education First, Dublin</span><span>2024</span></p>
+          </li>
+          <li class="exp-item">
+            <p class="exp-title" data-en="English B2" data-it="Inglese B2">English B2</p>
+            <p class="exp-meta"><span>Cambridge</span><span>2023</span></p>
+          </li>
+          <li class="exp-item">
+            <p class="exp-title">Everyday AI</p>
+            <p class="exp-meta"><span data-en="University of Trento / IBM" data-it="Università di Trento / IBM">University of Trento / IBM</span><span>2025</span></p>
+          </li>
+        </ol>
+      </section>
+    </div>
+    <footer class="panel-foot">
+      <button type="button" class="chip" data-go="projects">&lt; <span data-en="02 projects" data-it="02 progetti">02 projects</span></button>
+      <button type="button" class="chip" data-go="archive"><span data-en="04 archive" data-it="04 archivio">04 archive</span> &gt;</button>
+    </footer>
+  </div>
+</dialog>
+
+<!-- 04 ARCHIVE -->
+<dialog class="panel" id="panel-archive" data-panel="archive" aria-labelledby="t-archive">
+  <div class="panel-in">
+    <header class="panel-head">
+      <p class="panel-tag"><span class="tag-n">04</span><span>102.60 MHz</span><span class="tag-crc" data-crc></span></p>
+      <h2 class="panel-title" id="t-archive" data-decode data-en="Recovered archive" data-it="Archivio recuperato">Recovered archive</h2>
+      <button class="panel-close" type="button" data-close data-label-en="Close, back to the receiver" data-label-it="Chiudi, torna al ricevitore" aria-label="Close, back to the receiver"><span data-en="[close]" data-it="[chiudi]">[close]</span></button>
+    </header>
+    <div class="panel-body archive">
+
+      <article class="docu" aria-labelledby="doc-cv">
+        <header class="docu-h"><span class="docu-n">doc 01</span><h3 id="doc-cv">CV</h3><span class="docu-meta">PDF</span></header>
+        <p data-en="My CV, as a PDF." data-it="Il mio CV, in PDF.">My CV, as a PDF.</p>
+        <p><a class="btn" href="assets/CV_Mirco_Negri.pdf" download data-en="download CV" data-it="scarica il CV">download CV</a></p>
+      </article>
+
+      <article class="docu" aria-labelledby="doc-exp">
+        <header class="docu-h"><span class="docu-n">doc 02</span><h3 id="doc-exp" data-en="Volunteering" data-it="Volontariato">Volunteering</h3><span class="docu-meta" data-en="6 entries" data-it="6 voci">6 entries</span></header>
+        <ul class="rows">
+          <li>
+            <span data-en="Scout leader, clan for ages 16 to 21" data-it="Capo scout, clan per ragazzi dai 16 ai 21 anni">Scout leader, clan for ages 16 to 21</span>
+            <span class="where"><a class="link" href="https://www.agesci.it/" target="_blank" rel="noopener">AGESCI</a></span>
+          </li>
+          <li>
+            <span data-en="Volunteer rescuer" data-it="Volontario soccorritore">Volunteer rescuer</span>
+            <span class="where"><a class="link" href="https://www.avpcastelmassa.it/" target="_blank" rel="noopener">A.V.P. Associazione Volontari Polesani</a></span>
+          </li>
+          <li>
+            <span data-en="Food collection and sorting" data-it="Raccolta e selezione del cibo">Food collection and sorting</span>
+            <span class="where">Fondazione Banco Alimentare ETS</span>
+          </li>
+          <li>
+            <span data-en="Meals for people living on the street" data-it="Pasti per chi vive in strada">Meals for people living on the street</span>
+            <span class="where"><a class="link" href="https://www.sermig.org/" target="_blank" rel="noopener">Sermig</a>, <a class="link" href="https://www.rondadellacaritaverona.org/" target="_blank" rel="noopener">Ronda della Carità</a></span>
+          </li>
+          <li>
+            <span data-en="Basic computer skills for adults" data-it="Informatica di base per adulti">Basic computer skills for adults</span>
+            <span class="where" data-en="Digital inclusion project" data-it="Progetto di inclusione digitale">Digital inclusion project</span>
+          </li>
+          <li>
+            <span data-en="Member of the tech community" data-it="Socio della community tech">Member of the tech community</span>
+            <span class="where"><a class="link" href="https://speckand.tech/" target="_blank" rel="noopener">Speck&amp;Tech</a></span>
+          </li>
+        </ul>
+      </article>
+
+      <article class="docu" aria-labelledby="doc-rec">
+        <header class="docu-h"><span class="docu-n">doc 03</span><h3 id="doc-rec" data-en="Records" data-it="Titoli">Records</h3><span class="docu-meta" data-en="3 entries" data-it="3 voci">3 entries</span></header>
+        <ul class="rows">
+          <li>
+            <span data-en="BSc in Computer Science" data-it="Laurea triennale in Informatica">BSc in Computer Science</span>
+            <span class="where"><span data-en="University of Trento" data-it="Università di Trento">University of Trento</span>, <span data-en="2025 - now" data-it="2025 - oggi">2025 - now</span></span>
+          </li>
+          <li>
+            <span data-en="Scientific high school, applied sciences" data-it="Liceo scientifico, scienze applicate">Scientific high school, applied sciences</span>
+            <span class="where">Liceo Primo Levi, 2020 - 2025</span>
+          </li>
+          <li>
+            <span data-en="Erasmus exchange" data-it="Scambio Erasmus">Erasmus exchange</span>
+            <span class="where"><span>Trondheim</span>, <span data-en="2027, planned" data-it="2027, previsto">2027, planned</span></span>
+          </li>
+        </ul>
+        <p class="docu-note" data-en="Language levels and courses are in the lab log, under credentials." data-it="Livelli di lingua e corsi sono nel registro di laboratorio, sotto titoli e corsi.">Language levels and courses are in the lab log, under credentials.</p>
+      </article>
+    </div>
+    <footer class="panel-foot">
+      <button type="button" class="chip" data-go="lab">&lt; <span data-en="03 lab" data-it="03 laboratorio">03 lab</span></button>
+      <button type="button" class="chip" data-go="contact"><span data-en="05 contact" data-it="05 contatti">05 contact</span> &gt;</button>
+    </footer>
+  </div>
+</dialog>
+
+<!-- 05 CONTACT -->
+<dialog class="panel panel--wide" id="panel-contact" data-panel="contact" aria-labelledby="t-contact">
+  <div class="panel-in">
+    <header class="panel-head">
+      <p class="panel-tag"><span class="tag-n">05</span><span>106.40 MHz</span><span class="tag-crc" data-crc></span></p>
+      <h2 class="panel-title" id="t-contact" data-decode data-en="Transmit" data-it="Trasmetti">Transmit</h2>
+      <button class="panel-close" type="button" data-close data-label-en="Close, back to the receiver" data-label-it="Chiudi, torna al ricevitore" aria-label="Close, back to the receiver"><span data-en="[close]" data-it="[chiudi]">[close]</span></button>
+    </header>
+    <div class="panel-body contact">
+      <div>
+        <p class="lead-line" data-en="Email is the fastest way. The form goes to the same inbox." data-it="L'email è il modo più veloce. Il modulo arriva nella stessa casella.">Email is the fastest way. The form goes to the same inbox.</p>
+        <dl class="rec">
+          <div><dt>email</dt><dd><a class="link" href="mailto:mirconegri06@gmail.com">mirconegri06@gmail.com</a></dd></div>
+          <div><dt>github</dt><dd><a class="link" href="https://github.com/mirconegri" target="_blank" rel="noopener">mirconegri</a></dd></div>
+          <div><dt>linkedin</dt><dd><a class="link" href="https://www.linkedin.com/in/mirco-negri-263810225" target="_blank" rel="noopener">Mirco Negri</a></dd></div>
+          <div><dt>telegram</dt><dd><a class="link" href="https://t.me/mirco_ne" target="_blank" rel="noopener">@mirco_ne</a></dd></div>
+        </dl>
+      </div>
+
+      <form class="form" data-contact action="https://formspree.io/f/xpqedpyo" method="POST"
+            data-msg-required-en="Fill in your name, email and message."
+            data-msg-required-it="Compila nome, email e messaggio."
+            data-msg-email-en="That email address does not look right."
+            data-msg-email-it="Questo indirizzo email non sembra corretto."
+            data-msg-consent-en="Accept the privacy policy to send the message."
+            data-msg-consent-it="Accetta la privacy policy per inviare il messaggio."
+            data-msg-sending-en="Sending..."
+            data-msg-sending-it="Invio..."
+            data-msg-success-en="Message sent. Thank you."
+            data-msg-success-it="Messaggio inviato. Grazie."
+            data-msg-error-en="The message was not sent. Try again, or email me directly."
+            data-msg-error-it="Il messaggio non è partito. Riprova, o scrivimi direttamente.">
+        <div class="field-row">
+          <label for="contact-name" data-en="name" data-it="nome">name</label>
+          <input class="field" id="contact-name" type="text" name="name" required autocomplete="name" />
+        </div>
+        <div class="field-row">
+          <label for="contact-email">email</label>
+          <input class="field" id="contact-email" type="email" name="email" required autocomplete="email" />
+        </div>
+        <div class="field-row">
+          <label for="contact-message" data-en="message" data-it="messaggio">message</label>
+          <textarea class="field" id="contact-message" name="message" rows="5" required></textarea>
+        </div>
+        <label class="consent">
+          <input type="checkbox" name="consent" required />
+          <span><span data-en="I have read and accept the" data-it="Ho letto e accetto la">I have read and accept the</span> <a class="link" href="privacy.html" data-en="privacy policy" data-it="privacy policy">privacy policy</a>.</span>
+        </label>
+        <input class="sr-only" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <div class="form-end">
+          <button type="submit" class="btn" data-en="send" data-it="invia">send</button>
+          <p class="status" data-contact-status role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </div>
+    <footer class="panel-foot">
+      <button type="button" class="chip" data-go="archive">&lt; <span data-en="04 archive" data-it="04 archivio">04 archive</span></button>
+      <span></span>
+    </footer>
+  </div>
+</dialog>
 
 <script type="module" src="js/app.js"></script>
 </body>

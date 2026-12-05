@@ -1,0 +1,952 @@
+/* The Signal Room: the receiver (bar, stage, instrument) and the panels it opens. */
+
+/* ------------------------------------------------------------------ room */
+
+.room {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100vh;
+  height: 100dvh;
+  overflow: hidden;
+}
+
+.bar {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  column-gap: var(--u4);
+  padding: 0 var(--gutter);
+  padding-top: env(safe-area-inset-top);
+  border-bottom: 1px solid var(--line);
+}
+
+.bar-id {
+  display: flex;
+  align-items: baseline;
+  gap: var(--u2);
+  padding: var(--u) 0;
+}
+
+.bar-name {
+  font-size: var(--fs-m);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+}
+
+.bar-sub {
+  color: var(--mid);
+  font-size: var(--fs-s);
+}
+
+.bar-lead {
+  color: var(--mid);
+  font-size: var(--fs-s);
+  line-height: 1.4;
+  text-wrap: balance;
+}
+
+.bar-nav {
+  display: flex;
+  align-items: center;
+  gap: var(--u);
+  white-space: nowrap;
+}
+
+/* ----------------------------------------------------------------- stage */
+
+.stage {
+  position: relative;
+  min-height: 0;
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.stage-canvas {
+  position: absolute;
+  display: block;
+}
+
+/* ------------------------------------------------------------ instrument */
+
+.rx {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-areas:
+    'ro ro ro'
+    'dial dial dial'
+    'presets hint legal';
+  align-items: center;
+  gap: var(--u) var(--u3);
+  padding: var(--u) var(--gutter);
+  padding-bottom: calc(var(--u) + env(safe-area-inset-bottom));
+  border-top: 1px solid var(--line);
+}
+
+.ro {
+  grid-area: ro;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--u4);
+  font-size: var(--fs-s);
+  color: var(--mid);
+}
+
+.ro-freq b {
+  color: var(--ink);
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.ro-freq span {
+  color: var(--mid);
+}
+
+.meter {
+  color: var(--ink);
+}
+
+.ro-ch {
+  min-width: 14ch;
+  color: var(--mid);
+}
+
+.ro-ch[data-state='found'] {
+  color: var(--sig);
+  font-weight: 700;
+}
+
+.ro-state[data-state='locked'] {
+  color: var(--ink);
+}
+
+.ro-open {
+  margin-left: auto;
+  color: var(--sig);
+  font-weight: 700;
+}
+
+/* The dial: spectrum above a scale, a needle through both. */
+.dial {
+  grid-area: dial;
+  position: relative;
+  height: 4.25rem;
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.dial-track {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  will-change: transform;
+}
+
+.spectrum {
+  height: 2.5rem;
+  padding-top: 0.5rem;
+  overflow: hidden;
+  color: var(--dim);
+  font-size: var(--fs-xs);
+  line-height: 0.95;
+  white-space: pre;
+}
+
+.scale {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  height: 1.5rem;
+  background-image:
+    linear-gradient(90deg, var(--dim) 1px, transparent 1px),
+    linear-gradient(90deg, var(--mid) 1px, transparent 1px);
+  background-repeat: repeat-x;
+  background-position: 0 0, 0 0;
+  background-size:
+    calc(var(--ppm) * 0.5 * 1px) 0.3125rem,
+    calc(var(--ppm) * 2 * 1px) 0.625rem;
+}
+
+.scale span {
+  position: absolute;
+  bottom: 0;
+  color: var(--mid);
+  font-size: var(--fs-xs);
+  line-height: 1;
+  transform: translateX(-50%);
+}
+
+.scale span:first-child {
+  transform: none;
+}
+
+.scale span:last-child {
+  transform: translateX(-100%);
+}
+
+.needle {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 1px;
+  background: var(--sig);
+  pointer-events: none;
+  will-change: transform;
+}
+
+.dial:focus-visible {
+  outline-offset: -2px;
+}
+
+.presets {
+  grid-area: presets;
+  display: flex;
+  gap: var(--u);
+}
+
+.preset {
+  display: flex;
+  align-items: baseline;
+  gap: var(--u);
+  min-height: 2.75rem;
+  padding: 0 var(--u2);
+  background: none;
+  border: 1px solid var(--line);
+  color: var(--mid);
+  font-size: var(--fs-s);
+  transition: color var(--fast), border-color var(--fast);
+}
+
+.preset b {
+  color: var(--ink);
+}
+
+.preset:hover,
+.preset[aria-current='true'] {
+  border-color: var(--sig);
+  color: var(--sig);
+}
+
+.preset:hover b,
+.preset[aria-current='true'] b {
+  color: var(--sig);
+}
+
+.hint {
+  grid-area: hint;
+  color: var(--mid);
+  font-size: var(--fs-s);
+  line-height: 1.4;
+  text-align: center;
+}
+
+.legal {
+  grid-area: legal;
+  display: flex;
+  gap: var(--u2);
+  color: var(--mid);
+  font-size: var(--fs-xs);
+}
+
+/* ---------------------------------------------------------------- panels */
+
+.panel {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 0;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+.panel::backdrop {
+  background: rgba(3, 4, 4, 0.78);
+}
+
+/* Faint scanlines over the text: enough to belong to the room, not enough to cost legibility. */
+.panel::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, 0.1) 2px 4px);
+}
+
+.panel-in {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  height: 100%;
+}
+
+.panel-head {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start;
+  gap: var(--u) var(--u2);
+  padding: var(--u2) var(--gutter);
+  padding-top: calc(var(--u2) + env(safe-area-inset-top));
+  border-bottom: 1px dashed var(--field-line);
+}
+
+.panel-tag {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--u2);
+  color: var(--mid);
+  font-size: var(--fs-s);
+}
+
+.tag-n {
+  color: var(--sig);
+  font-weight: 700;
+}
+
+.tag-crc {
+  margin-left: auto;
+}
+
+.panel-title {
+  font-size: var(--fs-xl);
+  font-weight: 700;
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.panel-close {
+  align-self: start;
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0 var(--u);
+  background: none;
+  border: 0;
+  color: var(--mid);
+  font-size: var(--fs-s);
+  transition: color var(--fast);
+}
+
+.panel-close:hover {
+  color: var(--sig);
+}
+
+.panel-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--u3) var(--gutter) var(--u4);
+  scrollbar-width: thin;
+  scrollbar-color: var(--field-line) transparent;
+}
+
+.panel-foot {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--u2);
+  padding: 0 var(--gutter);
+  padding-bottom: env(safe-area-inset-bottom);
+  border-top: 1px dashed var(--field-line);
+}
+
+.lead-line {
+  max-width: 64ch;
+  margin-bottom: var(--u3);
+  color: var(--mid);
+}
+
+.keys {
+  max-width: 64ch;
+  margin-top: var(--u3);
+  color: var(--mid);
+  font-size: var(--fs-s);
+}
+
+.more {
+  margin-top: var(--u3);
+}
+
+/* A record: a term and what it says, one per row. */
+.rec {
+  max-width: 62rem;
+}
+
+.rec > div {
+  display: grid;
+  grid-template-columns: minmax(6.5rem, 10rem) minmax(0, 1fr);
+  gap: var(--u2);
+  padding: 0.65rem 0;
+  border-top: 1px dotted var(--field-line);
+}
+
+.rec > div:last-child {
+  border-bottom: 1px dotted var(--field-line);
+}
+
+.rec dt {
+  color: var(--mid);
+}
+
+.rec dd {
+  max-width: 62ch;
+  overflow-wrap: anywhere;
+}
+
+/* 00 index */
+.idx {
+  max-width: 40rem;
+}
+
+.idx-item {
+  display: grid;
+  grid-template-columns: 2.5rem 5rem minmax(0, 1fr);
+  grid-template-areas: 'n f t' '. . d';
+  gap: 0 var(--u2);
+  align-items: baseline;
+  width: 100%;
+  min-height: 3.25rem;
+  padding: var(--u) 0;
+  background: none;
+  border: 0;
+  border-top: 1px dotted var(--field-line);
+  color: var(--ink);
+  text-align: left;
+}
+
+.idx li:last-child .idx-item {
+  border-bottom: 1px dotted var(--field-line);
+}
+
+.idx-n {
+  grid-area: n;
+  color: var(--sig);
+  font-weight: 700;
+}
+
+.idx-f {
+  grid-area: f;
+  color: var(--mid);
+}
+
+.idx-t {
+  grid-area: t;
+  font-weight: 700;
+}
+
+.idx-d {
+  grid-area: d;
+  color: var(--mid);
+  font-size: var(--fs-s);
+}
+
+.idx-item:hover .idx-t {
+  color: var(--sig);
+}
+
+/* 02 projects: the list of packets, and the one that is open. */
+.packets {
+  display: grid;
+  grid-template-columns: minmax(16rem, 23rem) minmax(0, 1fr);
+  gap: var(--u6);
+  align-items: start;
+}
+
+.pk-item {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  grid-template-areas: 'n name' '. stack';
+  align-items: baseline;
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.45rem 0.5rem 0.45rem 0;
+  background: none;
+  border: 0;
+  border-top: 1px dotted var(--field-line);
+  color: var(--ink);
+  text-align: left;
+  transition: color var(--fast);
+}
+
+.pk-items li:last-child .pk-item {
+  border-bottom: 1px dotted var(--field-line);
+}
+
+.pk-n {
+  grid-area: n;
+  color: var(--mid);
+  font-size: var(--fs-s);
+}
+
+.pk-name {
+  grid-area: name;
+  overflow-wrap: anywhere;
+}
+
+.pk-stack {
+  grid-area: stack;
+  color: var(--mid);
+  font-size: var(--fs-s);
+}
+
+.pk-item:hover .pk-name {
+  color: var(--sig);
+}
+
+.pk-item[aria-current='true'] {
+  box-shadow: inset 2px 0 0 var(--sig);
+  padding-left: var(--u);
+}
+
+.pk-item[aria-current='true'] .pk-n {
+  color: var(--sig);
+}
+
+.pk-view {
+  position: sticky;
+  top: 0;
+}
+
+.pk-back {
+  display: none;
+  margin-left: calc(var(--u) * -1);
+}
+
+.sig {
+  margin-bottom: var(--u2);
+  color: var(--ink);
+  font-size: var(--fs-m);
+  font-weight: 700;
+  line-height: 1;
+  white-space: pre;
+}
+
+.pk-id {
+  color: var(--mid);
+  font-size: var(--fs-s);
+}
+
+.pk-title {
+  margin-bottom: var(--u2);
+  font-size: var(--fs-l);
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+
+/* 03 lab */
+.lab-h {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 var(--u2);
+  margin: var(--u4) 0 var(--u);
+  font-size: var(--fs-m);
+  font-weight: 700;
+}
+
+.lab-group:first-of-type .lab-h {
+  margin-top: 0;
+}
+
+.lab-sub {
+  color: var(--mid);
+  font-weight: 400;
+  font-size: var(--fs-s);
+}
+
+.exp {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  gap: 0 var(--u4);
+}
+
+.exp-item {
+  padding: var(--u2) 0;
+  border-top: 1px dotted var(--field-line);
+}
+
+.exp-title {
+  font-weight: 700;
+}
+
+.exp-text {
+  margin-top: 0.25rem;
+  color: var(--ink);
+  font-size: var(--fs-s);
+  max-width: 54ch;
+}
+
+.exp-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0 var(--u2);
+  margin-top: var(--u);
+  color: var(--mid);
+  font-size: var(--fs-s);
+}
+
+.exp-meta .link,
+.exp-links {
+  margin-left: auto;
+}
+
+.exp-links {
+  display: inline-flex;
+  gap: var(--u);
+}
+
+.exp-links .link {
+  margin-left: 0;
+}
+
+/* 04 archive */
+.docu {
+  max-width: 62rem;
+  margin-bottom: var(--u3);
+  padding: var(--u2) var(--u3) var(--u3);
+  border: 1px dashed var(--field-line);
+}
+
+.docu-h {
+  display: flex;
+  align-items: baseline;
+  gap: var(--u2);
+  margin-bottom: var(--u2);
+}
+
+.docu-h h3 {
+  font-size: var(--fs-m);
+  font-weight: 700;
+}
+
+.docu-n {
+  color: var(--sig);
+  font-weight: 700;
+}
+
+.docu-meta {
+  margin-left: auto;
+  color: var(--mid);
+  font-size: var(--fs-s);
+}
+
+.docu > p + p {
+  margin-top: var(--u2);
+}
+
+.docu-note {
+  margin-top: var(--u2);
+  color: var(--mid);
+  font-size: var(--fs-s);
+}
+
+.rows li {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: var(--u2);
+  padding: 0.65rem 0;
+  border-top: 1px dotted var(--field-line);
+}
+
+.rows .where {
+  color: var(--mid);
+  overflow-wrap: anywhere;
+}
+
+/* 05 contact */
+.contact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--u6);
+  align-items: start;
+  max-width: 70rem;
+}
+
+.form {
+  display: grid;
+  gap: var(--u2);
+}
+
+.field-row {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.field-row label {
+  color: var(--mid);
+  font-size: var(--fs-s);
+}
+
+.field {
+  width: 100%;
+  padding: 0.6rem 0.75rem;
+  background: var(--raised);
+  border: 1px solid var(--field-line);
+  border-radius: 0;
+  color: var(--ink);
+}
+
+textarea.field {
+  min-height: 7.5rem;
+  resize: vertical;
+}
+
+.field:focus-visible {
+  outline-offset: 0;
+}
+
+.consent {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--u);
+  color: var(--mid);
+  font-size: var(--fs-s);
+}
+
+.consent input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.1rem 0 0;
+  accent-color: var(--sig);
+}
+
+.form-end {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--u2);
+}
+
+.status {
+  color: var(--mid);
+  font-size: var(--fs-s);
+}
+
+.status[data-state='error']::before {
+  content: '! ';
+  color: var(--sig);
+}
+
+.status[data-state='success']::before {
+  content: 'ok ';
+  color: var(--sig);
+}
+
+/* ---------------------------------------------------------------- screens */
+
+/* Desktop: the panel is a window over the receiver, which stays visible behind it. */
+@media (min-width: 56rem) {
+  .panel {
+    inset: 0;
+    width: min(62rem, 94vw);
+    height: min(50rem, 90dvh);
+    margin: auto;
+    border: 1px solid var(--field-line);
+  }
+
+  .panel--wide {
+    width: min(80rem, 94vw);
+  }
+
+  .panel--index {
+    width: min(40rem, 94vw);
+    height: min(33rem, 90dvh);
+  }
+
+  .panel::after {
+    position: absolute;
+  }
+}
+
+@media (max-width: 55.99rem) {
+  .bar {
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas: 'id nav' 'lead lead';
+  }
+
+  .bar-id {
+    grid-area: id;
+  }
+
+  .bar-nav {
+    grid-area: nav;
+  }
+
+  .bar-lead {
+    grid-area: lead;
+    padding-bottom: var(--u);
+    font-size: var(--fs-xs);
+  }
+
+  .rx {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: 'ro' 'dial' 'presets' 'hint' 'legal';
+    gap: var(--u);
+  }
+
+  .presets {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .preset {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+    padding: 0;
+    line-height: 1.25;
+  }
+
+  .hint {
+    font-size: var(--fs-xs);
+    text-align: left;
+  }
+
+  .legal {
+    display: none;
+  }
+
+  .ro {
+    gap: 0 var(--u3);
+  }
+
+  .ro-ch {
+    min-width: 0;
+  }
+
+  .packets {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--u2);
+  }
+
+  .packets[data-view='list'] .pk-view,
+  .packets[data-view='detail'] .pk-list {
+    display: none;
+  }
+
+  .pk-back {
+    display: inline-flex;
+  }
+
+  .pk-view {
+    position: static;
+  }
+
+  .rec > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+
+  .rows li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.1rem;
+  }
+
+  .contact {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--u4);
+  }
+
+  .docu {
+    padding: var(--u2);
+  }
+}
+
+@media (max-width: 29.99rem) {
+  .bar-sub {
+    display: none;
+  }
+}
+
+@media (max-height: 34rem) and (min-width: 56rem) {
+  .bar-lead {
+    display: none;
+  }
+}
+
+/* ------------------------------------------------------------ without script */
+
+/* No script: no receiver. Every signal is an ordinary section of one page. */
+html:not(.js) .room {
+  display: block;
+  height: auto;
+  overflow: visible;
+}
+
+html:not(.js) .stage,
+html:not(.js) .rx,
+html:not(.js) .crt,
+html:not(.js) .panel-close,
+html:not(.js) .panel-foot,
+html:not(.js) .pk-back,
+html:not(.js) .pk-list,
+html:not(.js) [data-open-index],
+html:not(.js) .skip-link {
+  display: none;
+}
+
+html:not(.js) .bar {
+  padding-bottom: var(--u);
+}
+
+html:not(.js) .panel {
+  position: static;
+  display: block;
+  width: auto;
+  max-width: 64rem;
+  height: auto;
+  margin: var(--u4) auto;
+  border: 1px solid var(--field-line);
+}
+
+html:not(.js) .panel::after {
+  display: none;
+}
+
+html:not(.js) .panel-in {
+  display: block;
+  height: auto;
+}
+
+html:not(.js) .panel-body {
+  overflow: visible;
+}
+
+html:not(.js) .packets {
+  display: block;
+}
+
+html:not(.js) .pk {
+  margin-bottom: var(--u3);
+}
+
+html:not(.js) .pk[hidden] {
+  display: block !important;
+}
+
+html:not(.js) .pk-view {
+  position: static;
+}
+
+html:not(.js) .panel--index {
+  display: none;
+}

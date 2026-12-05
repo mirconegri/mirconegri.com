@@ -1,0 +1,212 @@
+/* Shared by every page: reset, text, links, buttons, focus, and the CRT overlay. */
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  background: var(--bg);
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  font: 400 var(--fs-m) / var(--lh) var(--font);
+  color: var(--ink);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--sig);
+  color: var(--sig-ink);
+}
+
+h1,
+h2,
+h3,
+p,
+dl,
+dd,
+ol,
+ul,
+pre {
+  margin: 0;
+}
+
+ol,
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+button,
+input,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+:focus-visible {
+  outline: 2px solid var(--sig);
+  outline-offset: 3px;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: fixed;
+  top: var(--u);
+  left: var(--u);
+  z-index: var(--z-skip);
+  padding: var(--u) var(--u2);
+  background: var(--sig);
+  color: var(--sig-ink);
+  text-decoration: none;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* Links that read as text, and buttons that look like links. */
+.link {
+  display: inline;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--dim);
+  text-underline-offset: 0.22em;
+  transition: color var(--fast), text-decoration-color var(--fast);
+}
+
+.link:hover {
+  color: var(--sig);
+  text-decoration-color: var(--sig);
+}
+
+button.link {
+  min-height: 1.75rem;
+  min-width: 1.75rem;
+}
+
+/* A bracketed control: [index], [close]. */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 var(--u);
+  background: none;
+  border: 0;
+  color: var(--mid);
+  font-size: var(--fs-s);
+  text-decoration: none;
+  transition: color var(--fast);
+}
+
+.chip:hover {
+  color: var(--sig);
+}
+
+/* The two real actions: download the CV, send the message. */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0 var(--u3);
+  background: none;
+  border: 1px solid var(--sig);
+  color: var(--sig);
+  font-weight: 700;
+  text-decoration: none;
+  transition: background var(--fast), color var(--fast);
+}
+
+.btn:hover {
+  background: var(--sig);
+  color: var(--sig-ink);
+}
+
+.btn[disabled] {
+  opacity: 0.5;
+  cursor: wait;
+}
+
+/* EN / IT */
+.switch {
+  display: inline-flex;
+}
+
+.switch button {
+  min-width: 2.75rem;
+  min-height: 2.75rem;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--mid);
+  font-size: var(--fs-s);
+  transition: color var(--fast);
+}
+
+.switch button:hover {
+  color: var(--ink);
+}
+
+.switch button[aria-pressed='true'] {
+  color: var(--ink);
+  text-decoration: underline;
+  text-decoration-color: var(--sig);
+  text-underline-offset: 0.4em;
+}
+
+/* The CRT overlay: scanlines, a vignette, a little grain. All static, so it costs one paint
+   and nothing afterwards. It sits over the page and over the panels (see .panel::after). */
+.crt {
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-crt);
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 46%, rgba(0, 0, 0, 0) 56%, rgba(0, 0, 0, 0.5) 100%),
+    repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, 0.2) 2px 4px);
+}
+
+.crt::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: 0.05;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+  }
+}
