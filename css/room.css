@@ -97,14 +97,14 @@
   color: var(--mid);
 }
 
-.ro-freq b {
+.ro-pos b {
   color: var(--ink);
   font-size: var(--fs-xl);
   font-weight: 700;
   line-height: 1.2;
 }
 
-.ro-freq span {
+.ro-pos span {
   color: var(--mid);
 }
 
@@ -135,6 +135,8 @@
 /* The dial: spectrum above a scale, a needle through both. */
 .dial {
   grid-area: dial;
+  /* Edge to edge, like the picture above it, so a spike on the dial sits at the same place across the screen as the signal it stands for. */
+  margin-inline: calc(var(--gutter) * -1);
   position: relative;
   height: 4.25rem;
   overflow: hidden;
@@ -174,10 +176,11 @@
     linear-gradient(90deg, var(--dim) 1px, transparent 1px),
     linear-gradient(90deg, var(--mid) 1px, transparent 1px);
   background-repeat: repeat-x;
-  background-position: 0 0, 0 0;
+  /* A small tick every tenth of a channel; a tall one on each channel, which sits half a unit in from the track's edge. */
+  background-position: 0 0, calc(var(--ppm) * 0.5 * 1px) 0;
   background-size:
-    calc(var(--ppm) * 0.5 * 1px) 0.3125rem,
-    calc(var(--ppm) * 2 * 1px) 0.625rem;
+    calc(var(--ppm) * 0.1 * 1px) 0.3125rem,
+    calc(var(--ppm) * 1px) 0.625rem;
 }
 
 .scale span {
@@ -187,14 +190,6 @@
   font-size: var(--fs-xs);
   line-height: 1;
   transform: translateX(-50%);
-}
-
-.scale span:first-child {
-  transform: none;
-}
-
-.scale span:last-child {
-  transform: translateX(-100%);
 }
 
 .needle {
@@ -416,8 +411,8 @@
 
 .idx-item {
   display: grid;
-  grid-template-columns: 2.5rem 5rem minmax(0, 1fr);
-  grid-template-areas: 'n f t' '. . d';
+  grid-template-columns: 4.5rem minmax(0, 1fr);
+  grid-template-areas: 'n t' '. d';
   gap: 0 var(--u2);
   align-items: baseline;
   width: 100%;
@@ -438,11 +433,6 @@
   grid-area: n;
   color: var(--sig);
   font-weight: 700;
-}
-
-.idx-f {
-  grid-area: f;
-  color: var(--mid);
 }
 
 .idx-t {
@@ -824,6 +814,10 @@ textarea.field {
   .presets {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .preset span {
+    display: none;
   }
 
   .preset {

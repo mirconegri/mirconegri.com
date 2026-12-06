@@ -45,4 +45,11 @@ describe('block font', () => {
     expect(fitTitle('PROJECTS', 30, 30)).toBeNull();
     expect(fitTitle('', 100, 40)).toBeNull();
   });
+
+  it('never draws a letter taller than the cap, however much room there is', () => {
+    const capped = must(fitTitle('LAB', 600, 200, 2, 4));
+    expect(capped.h).toBe(LETTER_H * 4);
+    const free = must(fitTitle('LAB', 600, 200, 2, 16));
+    expect(free.h).toBeGreaterThan(capped.h);
+  });
 });

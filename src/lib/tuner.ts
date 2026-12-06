@@ -1,4 +1,4 @@
-import { BAND, type Reading, clampFreq, easeInOut, isTuned, read, snap, unsnap } from './band';
+import { BAND, type Reading, clampPos, easeInOut, isTuned, read, snap, unsnap } from './band';
 
 /**
  * The state of the receiver: where the dial is, and whether it is locked.
@@ -23,7 +23,7 @@ export class Tuner {
   private sweeping = 0;
 
   constructor(start: number) {
-    this.raw = clampFreq(start);
+    this.raw = clampPos(start);
   }
 
   get view(): TunerView {
@@ -45,7 +45,7 @@ export class Tuner {
   /** Puts the dial at a raw position. Ignored while locked, unless forced. */
   set(raw: number, cause: Cause = 'input', force = false): void {
     if (this.locked && !force) return;
-    const next = clampFreq(raw);
+    const next = clampPos(raw);
     if (next === this.raw) return;
     this.raw = next;
     this.emit(cause);
@@ -59,7 +59,7 @@ export class Tuner {
     this.emit('lock');
   }
 
-  /** Moves the needle by `delta` MHz as it is shown, so keys and the wheel never stick on a carrier. */
+  /** Moves the needle by `delta` channels as it is shown, so keys and the wheel never stick on a carrier. */
   step(delta: number): void {
     this.cancelSweep();
     this.locked = false;
@@ -67,7 +67,7 @@ export class Tuner {
     this.emit('lock');
   }
 
-  /** Where the hand is on the dial, as a raw MHz value, whatever the lock. */
+  /** Where the hand is on the dial, as a raw dial value, whatever the lock. */
   get position(): number {
     return this.raw;
   }
@@ -83,7 +83,7 @@ export class Tuner {
     return this.locked;
   }
 
-  /** Jumps to a frequency and locks, as a preset does. */
+  /** Jumps to a position and locks, as a preset does. */
   tuneTo(f: number): void {
     this.cancelSweep();
     this.locked = false;
@@ -91,10 +91,10 @@ export class Tuner {
     this.setLocked(true);
   }
 
-  /** Slides the dial to a frequency, through the noise in between, then locks. */
+  /** Slides the dial to a position, through the noise in between, then locks. */
   sweepTo(f: number, duration: number, done?: () => void): void {
     this.cancelSweep();
-    const target = clampFreq(f);
+    const target = clampPos(f);
     const from = this.raw;
     this.locked = false;
 

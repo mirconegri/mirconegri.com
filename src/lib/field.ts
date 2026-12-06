@@ -27,6 +27,11 @@ export interface Grid {
   rows: number;
   /** Cell height over cell width. */
   aspect: number;
+  /**
+   * How much finer the cells are than the ones every shape was first drawn for: 1 is a coarse grid, 2 has
+   * four times the cells on the same screen. Shapes keep their size on screen; their detail grows with it.
+   */
+  res: number;
 }
 
 /** Tone 0 is the dimmest, 3 is the one signal colour. */
@@ -40,22 +45,34 @@ export function makeCells(grid: Grid): Cells {
   return { glyph: new Uint8Array(size), tone: new Uint8Array(size) };
 }
 
-/** Working memory for the pattern of the current channel. */
+/** Working memory for the pattern of the current channel, and for the static. */
 export interface Scratch {
   /** Brightness 0 to 1. A value above 1.5 asks for the signal colour. */
   b: Float32Array;
   /** Glyph index, or -1 to pick one from the brightness. */
   g: Int8Array;
+  /** Value noise sampled once per frame on a coarse lattice, then interpolated per cell. */
+  streak: Lattice;
+  burst: Lattice;
+  /** Per-column and per-row positions on those lattices, and the hum of each row. */
+  rowHum: Float32Array;
 }
 
 export function makeScratch(grid: Grid): Scratch {
   const size = grid.cols * grid.rows;
-  return { b: new Float32Array(size), g: new Int8Array(size) };
+  const res = Math.max(1, grid.res);
+  return {
+    b: new Float32Array(size),
+    g: new Int8Array(size),
+    streak: makeLattice(grid, STREAK_X / res, STREAK_Y / res),
+    burst: makeLattice(grid, BURST_X / res, BURST_Y / res),
+    rowHum: new Float32Array(grid.rows),
+  };
 }
 
 export interface FieldParams {
   grid: Grid;
-  /** Dial position in MHz. */
+  /** Dial position, in channel units. */
   f: number;
   /** The nearest signal and how far the dial is from its carrier. */
   channel: ChannelId;
@@ -116,16 +133,89 @@ function toneFor(b: number, lift: number): number {
   return Math.min(2, base + lift);
 }
 
-/** Static: grain that reshuffles with the dial, tonal streaks, short bursts, a slow hum. */
-function staticAt(c: number, r: number, bucket: number, z: number): number {
+/** Static below this brightness is left blank. */
+const STATIC_FLOOR = 0.08;
+
+/* Noise per cell on the coarse grid: how fast it changes along a row and down a column. */
+const STREAK_X = 0.028;
+const STREAK_Y = 1.15;
+const BURST_X = 0.8;
+const BURST_Y = 0.035;
+
+/**
+ * Value noise that is sampled once per frame at its lattice points and interpolated per cell.
+ * The noise changes slowly from one cell to the next, so hashing eight corners for every cell is waste:
+ * this does it for the few hundred lattice points a frame touches, then each cell is a few multiplications.
+ */
+interface Lattice {
+  /** Lattice cells per grid cell, on each axis. */
+  sx: number;
+  sy: number;
+  w: number;
+  h: number;
+  v: Float32Array;
+  /** For every column and row: the lattice cell it falls in and how far across it. */
+  x0: Int32Array;
+  fx: Float32Array;
+  y0: Int32Array;
+  fy: Float32Array;
+}
+
+function makeLattice(grid: Grid, sx: number, sy: number): Lattice {
+  const w = Math.floor((grid.cols - 1) * sx) + 3;
+  const h = Math.floor((grid.rows - 1) * sy) + 3;
+  const x0 = new Int32Array(grid.cols);
+  const fx = new Float32Array(grid.cols);
+  const y0 = new Int32Array(grid.rows);
+  const fy = new Float32Array(grid.rows);
+  for (let c = 0; c < grid.cols; c += 1) {
+    const x = c * sx;
+    x0[c] = Math.floor(x);
+    fx[c] = fade(x - Math.floor(x));
+  }
+  for (let r = 0; r < grid.rows; r += 1) {
+    const y = r * sy;
+    y0[r] = Math.floor(y);
+    fy[r] = fade(y - Math.floor(y));
+  }
+  return { sx, sy, w, h, v: new Float32Array(w * h), x0, fx, y0, fy };
+}
+
+/** Fills the lattice for one point in the third dimension. */
+function sampleLattice(lat: Lattice, z: number, seed: number): void {
+  const z0 = Math.floor(z);
+  const tz = fade(z - z0);
+  for (let y = 0; y < lat.h; y += 1) {
+    for (let x = 0; x < lat.w; x += 1) {
+      lat.v[y * lat.w + x] = lerp(hash3(x, y + seed, z0), hash3(x, y + seed, z0 + 1), tz);
+    }
+  }
+}
+
+function lattice(lat: Lattice, c: number, r: number): number {
+  const x0 = lat.x0[c] ?? 0;
+  const y0 = (lat.y0[r] ?? 0) * lat.w;
+  const fx = lat.fx[c] ?? 0;
+  const fy = lat.fy[r] ?? 0;
+  const v = lat.v;
+  const top = (v[y0 + x0] ?? 0) + ((v[y0 + x0 + 1] ?? 0) - (v[y0 + x0] ?? 0)) * fx;
+  const below = y0 + lat.w + x0;
+  const bottom = (v[below] ?? 0) + ((v[below + 1] ?? 0) - (v[below] ?? 0)) * fx;
+  return top + (bottom - top) * fy;
+}
+
+/**
+ * Static: grain that reshuffles with the dial, tonal streaks, short bursts, a slow hum.
+ * The streaks, bursts and hum are sampled on lattices scaled by the grid's resolution, so they keep their size
+ * on screen when the cells shrink; the grain is per cell, so it just gets finer.
+ */
+function staticAt(sc: Scratch, c: number, r: number, bucket: number): number {
   const grain = hash3(c, r, bucket) ** 4;
   // Tonal sweeps: long and thin along a row, like the ridges of a spectrogram.
-  const streak = Math.max(0, vnoise(c * 0.028, r * 1.15, z) - 0.42) * 1.5;
+  const streak = Math.max(0, lattice(sc.streak, c, r) - 0.42) * 1.5;
   // Broadband bursts: short and tall across many rows.
-  const burst = Math.max(0, vnoise(c * 0.8, r * 0.035, z * 1.7 + 9) - 0.6) * 1.8;
-  // A slow band of hum rolling through the rows.
-  const hum = Math.max(0, Math.sin(r * 0.31 + z * 2.3) - 0.55) * 0.35;
-  return grain * 0.55 + streak * 0.85 + burst * 0.7 + hum;
+  const burst = Math.max(0, lattice(sc.burst, c, r) - 0.6) * 1.8;
+  return grain * 0.7 + streak * 0.85 + burst * 0.7 + (sc.rowHum[r] ?? 0);
 }
 
 /* ------------------------------------------------------------- patterns */
@@ -139,11 +229,25 @@ interface Frame {
   hx: number;
   hy: number;
   delta: number;
+  /** The grid's resolution, and the same rounded to whole cells for things drawn a cell at a time. */
+  res: number;
+  unit: number;
 }
 
 function frameOf(grid: Grid, delta: number): Frame {
   const hy = grid.rows / 2;
-  return { cols: grid.cols, rows: grid.rows, cx: grid.cols / 2, cy: grid.rows / 2, hx: hy * grid.aspect, hy, delta };
+  const res = Math.max(1, grid.res);
+  return {
+    cols: grid.cols,
+    rows: grid.rows,
+    cx: grid.cols / 2,
+    cy: grid.rows / 2,
+    hx: hy * grid.aspect,
+    hy,
+    delta,
+    res,
+    unit: Math.round(res),
+  };
 }
 
 function put(sc: Scratch, fr: Frame, x: number, y: number, b: number, g = -1): void {
@@ -181,8 +285,9 @@ function whorl(sc: Scratch, fr: Frame): void {
 
 /** projects: a lattice of intercepted packets, each with a header bar and a payload. */
 function packets(sc: Scratch, fr: Frame): void {
-  const bw = 13;
-  const bh = 4;
+  const u = fr.unit;
+  const bw = 13 * u;
+  const bh = 4 * u;
   for (let y = 0; y < fr.rows; y += 1) {
     const gy = Math.floor(y / (bh + 1));
     const ly = y - gy * (bh + 1);
@@ -206,8 +311,8 @@ function packets(sc: Scratch, fr: Frame): void {
       } else if (edgeX) {
         sc.b[i] = 0.8;
         sc.g[i] = glyphIndex('|');
-      } else if (ly === 1) {
-        const len = 2 + Math.floor(hash3(gx, gy, 1) * (bw - 6));
+      } else if (ly <= u) {
+        const len = (2 + Math.floor(hash3(gx, gy, 1) * 7)) * u;
         if (lx <= len) {
           sc.b[i] = loud ? 0.95 : 0.66;
           sc.g[i] = glyphIndex('=');
@@ -250,7 +355,7 @@ function scope(sc: Scratch, fr: Frame): void {
   // Detuning rotates the figure out of its 3:2 shape.
   const phase = fr.delta * 5;
   const counts = new Map<number, number>();
-  const points = 1600;
+  const points = 1600 * fr.unit;
   for (let n = 0; n < points; n += 1) {
     const t = (n / points) * Math.PI * 2;
     const X = 1.18 * Math.sin(3 * t + phase);
@@ -277,8 +382,9 @@ function page(sc: Scratch, fr: Frame): void {
   const y1 = Math.round(fr.cy + 0.94 * fr.hy);
 
   // The page behind, offset, only where it shows.
-  for (let y = y0 + 1; y <= y1 + 1; y += 1) put(sc, fr, x1 + 3, y, 0.3, glyphIndex('|'));
-  for (let x = x0 + 3; x <= x1 + 3; x += 1) put(sc, fr, x, y1 + 1, 0.3, glyphIndex('-'));
+  const back = 3 * fr.unit;
+  for (let y = y0 + 1; y <= y1 + 1; y += 1) put(sc, fr, x1 + back, y, 0.3, glyphIndex('|'));
+  for (let x = x0 + back; x <= x1 + back; x += 1) put(sc, fr, x, y1 + 1, 0.3, glyphIndex('-'));
 
   for (let x = x0; x <= x1; x += 1) {
     put(sc, fr, x, y0, 0.62, glyphIndex('-'));
@@ -290,12 +396,17 @@ function page(sc: Scratch, fr: Frame): void {
   }
   for (const [x, y] of [[x0, y0], [x1, y0], [x0, y1], [x1, y1]] as const) put(sc, fr, x, y, 0.8, glyphIndex('+'));
 
-  const left = x0 + 3;
-  const right = x1 - 3;
+  const left = x0 + 3 * fr.unit;
+  const right = x1 - 3 * fr.unit;
   let line = 0;
-  for (let y = y0 + 2; y < y1 - 1; y += 2) {
+  const u = fr.unit;
+  for (let y = y0 + 2 * u; y < y1 - u; y += 2) {
     if (line === 0) {
-      for (let x = left; x < left + (right - left) * 0.58; x += 1) put(sc, fr, x, y, 0.9, glyphIndex('#'));
+      // The heading is as thick as a unit of the old grid.
+      for (let t = 0; t < u; t += 1) {
+        for (let x = left; x < left + (right - left) * 0.58; x += 1) put(sc, fr, x, y + t, 0.9, glyphIndex('#'));
+      }
+      y += u - 1;
       line += 1;
       continue;
     }
@@ -308,10 +419,10 @@ function page(sc: Scratch, fr: Frame): void {
     let x = left;
     let word = 0;
     while (x < limit) {
-      const length = Math.min(limit - x, 2 + Math.floor(hash3(line, word, 22) * 7));
+      const length = Math.min(limit - x, (2 + Math.floor(hash3(line, word, 22) * 7)) * u);
       const glyph = glyphIndex(hash3(line, word, 23) < 0.5 ? '=' : '-');
       for (let k = 0; k < length; k += 1) put(sc, fr, x + k, y, 0.52, glyph);
-      x += length + 1;
+      x += length + u;
       word += 1;
     }
     line += 1;
@@ -372,7 +483,7 @@ function preparePattern(channel: ChannelId, sc: Scratch, fr: Frame): void {
 
 /* ------------------------------------------------------------ composition */
 
-/** How far the picture slips sideways per MHz of detuning, in cells. */
+/** How far the picture slips sideways per channel of detuning, in cells of the coarse grid. */
 const SLIP = 14;
 
 export function renderField(params: FieldParams, out: Cells, scratch: Scratch): void {
@@ -386,6 +497,15 @@ export function renderField(params: FieldParams, out: Cells, scratch: Scratch): 
 
   const fr = frameOf(grid, delta);
   if (active) preparePattern(params.channel, scratch, fr);
+  const k = 1 / fr.res;
+  const u = fr.unit;
+
+  sampleLattice(scratch.streak, z, 0);
+  sampleLattice(scratch.burst, z * 1.7 + 9, 1000);
+  for (let r = 0; r < rows; r += 1) {
+    // A slow band of hum rolling through the rows.
+    scratch.rowHum[r] = Math.max(0, Math.sin(r * 0.31 * k + z * 2.3) - 0.55) * 0.35;
+  }
 
   const titleX = title ? Math.floor((cols - title.w) / 2) : 0;
   const titleY = title ? Math.floor((rows - title.h) / 2) : 0;
@@ -394,9 +514,11 @@ export function renderField(params: FieldParams, out: Cells, scratch: Scratch): 
   for (let r = 0; r < rows; r += 1) {
     let slip = 0;
     if (active && !locked) {
-      const wobble = 0.6 + vnoise(0, r * 0.25, z) * 0.8;
-      slip = delta * SLIP * wobble;
-      if (hash3(r, bucket >> 1, 91) < 0.05 + 0.12 * (1 - s)) slip += (hash3(r, bucket >> 1, 92) - 0.5) * 40 * (1 - s);
+      const wobble = 0.6 + vnoise(0, r * 0.25 * k, z) * 0.8;
+      slip = delta * SLIP * fr.res * wobble;
+      // Tears are a band of rows as tall as they were on the coarse grid.
+      const band = Math.floor(r / u);
+      if (hash3(band, bucket >> 1, 91) < 0.05 + 0.12 * (1 - s)) slip += (hash3(band, bucket >> 1, 92) - 0.5) * 40 * fr.res * (1 - s);
     }
     const shift = Math.round(slip);
 
@@ -405,8 +527,8 @@ export function renderField(params: FieldParams, out: Cells, scratch: Scratch): 
       const shows = active && (locked || hash3(c, r, 7) < reveal);
 
       if (!shows) {
-        const b = staticAt(c, r, bucket, z);
-        if (b < 0.1) {
+        const b = staticAt(scratch, c, r, bucket);
+        if (b < STATIC_FLOOR) {
           out.glyph[i] = 0;
           out.tone[i] = 0;
         } else {
@@ -425,7 +547,7 @@ export function renderField(params: FieldParams, out: Cells, scratch: Scratch): 
         g = scratch.g[j] ?? -1;
       }
 
-      if (title && c >= titleX - 2 && c < titleX + title.w + 2 && r >= titleY - 1 && r <= titleY + title.h) {
+      if (title && c >= titleX - 2 * u && c < titleX + title.w + 2 * u && r >= titleY - u && r <= titleY + title.h + u - 1) {
         if (locked || hash3(c, r, 11) < titleReveal) {
           const mx = c - titleX;
           const my = r - titleY;

@@ -1,4 +1,4 @@
-import { BAND, CHANNELS, SPAN } from './band';
+import { BAND, CHANNELS, SIGMA, SPAN, TUNED_AT } from './band';
 
 /**
  * The strip of spectrum above the scale: three rows of text showing where the carriers are.
@@ -29,12 +29,15 @@ export function bins(cols: number): Bin[] {
     let peak = 0;
     let skirt = 0;
     for (const channel of CHANNELS) {
-      const d = f - channel.freq;
-      peak = Math.max(peak, Math.exp(-((d / 0.14) ** 2)));
-      skirt = Math.max(skirt, 0.55 * Math.exp(-((d / 0.7) ** 2)));
+      const d = f - channel.pos;
+      // The peak is the receiver's own strength curve, so a spike stands exactly where the signal comes in.
+      peak = Math.max(peak, Math.exp(-((d / SIGMA) ** 2)));
+      skirt = Math.max(skirt, 0.5 * Math.exp(-((d / (SIGMA * 1.8)) ** 2)));
     }
     const floor = 0.06 + 0.26 * hash(i, 3) + (hash(i, 8) > 0.94 ? 0.3 : 0);
-    out.push({ level: Math.max(floor, skirt, peak), peak });
+    // Full height exactly where the receiver says a signal is found; below that, never taller than the shoulder.
+    const level = peak >= TUNED_AT ? 1 : Math.max(floor, skirt, Math.min(0.66, peak));
+    out.push({ level, peak });
   }
   return out;
 }

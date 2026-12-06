@@ -1,5 +1,5 @@
-import { type CellSize, buildAtlas, drawCells, measureChar } from './atlas';
-import { BAND, CHANNELS, SPAN, type ChannelId, channelById, formatFreq, freqAtFraction, jump } from './band';
+import { type CellSize, type Painter, createPainter, measureChar } from './atlas';
+import { BAND, CHANNELS, SPAN, STEP, STEP_BIG, WHEEL, type ChannelId, channelById, formatPos, jump, posAtFraction } from './band';
 import { on, select, selectAll } from './dom';
 import { type Cells, type Grid, type Scratch, makeCells, makeScratch, renderField } from './field';
 import { type Mask, fitTitle } from './glyphs';
@@ -16,9 +16,20 @@ import { Tuner, type TunerView } from './tuner';
  */
 
 const FAMILY = "'Space Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace";
-/** Below this dial width the whole band no longer fits, so the scale slides under a fixed needle. */
-const SLIDING_BELOW = 760;
-const SLIDING_PPM = 56;
+/** Fewest pixels a channel may take. Below it the whole band no longer fits, so the scale slides under a fixed needle. */
+const MIN_PPM = 120;
+const SLIDING_PPM = 130;
+/**
+ * The field is drawn in 7px type (6px on a phone): four times the cells the first version had at 14px (12px).
+ * The cap keeps a very large window from asking for more cells than a frame can fill; past it the type grows a little.
+ */
+const BASE_FONT = 14;
+const BASE_FONT_SMALL = 12;
+const FONT = 7;
+const FONT_SMALL = 6;
+const MAX_CELLS = 36000;
+/** Tallest title, in cells per pixel-row of its letters, on the coarse grid. */
+const TITLE_SCALE = 2.5;
 const SWEEP_MS = 700;
 const JUMP_MS = 450;
 
@@ -40,10 +51,10 @@ const COPY = {
     hintMouse: 'Move the mouse across the band to tune.',
     hintTouch: 'Drag the dial sideways to tune.',
     keysMouse: 'click locks, arrows tune, enter opens, i for the index',
-    keysTouch: 'drag to tune, tap a found signal to open it',
-    found: (n: string, name: string) => `Signal ${n}, ${name}. Press enter to open.`,
+    keysTouch: 'drag to tune, tap a channel to open it',
+    found: (n: string, name: string) => `Channel ${n}, ${name}. Press enter to open.`,
     lost: 'No signal.',
-    value: (f: string, text: string) => `${f} megahertz, ${text}`,
+    value: (f: string, text: string) => `channel ${f}, ${text}`,
   },
   it: {
     none: 'nessun segnale',
@@ -54,15 +65,15 @@ const COPY = {
     hintMouse: 'Muovi il mouse lungo la banda per sintonizzare.',
     hintTouch: 'Trascina il quadrante di lato per sintonizzare.',
     keysMouse: 'il clic blocca, le frecce sintonizzano, invio apre, i per l’indice',
-    keysTouch: 'trascina per sintonizzare, tocca un segnale trovato per aprirlo',
-    found: (n: string, name: string) => `Segnale ${n}, ${name}. Premi invio per aprire.`,
+    keysTouch: 'trascina per sintonizzare, tocca un canale per aprirlo',
+    found: (n: string, name: string) => `Canale ${n}, ${name}. Premi invio per aprire.`,
     lost: 'Nessun segnale.',
-    value: (f: string, text: string) => `${f} megahertz, ${text}`,
+    value: (f: string, text: string) => `canale ${f}, ${text}`,
   },
 } as const;
 
 export interface ReceiverOptions {
-  /** Raw dial position at load, in MHz. */
+  /** Raw dial position at load, in channel units. */
   start: number;
   reduceMotion: boolean;
   /** True while a panel is open: the dial ignores input. */
@@ -122,7 +133,7 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
   const elements = collect();
   if (!elements) return null;
   const { stage, canvas, dial, track, spectrum, scale, needle } = elements;
-  const freqEl = select<HTMLElement>('[data-freq]');
+  const posEl = select<HTMLElement>('[data-pos]');
   const meterEl = select<HTMLElement>('[data-meter]');
   const channelEl = select<HTMLElement>('[data-channel]');
   const stateEl = select<HTMLElement>('[data-state]');
@@ -136,7 +147,7 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
   const ctx = canvas.getContext('2d');
 
   let layout: Layout | null = null;
-  let atlas: HTMLCanvasElement | null = null;
+  let painter: Painter | null = null;
   let cells: Cells | null = null;
   let scratch: Scratch | null = null;
   let titleKey = '';
@@ -150,10 +161,10 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
 
   /* ------------------------------------------------------------- scale */
 
-  for (let f = BAND.min; f <= BAND.max; f += 2) {
+  for (const channel of CHANNELS) {
     const label = document.createElement('span');
-    label.textContent = String(f);
-    label.style.left = `calc(var(--ppm) * ${f - BAND.min} * 1px)`;
+    label.textContent = `CH ${pad(channel.n)}`;
+    label.style.left = `calc(var(--ppm) * ${channel.pos - BAND.min} * 1px)`;
     scale.append(label);
   }
 
@@ -164,7 +175,11 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
     const width = Math.max(1, Math.floor(rect.width));
     const height = Math.max(1, Math.floor(rect.height));
     const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const fontSize = width < 640 ? 12 : 14;
+    const small = width < 640;
+    let fontSize = small ? FONT_SMALL : FONT;
+    // A cell is about 0.73 em square-ish (0.61 wide by 1.2 tall), so this many cells fit; grow the type if too many.
+    const wanted = (width * height) / (0.734 * fontSize * fontSize);
+    if (wanted > MAX_CELLS) fontSize = Math.round(fontSize * Math.sqrt(wanted / MAX_CELLS) * 10) / 10;
     const cssW = measureChar(FAMILY, fontSize);
     const cssH = Math.round(fontSize * 1.2);
     const cell: CellSize = { w: Math.max(1, Math.round(cssW * dpr)), h: Math.max(1, Math.round(cssH * dpr)) };
@@ -180,22 +195,24 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
     canvas.style.left = `${Math.max(0, Math.floor((width - w) / 2))}px`;
     canvas.style.top = `${Math.max(0, Math.floor((height - h) / 2))}px`;
 
-    const grid: Grid = { cols, rows, aspect: cell.h / cell.w };
+    const grid: Grid = { cols, rows, aspect: cell.h / cell.w, res: (small ? BASE_FONT_SMALL : BASE_FONT) / fontSize };
     cells = makeCells(grid);
     scratch = makeScratch(grid);
 
     const styles = getComputedStyle(document.documentElement);
     const tone = (name: string, fallback: string) => styles.getPropertyValue(name).trim() || fallback;
-    atlas = buildAtlas({
-      family: FAMILY,
-      size: fontSize,
-      dpr,
-      cell,
-      colors: [tone('--tone-0', '#383c3f'), tone('--tone-1', '#6c7175'), tone('--tone-2', '#d9d7cf'), tone('--tone-3', '#ffb02e')],
-    });
+    painter = ctx
+      ? createPainter(ctx, {
+          family: FAMILY,
+          size: fontSize,
+          dpr,
+          cell,
+          colors: [tone('--tone-0', '#383c3f'), tone('--tone-1', '#6c7175'), tone('--tone-2', '#d9d7cf'), tone('--tone-3', '#ffb02e')],
+        })
+      : null;
 
     const dialWidth = Math.max(1, dial.clientWidth);
-    const sliding = dialWidth < SLIDING_BELOW;
+    const sliding = dialWidth / SPAN < MIN_PPM;
     const ppm = sliding ? SLIDING_PPM : dialWidth / SPAN;
     track.style.setProperty('--ppm', String(ppm));
     track.style.width = `${SPAN * ppm}px`;
@@ -217,21 +234,21 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
   }
 
   function paintField(view: TunerView): void {
-    if (!ctx || !atlas || !cells || !scratch || !layout) return;
-    const { grid, cell } = layout;
+    if (!ctx || !painter || !cells || !scratch || !layout) return;
+    const { grid } = layout;
     const lang = currentLang();
     const channel = view.reading.channel;
     const key = `${channel.id}|${lang}|${grid.cols}x${grid.rows}`;
     if (key !== titleKey) {
       titleKey = key;
-      titleMask = fitTitle(channel.title[lang], grid.cols, grid.rows);
+      titleMask = fitTitle(channel.title[lang], grid.cols, grid.rows, grid.aspect, Math.round(TITLE_SCALE * grid.res));
     }
     renderField(
       { grid, f: view.f, channel: channel.id, delta: view.reading.delta, strength: view.reading.strength, title: titleMask },
       cells,
       scratch,
     );
-    drawCells(ctx, atlas, cells, grid, cell);
+    painter.draw(cells, grid);
   }
 
   function paintInstrument(view: TunerView): void {
@@ -242,7 +259,7 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
     const channel = reading.channel;
     const name = NAMES[channel.id][lang];
 
-    setText(freqEl, formatFreq(f));
+    setText(posEl, formatPos(f));
     const filled = Math.round(reading.strength * 10);
     setText(meterEl, `[${'#'.repeat(filled)}${'-'.repeat(10 - filled)}]`);
 
@@ -258,7 +275,7 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
     }
 
     dial.setAttribute('aria-valuenow', f.toFixed(2));
-    dial.setAttribute('aria-valuetext', t.value(formatFreq(f), tuned ? `${name}` : t.none));
+    dial.setAttribute('aria-valuetext', t.value(formatPos(f), tuned ? `${name}` : t.none));
 
     const { ppm, dialWidth, sliding } = layout;
     const at = (f - BAND.min) * ppm;
@@ -313,9 +330,9 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
 
   const blocked = () => options.isBlocked();
 
-  function freqFromX(clientX: number): number {
+  function posFromX(clientX: number): number {
     const rect = dial.getBoundingClientRect();
-    return freqAtFraction((clientX - rect.left) / Math.max(1, rect.width));
+    return posAtFraction((clientX - rect.left) / Math.max(1, rect.width));
   }
 
   function inInstrument(target: EventTarget | null): boolean {
@@ -327,18 +344,18 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
     if (!channel) return;
     markInteracted();
     if (options.reduceMotion) {
-      tuner.tuneTo(channel.freq);
+      tuner.tuneTo(channel.pos);
       options.onOpen(id);
       return;
     }
-    tuner.sweepTo(channel.freq, SWEEP_MS, () => options.onOpen(id));
+    tuner.sweepTo(channel.pos, SWEEP_MS, () => options.onOpen(id));
   }
 
   function jumpTo(dir: 1 | -1): void {
     const next = jump(tuner.view.f, dir);
     if (!next) return;
     markInteracted();
-    tuner.sweepTo(next.freq, options.reduceMotion ? 0 : JUMP_MS);
+    tuner.sweepTo(next.pos, options.reduceMotion ? 0 : JUMP_MS);
   }
 
   function openFound(): void {
@@ -352,7 +369,7 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
     pointerType = e.pointerType;
     if (blocked() || e.pointerType !== 'mouse' || !inInstrument(e.target)) return;
     markInteracted();
-    tuner.set(freqFromX(e.clientX));
+    tuner.set(posFromX(e.clientX));
   });
 
   const onClick = (event: Event) => {
@@ -361,7 +378,7 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
     markInteracted();
     if (tuner.view.locked) {
       tuner.setLocked(false);
-      tuner.set(freqFromX(e.clientX));
+      tuner.set(posFromX(e.clientX));
     } else {
       tuner.setLocked(true);
       openFound();
@@ -414,7 +431,7 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
     const unit = e.deltaMode === 1 ? 16 : e.deltaMode === 2 ? 400 : 1;
     const delta = (Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX) * unit;
     markInteracted();
-    tuner.step(delta * 0.0005 * (e.shiftKey ? 5 : 1));
+    tuner.step(delta * WHEEL * (e.shiftKey ? 5 : 1));
   };
   on(stage, 'wheel', onWheel, { passive: false });
   on(dial, 'wheel', onWheel, { passive: false });
@@ -432,7 +449,7 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
       case 'ArrowRight': {
         e.preventDefault();
         markInteracted();
-        tuner.step((e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? 0.5 : 0.05));
+        tuner.step((e.key === 'ArrowLeft' ? -1 : 1) * (e.shiftKey ? STEP_BIG : STEP));
         break;
       }
       case 'ArrowUp':

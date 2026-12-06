@@ -73,18 +73,24 @@ export function rasterText(text: string, sx = 1, sy = 1): Mask {
 
 /**
  * The largest rendering that leaves the pattern readable around it, or null when the field is too small.
- * A cell is about twice as tall as it is wide, so a letter drawn two columns per pixel-column looks square.
+ * `maxScale` caps the height of a pixel-row in cells, so a short word does not swallow the picture behind it.
+ * A cell is `aspect` times as tall as it is wide, so a letter drawn that many columns per pixel-column looks square.
  */
-export function fitTitle(text: string, cols: number, rows: number): Mask | null {
+export function fitTitle(text: string, cols: number, rows: number, aspect = 2, maxScale = 16): Mask | null {
   const length = [...text].length;
   if (length === 0) return null;
   const unit = length * (LETTER_W + 1) - 1;
+  // On a narrow field the word may take most of the width; on a wide one it leaves the picture room around it.
+  const share = cols < 140 ? 0.9 : 0.72;
 
-  for (let k = 4; k >= 1; k -= 1) {
-    const sx = 2 * k;
-    const sy = k;
-    if (unit * sx <= cols * 0.72 && LETTER_H * sy <= rows * 0.5) return rasterText(text, sx, sy);
+  for (let sy = Math.max(1, Math.floor(maxScale)); sy >= 1; sy -= 1) {
+    if (LETTER_H * sy > rows * 0.5) continue;
+    // Square-looking pixels first, then up to 30% narrower, so a tight field still gets the largest letters that fit.
+    const widest = Math.max(1, Math.round(sy * aspect));
+    const narrowest = Math.max(1, Math.floor(sy * aspect * 0.7));
+    for (let sx = widest; sx >= narrowest; sx -= 1) {
+      if (unit * sx <= cols * share) return rasterText(text, sx, sy);
+    }
   }
-  if (unit <= cols * 0.92 && LETTER_H <= rows * 0.6) return rasterText(text, 1, 1);
   return null;
 }

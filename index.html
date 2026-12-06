@@ -44,7 +44,7 @@
 <header class="bar">
   <div class="bar-id">
     <h1 class="bar-name">Mirco Negri</h1>
-    <p class="bar-sub" data-en="signal room" data-it="stazione radio">signal room</p>
+    <p class="bar-sub" data-en="signal room" data-it="sala dei segnali">signal room</p>
   </div>
   <p class="bar-lead" data-en="Computer science student at the University of Trento. I build small apps and tools." data-it="Studente di informatica all'Università di Trento. Costruisco piccole app e strumenti.">Computer science student at the University of Trento. I build small apps and tools.</p>
   <nav class="bar-nav" aria-label="Site" data-label-en="Site" data-label-it="Sito">
@@ -63,14 +63,14 @@
 
 <footer class="rx" data-rx>
   <div class="ro">
-    <p class="ro-freq"><b data-freq>90.84</b> <span>MHz</span></p>
+    <p class="ro-pos"><span>CH</span> <b data-pos>0.62</b></p>
     <p class="ro-sig"><span data-en="signal" data-it="segnale">signal</span> <span class="meter" data-meter>[----------]</span></p>
     <p class="ro-ch" data-channel></p>
     <p class="ro-state" data-state></p>
     <button type="button" class="chip ro-open" data-open hidden></button>
   </div>
 
-  <div class="dial" data-dial role="slider" tabindex="0" aria-orientation="horizontal" aria-valuemin="88" aria-valuemax="108" aria-valuenow="90.84" aria-label="Frequency" data-label-en="Frequency" data-label-it="Frequenza">
+  <div class="dial" data-dial role="slider" tabindex="0" aria-orientation="horizontal" aria-valuemin="0.5" aria-valuemax="5.5" aria-valuenow="0.62" aria-label="Channel" data-label-en="Channel" data-label-it="Canale">
     <div class="dial-track" data-track>
       <pre class="spectrum" data-spectrum aria-hidden="true"></pre>
       <div class="scale" data-scale aria-hidden="true"></div>
@@ -79,11 +79,11 @@
   </div>
 
   <ol class="presets" aria-label="Presets" data-label-en="Presets" data-label-it="Preselezioni">
-    <li><button type="button" class="preset" data-preset="identity" aria-label="Signal 1, identity, 91.1 megahertz" data-label-en="Signal 1, identity, 91.1 megahertz" data-label-it="Segnale 1, identità, 91,1 megahertz"><b>01</b><span>91.1</span></button></li>
-    <li><button type="button" class="preset" data-preset="projects" aria-label="Signal 2, projects, 94.7 megahertz" data-label-en="Signal 2, projects, 94.7 megahertz" data-label-it="Segnale 2, progetti, 94,7 megahertz"><b>02</b><span>94.7</span></button></li>
-    <li><button type="button" class="preset" data-preset="lab" aria-label="Signal 3, lab, 98.3 megahertz" data-label-en="Signal 3, lab, 98.3 megahertz" data-label-it="Segnale 3, laboratorio, 98,3 megahertz"><b>03</b><span>98.3</span></button></li>
-    <li><button type="button" class="preset" data-preset="archive" aria-label="Signal 4, archive, 102.6 megahertz" data-label-en="Signal 4, archive, 102.6 megahertz" data-label-it="Segnale 4, archivio, 102,6 megahertz"><b>04</b><span>102.6</span></button></li>
-    <li><button type="button" class="preset" data-preset="contact" aria-label="Signal 5, contact, 106.4 megahertz" data-label-en="Signal 5, contact, 106.4 megahertz" data-label-it="Segnale 5, contatti, 106,4 megahertz"><b>05</b><span>106.4</span></button></li>
+    <li><button type="button" class="preset" data-preset="identity" aria-label="Channel 1, identity" data-label-en="Channel 1, identity" data-label-it="Canale 1, identità"><b>01</b><span data-en="identity" data-it="identità">identity</span></button></li>
+    <li><button type="button" class="preset" data-preset="projects" aria-label="Channel 2, projects" data-label-en="Channel 2, projects" data-label-it="Canale 2, progetti"><b>02</b><span data-en="projects" data-it="progetti">projects</span></button></li>
+    <li><button type="button" class="preset" data-preset="lab" aria-label="Channel 3, lab" data-label-en="Channel 3, lab" data-label-it="Canale 3, laboratorio"><b>03</b><span data-en="lab" data-it="laboratorio">lab</span></button></li>
+    <li><button type="button" class="preset" data-preset="archive" aria-label="Channel 4, archive" data-label-en="Channel 4, archive" data-label-it="Canale 4, archivio"><b>04</b><span data-en="archive" data-it="archivio">archive</span></button></li>
+    <li><button type="button" class="preset" data-preset="contact" aria-label="Channel 5, contact" data-label-en="Channel 5, contact" data-label-it="Canale 5, contatti"><b>05</b><span data-en="contact" data-it="contatti">contact</span></button></li>
   </ol>
 
   <p class="hint" data-hint></p>
@@ -96,20 +96,20 @@
 <dialog class="panel panel--index" id="panel-index" data-panel="index" aria-labelledby="t-index">
   <div class="panel-in">
     <header class="panel-head">
-      <p class="panel-tag"><span class="tag-n">00</span><span data-en="all signals" data-it="tutti i segnali">all signals</span></p>
+      <p class="panel-tag"><span class="tag-n">CH 1-5</span><span data-en="all channels" data-it="tutti i canali">all channels</span></p>
       <h2 class="panel-title" id="t-index" data-decode data-en="Index" data-it="Indice">Index</h2>
       <button class="panel-close" type="button" data-close data-label-en="Close, back to the receiver" data-label-it="Chiudi, torna al ricevitore" aria-label="Close, back to the receiver"><span data-en="[close]" data-it="[chiudi]">[close]</span></button>
     </header>
     <div class="panel-body">
-      <p class="lead-line" data-en="Five signals on one band. Tune the dial to find them, or open one from here." data-it="Cinque segnali su una sola banda. Sintonizza il quadrante per trovarli, oppure aprine uno da qui.">Five signals on one band. Tune the dial to find them, or open one from here.</p>
+      <p class="lead-line" data-en="Five channels. Tune the dial to find them, or open one from here." data-it="Cinque canali. Sintonizza il quadrante per trovarli, oppure aprine uno da qui.">Five channels. Tune the dial to find them, or open one from here.</p>
       <ol class="idx">
-        <li><button type="button" class="idx-item" data-open-channel="identity"><span class="idx-n">01</span><span class="idx-f">91.10</span><span class="idx-t" data-en="identity" data-it="identità">identity</span><span class="idx-d" data-en="who I am, on one page" data-it="chi sono, in una pagina">who I am, on one page</span></button></li>
-        <li><button type="button" class="idx-item" data-open-channel="projects"><span class="idx-n">02</span><span class="idx-f">94.70</span><span class="idx-t" data-en="projects" data-it="progetti">projects</span><span class="idx-d" data-en="15 small apps and tools" data-it="15 piccole app e strumenti">15 small apps and tools</span></button></li>
-        <li><button type="button" class="idx-item" data-open-channel="lab"><span class="idx-n">03</span><span class="idx-f">98.30</span><span class="idx-t" data-en="lab" data-it="laboratorio">lab</span><span class="idx-d" data-en="what I tried, with proof" data-it="cosa ho provato, con le prove">what I tried, with proof</span></button></li>
-        <li><button type="button" class="idx-item" data-open-channel="archive"><span class="idx-n">04</span><span class="idx-f">102.60</span><span class="idx-t" data-en="archive" data-it="archivio">archive</span><span class="idx-d" data-en="CV, volunteering, records" data-it="CV, volontariato, titoli">CV, volunteering, records</span></button></li>
-        <li><button type="button" class="idx-item" data-open-channel="contact"><span class="idx-n">05</span><span class="idx-f">106.40</span><span class="idx-t" data-en="contact" data-it="contatti">contact</span><span class="idx-d" data-en="email, form, links" data-it="email, modulo, link">email, form, links</span></button></li>
+        <li><button type="button" class="idx-item" data-open-channel="identity"><span class="idx-n">CH 01</span><span class="idx-t" data-en="identity" data-it="identità">identity</span><span class="idx-d" data-en="who I am, on one page" data-it="chi sono, in una pagina">who I am, on one page</span></button></li>
+        <li><button type="button" class="idx-item" data-open-channel="projects"><span class="idx-n">CH 02</span><span class="idx-t" data-en="projects" data-it="progetti">projects</span><span class="idx-d" data-en="15 small apps and tools" data-it="15 piccole app e strumenti">15 small apps and tools</span></button></li>
+        <li><button type="button" class="idx-item" data-open-channel="lab"><span class="idx-n">CH 03</span><span class="idx-t" data-en="lab" data-it="laboratorio">lab</span><span class="idx-d" data-en="what I tried, with proof" data-it="cosa ho provato, con le prove">what I tried, with proof</span></button></li>
+        <li><button type="button" class="idx-item" data-open-channel="archive"><span class="idx-n">CH 04</span><span class="idx-t" data-en="archive" data-it="archivio">archive</span><span class="idx-d" data-en="CV, volunteering, records" data-it="CV, volontariato, titoli">CV, volunteering, records</span></button></li>
+        <li><button type="button" class="idx-item" data-open-channel="contact"><span class="idx-n">CH 05</span><span class="idx-t" data-en="contact" data-it="contatti">contact</span><span class="idx-d" data-en="email, form, links" data-it="email, modulo, link">email, form, links</span></button></li>
       </ol>
-      <p class="keys" data-en="Keys: left and right tune, up and down jump to the next signal, enter opens, esc goes back, i opens this index." data-it="Tasti: sinistra e destra sintonizzano, su e giù saltano al segnale successivo, invio apre, esc torna indietro, i apre questo indice.">Keys: left and right tune, up and down jump to the next signal, enter opens, esc goes back, i opens this index.</p>
+      <p class="keys" data-en="Keys: left and right tune, up and down jump to the next channel, enter opens, esc goes back, i opens this index." data-it="Tasti: sinistra e destra sintonizzano, su e giù saltano al canale successivo, invio apre, esc torna indietro, i apre questo indice.">Keys: left and right tune, up and down jump to the next channel, enter opens, esc goes back, i opens this index.</p>
     </div>
   </div>
 </dialog>
@@ -118,7 +118,7 @@
 <dialog class="panel" id="panel-identity" data-panel="identity" aria-labelledby="t-identity">
   <div class="panel-in">
     <header class="panel-head">
-      <p class="panel-tag"><span class="tag-n">01</span><span>91.10 MHz</span><span class="tag-crc" data-crc></span></p>
+      <p class="panel-tag"><span class="tag-n">CH 01</span><span class="tag-crc" data-crc></span></p>
       <h2 class="panel-title" id="t-identity" data-decode data-en="Operator identification report" data-it="Rapporto di identificazione dell'operatore">Operator identification report</h2>
       <button class="panel-close" type="button" data-close data-label-en="Close, back to the receiver" data-label-it="Chiudi, torna al ricevitore" aria-label="Close, back to the receiver"><span data-en="[close]" data-it="[chiudi]">[close]</span></button>
     </header>
@@ -144,7 +144,7 @@
 <dialog class="panel panel--wide" id="panel-projects" data-panel="projects" aria-labelledby="t-projects">
   <div class="panel-in">
     <header class="panel-head">
-      <p class="panel-tag"><span class="tag-n">02</span><span>94.70 MHz</span><span class="tag-crc" data-crc></span></p>
+      <p class="panel-tag"><span class="tag-n">CH 02</span><span class="tag-crc" data-crc></span></p>
       <h2 class="panel-title" id="t-projects" data-decode data-en="Intercepted packets" data-it="Pacchetti intercettati">Intercepted packets</h2>
       <button class="panel-close" type="button" data-close data-label-en="Close, back to the receiver" data-label-it="Chiudi, torna al ricevitore" aria-label="Close, back to the receiver"><span data-en="[close]" data-it="[chiudi]">[close]</span></button>
     </header>
@@ -352,7 +352,7 @@
 <dialog class="panel panel--wide" id="panel-lab" data-panel="lab" aria-labelledby="t-lab">
   <div class="panel-in">
     <header class="panel-head">
-      <p class="panel-tag"><span class="tag-n">03</span><span>98.30 MHz</span><span class="tag-crc" data-crc></span></p>
+      <p class="panel-tag"><span class="tag-n">CH 03</span><span class="tag-crc" data-crc></span></p>
       <h2 class="panel-title" id="t-lab" data-decode data-en="Lab log" data-it="Registro di laboratorio">Lab log</h2>
       <button class="panel-close" type="button" data-close data-label-en="Close, back to the receiver" data-label-it="Chiudi, torna al ricevitore" aria-label="Close, back to the receiver"><span data-en="[close]" data-it="[chiudi]">[close]</span></button>
     </header>
@@ -475,7 +475,7 @@
 <dialog class="panel" id="panel-archive" data-panel="archive" aria-labelledby="t-archive">
   <div class="panel-in">
     <header class="panel-head">
-      <p class="panel-tag"><span class="tag-n">04</span><span>102.60 MHz</span><span class="tag-crc" data-crc></span></p>
+      <p class="panel-tag"><span class="tag-n">CH 04</span><span class="tag-crc" data-crc></span></p>
       <h2 class="panel-title" id="t-archive" data-decode data-en="Recovered archive" data-it="Archivio recuperato">Recovered archive</h2>
       <button class="panel-close" type="button" data-close data-label-en="Close, back to the receiver" data-label-it="Chiudi, torna al ricevitore" aria-label="Close, back to the receiver"><span data-en="[close]" data-it="[chiudi]">[close]</span></button>
     </header>
@@ -547,7 +547,7 @@
 <dialog class="panel panel--wide" id="panel-contact" data-panel="contact" aria-labelledby="t-contact">
   <div class="panel-in">
     <header class="panel-head">
-      <p class="panel-tag"><span class="tag-n">05</span><span>106.40 MHz</span><span class="tag-crc" data-crc></span></p>
+      <p class="panel-tag"><span class="tag-n">CH 05</span><span class="tag-crc" data-crc></span></p>
       <h2 class="panel-title" id="t-contact" data-decode data-en="Transmit" data-it="Trasmetti">Transmit</h2>
       <button class="panel-close" type="button" data-close data-label-en="Close, back to the receiver" data-label-it="Chiudi, torna al ricevitore" aria-label="Close, back to the receiver"><span data-en="[close]" data-it="[chiudi]">[close]</span></button>
     </header>

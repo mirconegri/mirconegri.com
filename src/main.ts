@@ -15,7 +15,7 @@ function boot(): void {
   // one, close enough that the receiver shows a ghost of it forming in the static.
   const fromAddress = panelFromHash(window.location.hash);
   const startChannel = fromAddress && isChannelId(fromAddress) ? channelById(fromAddress) : undefined;
-  const start = startChannel?.freq ?? 90.62;
+  const start = startChannel?.pos ?? 0.62;
 
   let panels: Panels | null = null;
   let receiver: Receiver | null = null;
@@ -32,7 +32,7 @@ function boot(): void {
     reduceMotion,
     onOpened: (id) => {
       // However a panel was reached (address, index, a button inside another), the dial follows it.
-      if (id !== 'index' && receiver) receiver.tuner.tuneTo(channelById(id)?.freq ?? receiver.tuner.view.f);
+      if (id !== 'index' && receiver) receiver.tuner.tuneTo(channelById(id)?.pos ?? receiver.tuner.view.f);
     },
     onClosed: () => receiver?.focus(),
     go: (target) => {
