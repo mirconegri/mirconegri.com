@@ -1,6 +1,7 @@
 import { type ChannelId, channelById, isChannelId } from './lib/band';
 import { initContact } from './lib/contact';
 import { initLanguage } from './lib/i18n';
+import { type Intro, mountIntro } from './lib/intro';
 import { type Panels, initPanels, panelFromHash } from './lib/panels';
 import { type Receiver, mountReceiver } from './lib/receiver';
 
@@ -19,11 +20,12 @@ function boot(): void {
 
   let panels: Panels | null = null;
   let receiver: Receiver | null = null;
+  let intro: Intro | null = null;
 
   receiver = mountReceiver({
     start,
     reduceMotion,
-    isBlocked: () => panels?.current() != null,
+    isBlocked: () => panels?.current() != null || intro?.active() === true,
     onOpen: (id) => panels?.open(id),
     onIndex: () => panels?.open('index'),
   });
@@ -52,6 +54,19 @@ function boot(): void {
   });
 
   panels.syncFromHash();
+
+  // `#room` only says "skip the television" (the privacy pages link back with it); it is not a place to stay.
+  if (window.location.hash === '#room') {
+    window.history.replaceState(null, '', `${window.location.pathname}${window.location.search}`);
+  }
+
+  // The television in front of the site, unless the address named a place (the head script decides).
+  if (document.documentElement.classList.contains('intro-on')) {
+    intro = mountIntro({ reduceMotion, onEnter: (byKeyboard) => {
+        if (byKeyboard) receiver?.focus();
+      },
+    });
+  }
 }
 
 if (document.readyState === 'loading') {

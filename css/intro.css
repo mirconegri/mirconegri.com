@@ -1,0 +1,164 @@
+/* The opening: a television in a dark room. It is only there when the head script switched it on
+   (`intro-on`); without scripts, or with an address that names a signal, the page starts at the site.
+   Everything here is still until the screen is clicked, and then the zoom is one transition. */
+
+.intro {
+  display: none;
+  --intro-zoom: 1500ms;
+  --intro-ease: cubic-bezier(0.65, 0, 0.25, 1);
+}
+
+html.intro-on .intro {
+  display: block;
+  position: fixed;
+  inset: 0;
+  z-index: var(--z-intro);
+  overflow: hidden;
+  background: var(--bg);
+  opacity: 1;
+}
+
+/* If the script never gets here (it failed to load, or crashed), the room gives way to the page. */
+html.intro-on:not(.intro-ready) .intro {
+  animation: intro-giveup 0.01s steps(1, start) 6s forwards;
+}
+
+@keyframes intro-giveup {
+  to {
+    opacity: 0;
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+/* The picture waits for the script: a dark room, nothing half drawn. */
+html.intro-on:not(.intro-ready) .intro > * {
+  opacity: 0;
+}
+
+.intro-world {
+  position: absolute;
+  inset: 0;
+  transform-origin: var(--hx, 50%) var(--hy, 50%);
+  transform: translate(0, 0) scale(1);
+}
+
+.intro--entering .intro-world {
+  transform: translate(var(--dx), var(--dy)) scale(var(--z));
+  transition: transform var(--intro-zoom) var(--intro-ease);
+}
+
+.intro-room,
+.intro-static {
+  display: block;
+}
+
+.intro-room {
+  position: absolute;
+  inset: 0;
+}
+
+/* The screen's picture is laid out at the size of the window, shrunk into the glass, and cut to its shape.
+   Zooming the room by the same amount undoes the shrink, and the cut opens up to the whole window. */
+.intro-screen {
+  position: absolute;
+  left: var(--layer-x, 0);
+  top: var(--layer-y, 0);
+  width: var(--layer-w, 100%);
+  height: var(--layer-h, 100%);
+  transform: scale(var(--k, 1));
+  clip-path: inset(var(--inset-y, 0) var(--inset-x, 0) var(--inset-y, 0) var(--inset-x, 0) round var(--inset-r, 0));
+}
+
+.intro--entering .intro-screen {
+  clip-path: inset(0 0 0 0 round 0);
+  transition: clip-path var(--intro-zoom) var(--intro-ease);
+}
+
+/* The glass: a dark rim and fine lines over the static, nothing that moves. */
+.intro-enter {
+  position: absolute;
+  left: var(--hole-x, 0);
+  top: var(--hole-y, 0);
+  width: var(--hole-w, 0);
+  height: var(--hole-h, 0);
+  padding: 0;
+  border: 0;
+  border-radius: var(--hole-r, 0);
+  background:
+    radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.55) 100%),
+    repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, 0.22) 2px 4px);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 0.2s;
+}
+
+.intro-enter:hover {
+  box-shadow: 0 0 0 1px var(--sig);
+}
+
+.intro-enter:focus-visible {
+  outline: 2px solid var(--sig);
+  outline-offset: 4px;
+}
+
+.intro--entering .intro-enter {
+  pointer-events: none;
+  opacity: 0;
+}
+
+.intro-name,
+.intro-lang,
+.intro-hint {
+  position: absolute;
+}
+
+.intro-name {
+  top: calc(var(--u2) + env(safe-area-inset-top));
+  left: var(--gutter);
+  font-size: var(--fs-m);
+  font-weight: 700;
+}
+
+.intro-lang {
+  top: calc(var(--u) + env(safe-area-inset-top));
+  right: var(--gutter);
+}
+
+.intro-hint {
+  left: 0;
+  right: 0;
+  bottom: calc(var(--u4) + env(safe-area-inset-bottom));
+  text-align: center;
+  color: var(--mid);
+  font-size: var(--fs-s);
+}
+
+.intro-hint-touch {
+  display: none;
+}
+
+@media (hover: none) {
+  .intro-hint-mouse {
+    display: none;
+  }
+
+  .intro-hint-touch {
+    display: inline;
+  }
+}
+
+.intro--entering .intro-name,
+.intro--entering .intro-lang,
+.intro--entering .intro-hint {
+  opacity: 0;
+  transition: opacity var(--fast);
+}
+
+/* The last step: the room fades out over the site, which has been there underneath all along. */
+.intro--leaving {
+  opacity: 0 !important;
+  transition: opacity 450ms linear;
+  pointer-events: none;
+}

@@ -3,6 +3,7 @@ import { BAND, CHANNELS, SPAN, STEP, STEP_BIG, WHEEL, type ChannelId, channelByI
 import { on, select, selectAll } from './dom';
 import { type Cells, type Grid, type Scratch, makeCells, makeScratch, renderField } from './field';
 import { type Mask, fitTitle } from './glyphs';
+import { FAMILY, fitGrid } from './grid';
 import type { Lang } from './i18n';
 import { spectrumRows } from './spectrum';
 import { Tuner, type TunerView } from './tuner';
@@ -15,19 +16,9 @@ import { Tuner, type TunerView } from './tuner';
  * that the visitor asked for (a preset, the up and down keys), and it lasts well under a second.
  */
 
-const FAMILY = "'Space Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, monospace";
 /** Fewest pixels a channel may take. Below it the whole band no longer fits, so the scale slides under a fixed needle. */
 const MIN_PPM = 120;
 const SLIDING_PPM = 130;
-/**
- * The field is drawn in 7px type (6px on a phone): four times the cells the first version had at 14px (12px).
- * The cap keeps a very large window from asking for more cells than a frame can fill; past it the type grows a little.
- */
-const BASE_FONT = 14;
-const BASE_FONT_SMALL = 12;
-const FONT = 7;
-const FONT_SMALL = 6;
-const MAX_CELLS = 36000;
 /** Tallest title, in cells per pixel-row of its letters, on the coarse grid. */
 const TITLE_SCALE = 2.5;
 const SWEEP_MS = 700;
@@ -174,17 +165,7 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
     const rect = stage.getBoundingClientRect();
     const width = Math.max(1, Math.floor(rect.width));
     const height = Math.max(1, Math.floor(rect.height));
-    const dpr = Math.min(2, window.devicePixelRatio || 1);
-    const small = width < 640;
-    let fontSize = small ? FONT_SMALL : FONT;
-    // A cell is about 0.73 em square-ish (0.61 wide by 1.2 tall), so this many cells fit; grow the type if too many.
-    const wanted = (width * height) / (0.734 * fontSize * fontSize);
-    if (wanted > MAX_CELLS) fontSize = Math.round(fontSize * Math.sqrt(wanted / MAX_CELLS) * 10) / 10;
-    const cssW = measureChar(FAMILY, fontSize);
-    const cssH = Math.round(fontSize * 1.2);
-    const cell: CellSize = { w: Math.max(1, Math.round(cssW * dpr)), h: Math.max(1, Math.round(cssH * dpr)) };
-    const cols = Math.max(8, Math.floor((width * dpr) / cell.w));
-    const rows = Math.max(4, Math.floor((height * dpr) / cell.h));
+    const { fontSize, cell, cols, rows, dpr, res } = fitGrid(width, height, window.devicePixelRatio, (size) => measureChar(FAMILY, size));
 
     canvas.width = cols * cell.w;
     canvas.height = rows * cell.h;
@@ -195,7 +176,7 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
     canvas.style.left = `${Math.max(0, Math.floor((width - w) / 2))}px`;
     canvas.style.top = `${Math.max(0, Math.floor((height - h) / 2))}px`;
 
-    const grid: Grid = { cols, rows, aspect: cell.h / cell.w, res: (small ? BASE_FONT_SMALL : BASE_FONT) / fontSize };
+    const grid: Grid = { cols, rows, aspect: cell.h / cell.w, res };
     cells = makeCells(grid);
     scratch = makeScratch(grid);
 

@@ -18,7 +18,8 @@
 <script>
   // Runs before first paint. Language: ?lang=it, then the saved choice, then English
   // (whatever the browser language is). `js` tells the stylesheet the receiver will be there;
-  // without it every signal is shown as a plain page.
+  // without it every signal is shown as a plain page. `intro-on` puts the television in front
+  // of the site; an address with a hash (#lab, #room) goes straight to the site.
   (function () {
     var root = document.documentElement;
     var lang = null;
@@ -28,6 +29,7 @@
     } catch (error) {}
     root.lang = lang === 'it' ? 'it' : 'en';
     root.classList.add('js');
+    if (!location.hash) root.classList.add('intro-on');
   })();
 </script>
 
@@ -37,8 +39,26 @@
 <link rel="stylesheet" href="css/tokens.css" />
 <link rel="stylesheet" href="css/base.css" />
 <link rel="stylesheet" href="css/room.css" />
+<link rel="stylesheet" href="css/intro.css" />
 </head>
 <body class="room">
+<div class="intro" data-intro>
+  <div class="intro-world">
+    <canvas class="intro-room" data-intro-room aria-hidden="true"></canvas>
+    <div class="intro-screen" aria-hidden="true"><canvas class="intro-static" data-intro-static></canvas></div>
+    <button type="button" class="intro-enter" data-intro-enter aria-label="Enter the site: turn on the screen" data-label-en="Enter the site: turn on the screen" data-label-it="Entra nel sito: accendi lo schermo"></button>
+  </div>
+  <p class="intro-name">Mirco Negri</p>
+  <span class="switch intro-lang" role="group" aria-label="Language" data-label-en="Language" data-label-it="Lingua">
+    <button type="button" lang="en" data-set-lang="en" aria-pressed="true">EN</button>
+    <button type="button" lang="it" data-set-lang="it" aria-pressed="false">IT</button>
+  </span>
+  <p class="intro-hint">
+    <span class="intro-hint-mouse" data-en="[click the screen]" data-it="[clicca sullo schermo]">[click the screen]</span>
+    <span class="intro-hint-touch" data-en="[tap the screen]" data-it="[tocca lo schermo]">[tap the screen]</span>
+  </p>
+</div>
+
 <a class="skip-link" href="#index" data-en="Skip to the index" data-it="Vai all'indice">Skip to the index</a>
 
 <header class="bar">
