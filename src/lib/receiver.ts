@@ -6,14 +6,16 @@ import { type Mask, fitTitle } from './glyphs';
 import { FAMILY, fitGrid } from './grid';
 import type { Lang } from './i18n';
 import { spectrumRows } from './spectrum';
+import { type Band, createTicker, lagBands } from './lag';
 import { Tuner, type TunerView } from './tuner';
 
 /**
  * The receiver: the ASCII field on a 2D canvas, the dial, the readout and every way to move the dial.
  *
- * Nothing here runs on its own. A frame is requested when the dial moves, the window changes size or the
- * language changes, and then the loop ends. The only time frames follow one another is during a sweep
- * that the visitor asked for (a preset, the up and down keys), and it lasts well under a second.
+ * A frame is drawn whenever the dial moves, the window changes size or the language changes. Between those the
+ * lag keeps going: a small ticker (`lag.ts`) redoes a band of rows of the static a few times a second, so the
+ * screen is never a still picture. It keeps to a small share of the time, stops while a panel is open or the
+ * page is hidden, and does not start at all for a visitor who asked for reduced motion.
  */
 
 /** Fewest pixels a channel may take. Below it the whole band no longer fits, so the scale slides under a fixed needle. */
@@ -23,6 +25,9 @@ const SLIDING_PPM = 130;
 const TITLE_SCALE = 2.5;
 const SWEEP_MS = 700;
 const JUMP_MS = 450;
+/** The lag: at most this many ticks a second, taking at most this share of the time. */
+const LAG_FPS = 9;
+const LAG_DUTY = 0.1;
 
 const NAMES: Record<ChannelId, Record<Lang, string>> = {
   identity: { en: 'identity', it: 'identità' },
@@ -149,6 +154,7 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
   let hintKey = '';
   let announced: ChannelId | null = null;
   let pointerType = 'mouse';
+  let lagTick = 0;
 
   /* ------------------------------------------------------------- scale */
 
@@ -214,7 +220,8 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
     if (element && element.textContent !== text) element.textContent = text;
   }
 
-  function paintField(view: TunerView): void {
+  /** Draws the field: all of it, or only the bands of rows given. */
+  function paintField(view: TunerView, bands?: readonly Band[]): void {
     if (!ctx || !painter || !cells || !scratch || !layout) return;
     const { grid } = layout;
     const lang = currentLang();
@@ -224,12 +231,24 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
       titleKey = key;
       titleMask = fitTitle(channel.title[lang], grid.cols, grid.rows, grid.aspect, Math.round(TITLE_SCALE * grid.res));
     }
-    renderField(
-      { grid, f: view.f, channel: channel.id, delta: view.reading.delta, strength: view.reading.strength, title: titleMask },
-      cells,
-      scratch,
-    );
-    painter.draw(cells, grid);
+    const params = {
+      grid,
+      f: view.f,
+      channel: channel.id,
+      delta: view.reading.delta,
+      strength: view.reading.strength,
+      title: titleMask,
+      tick: lagTick,
+    };
+    if (!bands) {
+      renderField(params, cells, scratch);
+      painter.draw(cells, grid);
+      return;
+    }
+    for (const band of bands) {
+      renderField({ ...params, rows: [band.from, band.to] }, cells, scratch);
+      painter.drawRows(cells, grid, band.from, band.to);
+    }
   }
 
   function paintInstrument(view: TunerView): void {
@@ -296,6 +315,14 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
     if (queued) return;
     queued = true;
     requestAnimationFrame(frame);
+  }
+
+  /** One tick of the lag: the next roll of the static, in the rows that are its turn. */
+  function lagStep(): void {
+    // A whole frame is on its way (the dial moved, the layout changed): it will carry the new roll.
+    if (queued || layoutDirty || !layout) return;
+    lagTick += 1;
+    paintField(tuner.view, lagBands(layout.grid.rows, lagTick));
   }
 
   function markInteracted(): void {
@@ -496,6 +523,10 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
   } else {
     markLayout();
   }
+
+  const blockedNow = () => options.isBlocked();
+  const lag = options.reduceMotion || !ctx ? null : createTicker({ run: lagStep, fps: LAG_FPS, duty: LAG_DUTY, paused: blockedNow });
+  lag?.start();
 
   return {
     tuner,

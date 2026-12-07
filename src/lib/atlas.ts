@@ -48,10 +48,18 @@ export function buildAtlas(spec: AtlasSpec): HTMLCanvasElement | null {
   return canvas;
 }
 
-/** Fills the canvas from the cells. The caller sizes the canvas to the grid. */
-export function drawCells(ctx: CanvasRenderingContext2D, atlas: HTMLCanvasElement, cells: Cells, grid: Grid, cell: CellSize): void {
-  ctx.clearRect(0, 0, grid.cols * cell.w, grid.rows * cell.h);
-  for (let r = 0; r < grid.rows; r += 1) {
+/** Fills the rows from `from` up to `to` of the canvas from the cells. The caller sizes the canvas to the grid. */
+export function drawCells(
+  ctx: CanvasRenderingContext2D,
+  atlas: HTMLCanvasElement,
+  cells: Cells,
+  grid: Grid,
+  cell: CellSize,
+  from = 0,
+  to = grid.rows,
+): void {
+  ctx.clearRect(0, from * cell.h, grid.cols * cell.w, (to - from) * cell.h);
+  for (let r = from; r < to; r += 1) {
     const y = r * cell.h;
     for (let c = 0; c < grid.cols; c += 1) {
       const i = r * grid.cols + c;
@@ -92,6 +100,15 @@ export interface Painter {
   mode: 'text' | 'atlas';
   /** Fills the canvas from the cells. The caller sizes the canvas to the grid. */
   draw(cells: Cells, grid: Grid): void;
+  /** Redraws only the rows from `from` up to `to`, leaving the rest of the canvas as it is. */
+  drawRows(cells: Cells, grid: Grid, from: number, to: number): void;
+}
+
+/** The rows a call is really about: whole numbers, inside the grid. */
+export function clampRows(grid: Grid, from: number, to: number): [number, number] {
+  const a = Math.max(0, Math.min(grid.rows, Math.floor(from)));
+  const b = Math.max(a, Math.min(grid.rows, Math.ceil(to)));
+  return [a, b];
 }
 
 const BASELINE = 0.78;
@@ -128,21 +145,39 @@ export function createPainter(ctx: CanvasRenderingContext2D, spec: AtlasSpec): P
     return {
       mode: 'text',
       draw(cells, grid) {
-        ctx.clearRect(0, 0, grid.cols * spec.cell.w, grid.rows * spec.cell.h);
-        const fonts = spec.colors.map((_, tone) => fontFor(spec, tone));
-        // Tone by tone over the whole field, so the font and colour change four times a frame, not per row.
-        const rows = Array.from({ length: grid.rows }, (_, r) => rowStrings(cells, grid.cols, r, spec.colors.length));
-        spec.colors.forEach((color, tone) => {
-          ctx.font = fonts[tone] ?? fonts[0] ?? '';
-          ctx.letterSpacing = spacing[tone] ?? '0px';
-          ctx.fillStyle = color;
-          rows.forEach((strings, r) => {
-            const text = strings[tone];
-            if (text) ctx.fillText(text, 0, r * spec.cell.h + spec.cell.h * BASELINE);
-          });
-        });
+        paintRows(cells, grid, 0, grid.rows, false);
+      },
+      drawRows(cells, grid, from, to) {
+        const [a, b] = clampRows(grid, from, to);
+        if (b > a) paintRows(cells, grid, a, b, a > 0 || b < grid.rows);
       },
     };
+
+    function paintRows(cells: Cells, grid: Grid, from: number, to: number, clip: boolean): void {
+      const top = from * spec.cell.h;
+      const height = (to - from) * spec.cell.h;
+      if (clip) {
+        // A band is drawn inside its own rows, so a tall glyph never leaves marks on the rows next to it.
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(0, top, grid.cols * spec.cell.w, height);
+        ctx.clip();
+      }
+      ctx.clearRect(0, top, grid.cols * spec.cell.w, height);
+      const fonts = spec.colors.map((_, tone) => fontFor(spec, tone));
+      // Tone by tone over the rows, so the font and colour change four times a frame, not per row.
+      const rows = Array.from({ length: to - from }, (_, i) => rowStrings(cells, grid.cols, from + i, spec.colors.length));
+      spec.colors.forEach((color, tone) => {
+        ctx.font = fonts[tone] ?? fonts[0] ?? '';
+        ctx.letterSpacing = spacing[tone] ?? '0px';
+        ctx.fillStyle = color;
+        rows.forEach((strings, i) => {
+          const text = strings[tone];
+          if (text) ctx.fillText(text, 0, (from + i) * spec.cell.h + spec.cell.h * BASELINE);
+        });
+      });
+      if (clip) ctx.restore();
+    }
   }
 
   const atlas = buildAtlas(spec);
@@ -151,6 +186,10 @@ export function createPainter(ctx: CanvasRenderingContext2D, spec: AtlasSpec): P
     mode: 'atlas',
     draw(cells, grid) {
       drawCells(ctx, atlas, cells, grid, spec.cell);
+    },
+    drawRows(cells, grid, from, to) {
+      const [a, b] = clampRows(grid, from, to);
+      if (b > a) drawCells(ctx, atlas, cells, grid, spec.cell, a, b);
     },
   };
 }

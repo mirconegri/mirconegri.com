@@ -4,9 +4,9 @@
 [![Deploy](https://img.shields.io/badge/Deploy-Cloudflare-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://pages.cloudflare.com/)
 [![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 
-Personal site of Mirco Negri, built as **The Signal Room**: an analog radio receiver made of ASCII. Three static HTML pages and one small TypeScript bundle (50 kB, 17 kB gzipped). No framework, no runtime dependencies, no images, no WebGL.
+Personal site of Mirco Negri, built as **The Signal Room**: an analog radio receiver made of ASCII. Three static HTML pages and one small TypeScript bundle (63 kB, 21 kB gzipped). No framework, no runtime dependencies, no images, no WebGL.
 
-It opens on a cathode-ray television on a small table in a dark room, its screen full of static. Click the screen and the view zooms into it until the static fills the window: that is the site, and there is no way back to the room until the page is reloaded. From there the page is a dark screen of static and a dial. Moving the dial changes the static into a picture, the way a signal forms; on a channel the receiver finds it and opens it. There are five signals:
+It opens on a cathode-ray television in the corner of a dark room (drawn in ASCII, seen from well back), its screen full of lag that never stops changing: a signal drifts across it, almost forms and is lost. Move the pointer over the glass and the static turns into each channel in turn, with its name under the set. Click the screen and the set overloads, the camera dives into the glass until it fills the window, and the site is there. There is no way back to the room until the page is reloaded. From there the page is a dark screen of static and a dial. Moving the dial changes the static into a picture, the way a signal forms; on a channel the receiver finds it and opens it. There are five signals:
 
 | CH | Signal | What it holds |
 |---|---|---|
@@ -43,9 +43,10 @@ The five presets under the dial and the `[index]` link in the header always reac
 
 ## How it behaves
 
-- **Nothing moves by itself.** The field is drawn on one `<canvas>` only when the dial changes, with a single `requestAnimationFrame` per change. At rest there is no loop, no repeating timer and no CPU or GPU use. The only transitions are short and come from an action: the zoom into the television (1.5 s, one CSS transition), a sweep between channels (0.7 s at most) and the title of a panel decoding (320 ms). Scanlines and grain are static CSS.
-- **Reduced motion.** With `prefers-reduced-motion` there is no zoom, no sweep and no decode: clicking the television shows the site at once and a preset opens its panel at once.
-- **The television.** The room and the picture on its screen are drawn once, on two canvases, with the same text renderer as the receiver; the picture is drawn again only while the pointer moves over the screen. If the script never starts, the room hides itself after 6 s; without JavaScript it is not there at all.
+- **The lag is alive on purpose.** Off a channel the static is redrawn about nine times a second, a band at a time (a rolling band and a thin tear, so a tick costs a fraction of the whole picture); on the television glass, which is small, all of it fourteen times a second. This replaced an earlier rule, "nothing moves by itself", and it has a price: a ticker (`lag.ts`) owns the loop, asks for no frame between ticks, watches what each tick costs (its own code and the frame that comes late after it) and slows down to keep under a tenth of the time, never below four ticks a second. It stops completely while a panel is open, while the tab is hidden and with `prefers-reduced-motion`. Scanlines and grain are static CSS.
+- **Cost, measured and not.** In headless Chrome with software rendering (no GPU) the lag takes about 9 to 13% of the main thread at 1440×900 and 5% on a phone-sized window, 0% with reduced motion or a panel open; the television glass takes about the same. Real GPUs, Safari, Firefox and real phones have not been measured: the ticker is there so a slow one slows the lag down, not the page.
+- **Reduced motion.** With `prefers-reduced-motion` there is no lag loop, no overload, no dive, no sweep and no decode: the television is a still picture that only answers the pointer, clicking it shows the site at once and a preset opens its panel at once.
+- **The television.** The room is drawn once, on a canvas, with the same text renderer as the receiver. Only the glass is alive: a second, small canvas (a few thousand cells, in finer type than the room) with the same field the site is made of. Over the glass the pointer is a dial across the whole band, left to right, and a line under the set names the channel it is on. The dive is one CSS animation (950 ms; the scales are worked out so the speed looks steady), the overload before it a 560 ms one. If the script never starts, the room hides itself after 6 s; without JavaScript it is not there at all.
 - **English first, Italian on a button.** Every translated node carries `data-en` and `data-it`; the `EN | IT` switch swaps them in place, with no per-language routes. `?lang=it` forces Italian. English is the default whatever the browser language is.
 - **Deep links.** `#identity`, `#projects`, `#lab`, `#archive`, `#contact` and `#index` open the matching panel. The URL is updated with `replaceState`, so the back button leaves the site instead of walking through panels.
 - **No JavaScript.** All the content is in the HTML. Without the script the panels are plain sections of a page, and the contact form still posts to Formspree.
@@ -59,8 +60,9 @@ The receiver is a few small pure functions with a thin DOM layer around them.
 1. `band.ts` models the band (positions 0.5 to 5.5) and the five channels, one per whole number. `read(f)` gives the nearest channel and a signal strength (gaussian in the distance); `snap` is the detent. The signal window is wide and the gaps of interference between channels are short.
 2. `field.ts` turns `{position, strength, delta}` into a grid of characters and four tones. Off a channel it is static (grain, horizontal streaks, bursts). Near one, cells resolve into the channel's pattern (a whorl, packets, a Lissajous scope, a page, rings) and a block-font title is carved out of it. Same input, same picture.
 3. `atlas.ts` paints a grid of about 36,000 cells at most, in small type (7 px on a desktop, 6 px on a phone, `grid.ts` chooses the size from the window and the pixel ratio): one `fillText` per row and tone, with the letter spacing set so the cells line up. Where the browser cannot do that exactly it falls back to a prerendered atlas, one `drawImage` per cell.
-4. `receiver.ts` reads the pointer, the keys and the layout, asks the tuner for a position, and schedules one frame.
-5. `room.ts` draws the opening room (television, table, light on the wall) into the same kind of cell grid, and `intro.ts` puts the static into its glass, runs the zoom and takes the room away.
+4. `lag.ts` says which rows to redraw on each tick (`lagBands`) and owns the loop (`createTicker`) with its cost limit. `field.ts` takes a `tick` to roll the noise and a row range to redo only a band, and `atlas.ts` clears and repaints just those rows.
+5. `receiver.ts` reads the pointer, the keys and the layout, asks the tuner for a position, and hands the lag to the ticker.
+6. `room.ts` draws the opening room (television, table, hanging lamp and its cone of light, shelf, posters, chair) into the same kind of cell grid, and `intro.ts` runs the glass, the hover dial, the overload and the dive, and takes the room away.
 
 ## Design tokens
 
@@ -103,8 +105,9 @@ mirconegri.com/
 │       ├── decode.ts    # Title decode on open (tested)
 │       ├── atlas.ts     # Canvas text painter (with an atlas fallback)
 │       ├── grid.ts      # Cell size, columns and rows for a window (pure, tested)
-│       ├── room.ts      # The opening room: television, table, light (pure, tested)
-│       ├── intro.ts     # The television in front of the site and the zoom into it
+│       ├── room.ts      # The opening room: television, table, lamp, shelf (pure, tested)
+│       ├── lag.ts       # Which rows the lag redraws, and the ticker with a cost limit (pure parts tested)
+│       ├── intro.ts     # The television, its live glass, the hover dial and the dive
 │       ├── receiver.ts  # Canvas, dial, pointer, touch, keys, readout
 │       ├── panels.ts    # Dialogs, hash routing, project packets
 │       ├── i18n.ts      # Language resolution and the data-en / data-it swap

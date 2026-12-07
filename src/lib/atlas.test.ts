@@ -1,4 +1,4 @@
-import { rowStrings } from './atlas';
+import { clampRows, rowStrings } from './atlas';
 import { glyphIndex, makeCells } from './field';
 import { must } from './testing';
 
@@ -37,5 +37,17 @@ describe('rowStrings', () => {
     const second = rowStrings(cells, grid.cols, 0, 4)[1];
     expect(first).toBe('#       ');
     expect(second).toBe('=       ');
+  });
+});
+
+describe('clampRows', () => {
+  const grid = { cols: 4, rows: 10, aspect: 2, res: 1 };
+
+  it('keeps a band inside the grid and in order', () => {
+    expect(clampRows(grid, 2, 5)).toEqual([2, 5]);
+    expect(clampRows(grid, -4, 3)).toEqual([0, 3]);
+    expect(clampRows(grid, 7, 40)).toEqual([7, 10]);
+    expect(clampRows(grid, 8.4, 9.2)).toEqual([8, 10]);
+    expect(clampRows(grid, 6, 2)).toEqual([6, 6]);
   });
 });

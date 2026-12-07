@@ -1,11 +1,14 @@
-/* The opening: a television in a dark room. It is only there when the head script switched it on
-   (`intro-on`); without scripts, or with an address that names a signal, the page starts at the site.
-   Everything here is still until the screen is clicked, and then the zoom is one transition. */
+/* The opening: a television in a dark room, seen from well back. It is only there when the head script switched
+   it on (`intro-on`); without scripts, or with an address that names a signal, the page starts at the site.
+   The room is a picture and stays still. The glass is alive (the script redraws it); the glow and the flicker
+   are plain CSS. Clicking the glass is three steps: the set overloads, the camera dives, the glass fades out. */
 
 .intro {
   display: none;
-  --intro-zoom: 1500ms;
-  --intro-ease: cubic-bezier(0.65, 0, 0.25, 1);
+  --intro-surge: 560ms;
+  --intro-dive: 950ms;
+  --intro-fade: 420ms;
+  --cold: 169, 221, 255;
 }
 
 html.intro-on .intro {
@@ -40,42 +43,76 @@ html.intro-on:not(.intro-ready) .intro > * {
   position: absolute;
   inset: 0;
   transform-origin: var(--hx, 50%) var(--hy, 50%);
-  transform: translate(0, 0) scale(1);
-}
-
-.intro--entering .intro-world {
-  transform: translate(var(--dx), var(--dy)) scale(var(--z));
-  transition: transform var(--intro-zoom) var(--intro-ease);
-}
-
-.intro-room,
-.intro-static {
-  display: block;
 }
 
 .intro-room {
   position: absolute;
   inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-/* The screen's picture is laid out at the size of the window, shrunk into the glass, and cut to its shape.
-   Zooming the room by the same amount undoes the shrink, and the cut opens up to the whole window. */
+/* The screen throws cold light on the table and the wall around it, and the light is never quite steady. */
+.intro-glow {
+  position: absolute;
+  left: calc(var(--hx, 0px) - var(--tv-w, 0px) * 1.1);
+  top: calc(var(--hy, 0px) - var(--tv-w, 0px) * 0.9);
+  width: calc(var(--tv-w, 0px) * 2.2);
+  height: calc(var(--tv-w, 0px) * 1.8);
+  background: radial-gradient(ellipse at 50% 50%, rgba(var(--cold), 0.2) 0%, rgba(var(--cold), 0.07) 38%, rgba(var(--cold), 0) 70%);
+  mix-blend-mode: screen;
+  pointer-events: none;
+  animation: intro-flicker 3.1s steps(1, end) infinite;
+}
+
+@keyframes intro-flicker {
+  0% {
+    opacity: 0.9;
+  }
+  7% {
+    opacity: 0.62;
+  }
+  9% {
+    opacity: 1;
+  }
+  31% {
+    opacity: 0.8;
+  }
+  54% {
+    opacity: 1;
+  }
+  57% {
+    opacity: 0.55;
+  }
+  60% {
+    opacity: 0.95;
+  }
+  83% {
+    opacity: 0.75;
+  }
+}
+
+/* The glass: the lag, cut to the shape of the tube. */
 .intro-screen {
   position: absolute;
-  left: var(--layer-x, 0);
-  top: var(--layer-y, 0);
-  width: var(--layer-w, 100%);
-  height: var(--layer-h, 100%);
-  transform: scale(var(--k, 1));
-  clip-path: inset(var(--inset-y, 0) var(--inset-x, 0) var(--inset-y, 0) var(--inset-x, 0) round var(--inset-r, 0));
+  left: var(--hole-x, 0);
+  top: var(--hole-y, 0);
+  width: var(--hole-w, 0);
+  height: var(--hole-h, 0);
+  overflow: hidden;
+  border-radius: var(--hole-r, 0);
+  background: #05080b;
+  box-shadow: 0 0 calc(var(--tv-w, 0px) * 0.12) rgba(var(--cold), 0.22);
 }
 
-.intro--entering .intro-screen {
-  clip-path: inset(0 0 0 0 round 0);
-  transition: clip-path var(--intro-zoom) var(--intro-ease);
+.intro-static {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
-/* The glass: a dark rim and fine lines over the static, nothing that moves. */
+/* Fine lines and a darker rim over the glass; the button carries them so the whole glass is the target. */
 .intro-enter {
   position: absolute;
   left: var(--hole-x, 0);
@@ -86,16 +123,22 @@ html.intro-on:not(.intro-ready) .intro > * {
   border: 0;
   border-radius: var(--hole-r, 0);
   background:
-    radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 52%, rgba(0, 0, 0, 0.55) 100%),
-    repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, 0.22) 2px 4px);
+    radial-gradient(ellipse at 50% 50%, rgba(0, 0, 0, 0) 50%, rgba(0, 0, 0, 0.6) 100%),
+    repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0) 0 2px, rgba(0, 0, 0, 0.24) 2px 3px);
   cursor: pointer;
   touch-action: manipulation;
   -webkit-tap-highlight-color: transparent;
-  transition: opacity 0.2s;
+}
+
+/* A hit area a little larger than the glass, for a thumb. */
+.intro-enter::after {
+  content: '';
+  position: absolute;
+  inset: -16px;
 }
 
 .intro-enter:hover {
-  box-shadow: 0 0 0 1px var(--sig);
+  box-shadow: 0 0 0 1px rgba(var(--cold), 0.55);
 }
 
 .intro-enter:focus-visible {
@@ -103,13 +146,17 @@ html.intro-on:not(.intro-ready) .intro > * {
   outline-offset: 4px;
 }
 
-.intro--entering .intro-enter {
-  pointer-events: none;
+.intro-flash {
+  position: absolute;
+  inset: 0;
+  background: #e8f4ff;
   opacity: 0;
+  pointer-events: none;
 }
 
 .intro-name,
 .intro-lang,
+.intro-ch,
 .intro-hint {
   position: absolute;
 }
@@ -126,13 +173,24 @@ html.intro-on:not(.intro-ready) .intro > * {
   right: var(--gutter);
 }
 
+/* Under the television, not in the middle of the room. */
+.intro-ch,
 .intro-hint {
-  left: 0;
-  right: 0;
-  bottom: calc(var(--u4) + env(safe-area-inset-bottom));
+  left: var(--tv-x, 50%);
+  transform: translateX(-50%);
+  white-space: nowrap;
   text-align: center;
-  color: var(--mid);
   font-size: var(--fs-s);
+}
+
+.intro-hint {
+  bottom: calc(var(--u4) + env(safe-area-inset-bottom));
+  color: var(--mid);
+}
+
+.intro-ch {
+  bottom: calc(var(--u4) + env(safe-area-inset-bottom) + 1.7rem);
+  color: rgb(var(--cold));
 }
 
 .intro-hint-touch {
@@ -149,16 +207,152 @@ html.intro-on:not(.intro-ready) .intro > * {
   }
 }
 
-.intro--entering .intro-name,
-.intro--entering .intro-lang,
-.intro--entering .intro-hint {
+/* 1. The set overloads: brighter, harder, shaking, while the script flicks through the channels. */
+.intro--surge .intro-enter,
+.intro--surge .intro-hint,
+.intro--surge .intro-ch,
+.intro--surge .intro-name,
+.intro--surge .intro-lang {
+  pointer-events: none;
+}
+
+.intro--surge .intro-hint,
+.intro--surge .intro-ch,
+.intro--surge .intro-name,
+.intro--surge .intro-lang {
   opacity: 0;
   transition: opacity var(--fast);
 }
 
-/* The last step: the room fades out over the site, which has been there underneath all along. */
+.intro--surge .intro-screen {
+  animation: intro-surge var(--intro-surge) linear forwards;
+}
+
+.intro--surge .intro-glow {
+  animation: intro-glow-up var(--intro-surge) linear forwards;
+}
+
+.intro--surge .intro-world {
+  animation: intro-shake var(--intro-surge) steps(1, end) forwards;
+}
+
+@keyframes intro-surge {
+  0% {
+    filter: brightness(1) contrast(1);
+    transform: translate(0, 0);
+  }
+  10% {
+    filter: brightness(1.9) contrast(1.5);
+    transform: translate(2px, -1px) skewX(4deg);
+  }
+  22% {
+    filter: brightness(1.2) contrast(1.2);
+    transform: translate(-3px, 0) skewX(-3deg);
+  }
+  36% {
+    filter: brightness(2.2) contrast(1.6);
+    transform: translate(1px, 2px) skewX(2deg);
+  }
+  55% {
+    filter: brightness(1.6) contrast(1.4);
+    transform: translate(-2px, -1px) skewX(-2deg);
+  }
+  78% {
+    filter: brightness(2.6) contrast(1.5);
+    transform: translate(1px, 0) skewX(1deg);
+  }
+  100% {
+    filter: brightness(3) contrast(1.3);
+    transform: translate(0, 0);
+  }
+}
+
+@keyframes intro-glow-up {
+  0% {
+    opacity: 0.9;
+  }
+  100% {
+    opacity: 3;
+    filter: brightness(2);
+  }
+}
+
+@keyframes intro-shake {
+  0% {
+    transform: translate(0, 0);
+  }
+  18% {
+    transform: translate(1px, 1px);
+  }
+  36% {
+    transform: translate(-1px, 0);
+  }
+  54% {
+    transform: translate(0, -1px);
+  }
+  72% {
+    transform: translate(1px, 0);
+  }
+  90% {
+    transform: translate(0, 1px);
+  }
+}
+
+/* 2. The camera dives: the glass grows until it fills the window, and whitens as it does. The scales are worked
+   out by the script so the speed looks steady (equal steps in size, not in pixels). */
+.intro--dive .intro-world {
+  animation: intro-dive var(--intro-dive) linear forwards;
+  will-change: transform;
+}
+
+.intro--dive .intro-screen {
+  border-radius: 0;
+  filter: brightness(3) contrast(1.3);
+  transition: border-radius var(--intro-dive) ease-in;
+}
+
+.intro--dive .intro-flash {
+  animation: intro-flash var(--intro-dive) ease-in forwards;
+}
+
+@keyframes intro-dive {
+  0% {
+    transform: translate(0, 0) scale(1);
+  }
+  25% {
+    transform: translate(calc(var(--dx) * 0.14), calc(var(--dy) * 0.14)) scale(var(--z1));
+  }
+  50% {
+    transform: translate(calc(var(--dx) * 0.42), calc(var(--dy) * 0.42)) scale(var(--z2));
+  }
+  75% {
+    transform: translate(calc(var(--dx) * 0.78), calc(var(--dy) * 0.78)) scale(var(--z3));
+  }
+  100% {
+    transform: translate(var(--dx), var(--dy)) scale(var(--z));
+  }
+}
+
+@keyframes intro-flash {
+  0%,
+  45% {
+    opacity: 0;
+  }
+  100% {
+    opacity: 0.92;
+  }
+}
+
+/* 3. The last step: everything fades out over the site, which has been there underneath all along. */
 .intro--leaving {
   opacity: 0 !important;
-  transition: opacity 450ms linear;
+  transition: opacity var(--intro-fade) linear;
   pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .intro-glow {
+    animation: none;
+    opacity: 0.85;
+  }
 }

@@ -56,6 +56,8 @@ export interface Scratch {
   burst: Lattice;
   /** Per-column and per-row positions on those lattices, and the hum of each row. */
   rowHum: Float32Array;
+  /** What `b` and `g` were last filled for, so a picture that has not moved is not worked out again. */
+  patternKey: string;
 }
 
 export function makeScratch(grid: Grid): Scratch {
@@ -67,6 +69,7 @@ export function makeScratch(grid: Grid): Scratch {
     streak: makeLattice(grid, STREAK_X / res, STREAK_Y / res),
     burst: makeLattice(grid, BURST_X / res, BURST_Y / res),
     rowHum: new Float32Array(grid.rows),
+    patternKey: '',
   };
 }
 
@@ -81,6 +84,13 @@ export interface FieldParams {
   strength: number;
   /** The carved title, or null when the field is too small for it. */
   title: Mask | null;
+  /**
+   * Which roll of the static this is. 0 is the one a still picture has; counting up gives a picture that never
+   * repeats, the grain and the tears of the interference moving on with every step.
+   */
+  tick?: number;
+  /** Only these rows (from, up to but not including) are written; the others are left as they were. */
+  rows?: readonly [number, number];
 }
 
 /* ---------------------------------------------------------------- noise */
@@ -489,14 +499,23 @@ const SLIP = 14;
 export function renderField(params: FieldParams, out: Cells, scratch: Scratch): void {
   const { grid, f, strength: s, delta, title } = params;
   const { cols, rows } = grid;
-  const bucket = Math.floor(f * 40);
-  const z = f * 3.1;
+  const tick = params.tick ?? 0;
+  const bucket = Math.floor(f * 40) + tick * 13;
+  const z = f * 3.1 + tick * 0.33;
+  const rowFrom = Math.max(0, Math.min(rows, Math.floor(params.rows?.[0] ?? 0)));
+  const rowTo = Math.max(rowFrom, Math.min(rows, Math.ceil(params.rows?.[1] ?? rows)));
   const locked = s >= 0.995;
   const active = s > 0.02;
   const reveal = smooth(0.06, 0.9, s);
 
   const fr = frameOf(grid, delta);
-  if (active) preparePattern(params.channel, scratch, fr);
+  if (active) {
+    const key = `${params.channel}|${delta}`;
+    if (scratch.patternKey !== key) {
+      preparePattern(params.channel, scratch, fr);
+      scratch.patternKey = key;
+    }
+  }
   const k = 1 / fr.res;
   const u = fr.unit;
 
@@ -511,7 +530,7 @@ export function renderField(params: FieldParams, out: Cells, scratch: Scratch): 
   const titleY = title ? Math.floor((rows - title.h) / 2) : 0;
   const titleReveal = smooth(0.5, 0.97, s);
 
-  for (let r = 0; r < rows; r += 1) {
+  for (let r = rowFrom; r < rowTo; r += 1) {
     let slip = 0;
     if (active && !locked) {
       const wobble = 0.6 + vnoise(0, r * 0.25 * k, z) * 0.8;
@@ -565,7 +584,7 @@ export function renderField(params: FieldParams, out: Cells, scratch: Scratch): 
 
       if (b < 0.05) {
         // Settled background: almost empty, with a little dust so it is not dead.
-        out.glyph[i] = hash3(c, r, 13) < 0.012 ? 1 : 0;
+        out.glyph[i] = hash3(c, r, 13 + tick * 7) < 0.012 ? 1 : 0;
         out.tone[i] = 0;
         continue;
       }

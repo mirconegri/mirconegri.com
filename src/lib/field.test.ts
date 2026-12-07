@@ -102,3 +102,74 @@ describe('renderField', () => {
     expect(bars(early)).toBeLessThan(bars(locked));
   });
 });
+
+describe('the lag', () => {
+  it('is the same picture as before when there is no tick, and a new roll for every tick', () => {
+    const still = run({ f: 2.5 }).text;
+    expect(run({ f: 2.5, tick: 0 }).text).toBe(still);
+    const a = run({ f: 2.5, tick: 1 }).text;
+    const b = run({ f: 2.5, tick: 2 }).text;
+    expect(a).not.toBe(still);
+    expect(a).not.toBe(b);
+    expect(run({ f: 2.5, tick: 2 }).text).toBe(b);
+    expect(filled(a)).toBeGreaterThan(300);
+  });
+
+  it('keeps a signal where it is while the static around it moves on', () => {
+    const params = { f: 2.97, channel: 'lab', delta: -0.03, strength: 0.96 } as const;
+    const a = run({ ...params, tick: 1 }).glyph;
+    const b = run({ ...params, tick: 2 }).glyph;
+    let same = 0;
+    let signal = 0;
+    for (let i = 0; i < a.length; i += 1) {
+      if ((a[i] ?? 0) > 0 || (b[i] ?? 0) > 0) signal += 1;
+      if ((a[i] ?? 0) > 0 && a[i] === b[i]) same += 1;
+    }
+    // Most of what is drawn is the pattern itself, which is the same whatever the roll.
+    expect(same / signal).toBeGreaterThan(0.6);
+  });
+
+  it('writes only the rows it is asked for, and writes them as the whole picture would', () => {
+    const params = { f: 2.5, tick: 5 } as const;
+    const whole = run(params);
+    const cells = makeCells(grid);
+    cells.glyph.fill(77);
+    cells.tone.fill(2);
+    renderField({ grid, f: 2.5, channel: 'identity', delta: -1.1, strength: 0, title: null, tick: 5, rows: [10, 20] }, cells, makeScratch(grid));
+    for (let r = 0; r < grid.rows; r += 1) {
+      for (let c = 0; c < grid.cols; c += 1) {
+        const i = r * grid.cols + c;
+        if (r >= 10 && r < 20) {
+          expect(cells.glyph[i]).toBe(whole.glyph[i]);
+          expect(cells.tone[i]).toBe(whole.tone[i]);
+        } else {
+          expect(cells.glyph[i]).toBe(77);
+          expect(cells.tone[i]).toBe(2);
+        }
+      }
+    }
+  });
+
+  it('gives bands of a signal the same pattern as the whole picture', () => {
+    const base = { grid, f: 1.94, channel: 'projects', delta: -0.06, strength: 0.8, title: null, tick: 3 } as const;
+    const whole = makeCells(grid);
+    renderField(base, whole, makeScratch(grid));
+    // One scratch used for two bands in a row, as the receiver does: the pattern is kept between them.
+    const scratch = makeScratch(grid);
+    const parts = makeCells(grid);
+    renderField({ ...base, rows: [0, 18] }, parts, scratch);
+    renderField({ ...base, rows: [18, 36] }, parts, scratch);
+    expect(fieldToText(parts, grid)).toBe(fieldToText(whole, grid));
+  });
+
+  it('keeps nothing once a different signal is asked for', () => {
+    const scratch = makeScratch(grid);
+    const a = makeCells(grid);
+    const b = makeCells(grid);
+    renderField({ grid, f: 1, channel: 'identity', delta: 0, strength: 1, title: null }, a, scratch);
+    renderField({ grid, f: 3, channel: 'lab', delta: 0, strength: 1, title: null }, b, scratch);
+    const fresh = makeCells(grid);
+    renderField({ grid, f: 3, channel: 'lab', delta: 0, strength: 1, title: null }, fresh, makeScratch(grid));
+    expect(fieldToText(b, grid)).toBe(fieldToText(fresh, grid));
+  });
+});
