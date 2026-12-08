@@ -4,7 +4,7 @@
 [![Deploy](https://img.shields.io/badge/Deploy-Cloudflare-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://pages.cloudflare.com/)
 [![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 
-Personal site of Mirco Negri, built as **The Signal Room**: an analog radio receiver made of ASCII. Three static HTML pages and one small TypeScript bundle (63 kB, 21 kB gzipped). No framework, no runtime dependencies, no images, no WebGL.
+Personal site of Mirco Negri, built as **The Signal Room**: an analog radio receiver made of ASCII. Three static HTML pages and one small TypeScript bundle (54 kB, 18 kB gzipped) and one 32 kB data file, the picture of the opening room (`assets/room.bin`). No framework, no runtime dependencies, no images, no WebGL.
 
 It opens on a cathode-ray television in the corner of a dark room (drawn in ASCII, seen from well back), its screen full of lag that never stops changing: a signal drifts across it, almost forms and is lost. Move the pointer over the glass and the static turns into each channel in turn, with its name under the set. Click the screen and the set overloads, the camera dives into the glass until it fills the window, and the site is there. There is no way back to the room until the page is reloaded. From there the page is a dark screen of static and a dial. Moving the dial changes the static into a picture, the way a signal forms; on a channel the receiver finds it and opens it. There are five signals:
 
@@ -43,10 +43,10 @@ The five presets under the dial and the `[index]` link in the header always reac
 
 ## How it behaves
 
-- **The lag is alive on purpose.** Off a channel the static is redrawn about nine times a second, a band at a time (a rolling band and a thin tear, so a tick costs a fraction of the whole picture); on the television glass, which is small, all of it fourteen times a second. This replaced an earlier rule, "nothing moves by itself", and it has a price: a ticker (`lag.ts`) owns the loop, asks for no frame between ticks, watches what each tick costs (its own code and the frame that comes late after it) and slows down to keep under a tenth of the time, never below four ticks a second. It stops completely while a panel is open, while the tab is hidden and with `prefers-reduced-motion`. Scanlines and grain are static CSS.
-- **Cost, measured and not.** In headless Chrome with software rendering (no GPU) the lag takes about 9 to 13% of the main thread at 1440×900 and 5% on a phone-sized window, 0% with reduced motion or a panel open; the television glass takes about the same. Real GPUs, Safari, Firefox and real phones have not been measured: the ticker is there so a slow one slows the lag down, not the page.
+- **The lag is alive on purpose.** Off a channel the static is redrawn about nine times a second, a band at a time (a rolling band and a thin tear, so a tick costs a fraction of the whole picture); on the television glass, fourteen times a second, a band of it at a time as well. This replaced an earlier rule, "nothing moves by itself", and it has a price: a ticker (`lag.ts`) owns the loop, asks for no frame between ticks, watches what each tick costs (its own code and the frame that comes late after it) and slows down to keep under a tenth of the time, never below four ticks a second. It stops completely while a panel is open, while the tab is hidden and with `prefers-reduced-motion`. Scanlines and grain are static CSS.
+- **Cost, measured and not.** In headless Chrome with software rendering (no GPU) the lag takes about 9 to 13% of the main thread at 1440×900 and 5% on a phone-sized window, 0% with reduced motion or a panel open; the television glass is part of that. Real GPUs, Safari, Firefox and real phones have not been measured: the ticker is there so a slow one slows the lag down, not the page.
 - **Reduced motion.** With `prefers-reduced-motion` there is no lag loop, no overload, no dive, no sweep and no decode: the television is a still picture that only answers the pointer, clicking it shows the site at once and a preset opens its panel at once.
-- **The television.** The room is drawn once, on a canvas, with the same text renderer as the receiver. Only the glass is alive: a second, small canvas (a few thousand cells, in finer type than the room) with the same field the site is made of. Over the glass the pointer is a dial across the whole band, left to right, and a line under the set names the channel it is on. The dive is one CSS animation (950 ms; the scales are worked out so the speed looks steady), the overload before it a 560 ms one. If the script never starts, the room hides itself after 6 s; without JavaScript it is not there at all.
+- **The television.** The room is a picture, cut into a lattice of 192 × 264 cells (the picture's own definition: about 5.8 × 5.3 px at its full size), each with one of 32 colours and one of seven levels of ink (`. : - = + * #`). It is drawn once, on a canvas, from sprites of the real typeface; where the whole picture does not fit the window it is fitted around the set (a narrow window is cropped at the sides, a wide one shows it whole with the foot cropped a little and the edges thinning out into the dark). Only the glass is alive: a second, small canvas (a few thousand cells, in finer type than the room) with the same field the site is made of, laid over the set's screen in perspective with one CSS `matrix3d()` worked out from the four corners of the glass in the picture. The same map, inverted, turns the pointer into a dial across the whole band, left to right, and a line under the set names the channel it is on. The dive is one CSS animation (950 ms; the scales are worked out so the glass, in perspective, ends up covering the window, at a steady speed), the overload before it a 560 ms one. The picture is asked for before the script starts (a `preload` in the head); if it does not come within 5 s, or cannot be read, the visitor goes straight to the site. If the script never starts, the room hides itself after 6 s; without JavaScript it is not there at all.
 - **English first, Italian on a button.** Every translated node carries `data-en` and `data-it`; the `EN | IT` switch swaps them in place, with no per-language routes. `?lang=it` forces Italian. English is the default whatever the browser language is.
 - **Deep links.** `#identity`, `#projects`, `#lab`, `#archive`, `#contact` and `#index` open the matching panel. The URL is updated with `replaceState`, so the back button leaves the site instead of walking through panels.
 - **No JavaScript.** All the content is in the HTML. Without the script the panels are plain sections of a page, and the contact form still posts to Formspree.
@@ -62,7 +62,17 @@ The receiver is a few small pure functions with a thin DOM layer around them.
 3. `atlas.ts` paints a grid of about 36,000 cells at most, in small type (7 px on a desktop, 6 px on a phone, `grid.ts` chooses the size from the window and the pixel ratio): one `fillText` per row and tone, with the letter spacing set so the cells line up. Where the browser cannot do that exactly it falls back to a prerendered atlas, one `drawImage` per cell.
 4. `lag.ts` says which rows to redraw on each tick (`lagBands`) and owns the loop (`createTicker`) with its cost limit. `field.ts` takes a `tick` to roll the noise and a row range to redo only a band, and `atlas.ts` clears and repaints just those rows.
 5. `receiver.ts` reads the pointer, the keys and the layout, asks the tuner for a position, and hands the lag to the ticker.
-6. `room.ts` draws the opening room (television, table, hanging lamp and its cone of light, shelf, posters, chair) into the same kind of cell grid, and `intro.ts` runs the glass, the hover dial, the overload and the dive, and takes the room away.
+6. `scene.ts` reads the picture of the opening room, fits it to the window, paints it, and works out where the glass is (a projective map from a flat rectangle to the four corners, its inverse, the camera move of the dive); `intro.ts` runs the glass, the hover dial, the overload and the dive, and takes the room away.
+
+## The picture of the room
+
+`assets/room.bin` is made from a picture of the room by `tools/room-image.py` (Python 3 with Pillow and NumPy), not by hand:
+
+```bash
+python3 tools/room-image.py picture.png assets/room.bin [preview.png]
+```
+
+For each cell of the lattice it keeps the brightest colour in it, picks one of 32 colours for the whole picture (k-means, with every band of brightness weighted the same so the few hottest cells keep colours of their own), and the level of ink from how much of the cell is lit, spread over the seven levels by rank. Cells with next to nothing in them stay empty, and so do the screen of the television (the live glass goes there) and the baked-in caption, so a picture with a different set in it needs the constants at the top of the script changed: the four corners of the glass (`QUAD`), the caption's box (`HINT`) and the lattice (`COLS`, `ROWS`). The file is run-length coded: a 3-byte tag, the sizes, the glass, the palette and one byte per cell (`level << 5 | colour`, a zero byte and a count for a run of empty cells).
 
 ## Design tokens
 
@@ -105,7 +115,8 @@ mirconegri.com/
 │       ├── decode.ts    # Title decode on open (tested)
 │       ├── atlas.ts     # Canvas text painter (with an atlas fallback)
 │       ├── grid.ts      # Cell size, columns and rows for a window (pure, tested)
-│       ├── room.ts      # The opening room: television, table, lamp, shelf (pure, tested)
+│       ├── scene.ts     # The opening room: reads the picture, fits and paints it, maps the glass (pure parts tested)
+│       ├── scene.fixture.ts # Writes small pictures for the tests
 │       ├── lag.ts       # Which rows the lag redraws, and the ticker with a cost limit (pure parts tested)
 │       ├── intro.ts     # The television, its live glass, the hover dial and the dive
 │       ├── receiver.ts  # Canvas, dial, pointer, touch, keys, readout
@@ -116,7 +127,8 @@ mirconegri.com/
 │       ├── dom.ts       # select / selectAll / on helpers
 │       └── testing.ts   # Test helper
 ├── fonts/space-mono/    # woff2 files and the OFL licence
-└── assets/              # CV (PDF) and the LifeOS icon
+├── tools/room-image.py  # Cuts a picture into assets/room.bin (see below)
+└── assets/              # The opening room (room.bin), the CV (PDF) and the LifeOS icon
 ```
 
 ## Getting started

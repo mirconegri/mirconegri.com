@@ -29,7 +29,16 @@
     } catch (error) {}
     root.lang = lang === 'it' ? 'it' : 'en';
     root.classList.add('js');
-    if (!location.hash) root.classList.add('intro-on');
+    if (!location.hash) {
+      root.classList.add('intro-on');
+      // The picture of the room is the one thing the opening waits for: ask for it before the script is in.
+      var room = document.createElement('link');
+      room.rel = 'preload';
+      room.as = 'fetch';
+      room.href = 'assets/room.bin';
+      room.crossOrigin = 'anonymous';
+      document.head.appendChild(room);
+    }
   })();
 </script>
 
@@ -46,8 +55,10 @@
   <div class="intro-world">
     <canvas class="intro-room" data-intro-room aria-hidden="true"></canvas>
     <div class="intro-glow" aria-hidden="true"></div>
-    <div class="intro-screen" aria-hidden="true"><canvas class="intro-static" data-intro-static></canvas></div>
-    <button type="button" class="intro-enter" data-intro-enter aria-label="Enter the site: turn on the screen" data-label-en="Enter the site: turn on the screen" data-label-it="Entra nel sito: accendi lo schermo"></button>
+    <div class="intro-quad">
+      <div class="intro-screen" aria-hidden="true"><canvas class="intro-static" data-intro-static></canvas></div>
+      <button type="button" class="intro-enter" data-intro-enter aria-label="Enter the site: turn on the screen" data-label-en="Enter the site: turn on the screen" data-label-it="Entra nel sito: accendi lo schermo"></button>
+    </div>
   </div>
   <div class="intro-flash" aria-hidden="true"></div>
   <p class="intro-name">Mirco Negri</p>

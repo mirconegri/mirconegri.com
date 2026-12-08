@@ -4,56 +4,21 @@ import {
   channelLabel,
   DIVE_MS,
   dialAt,
-  diveTo,
   FADE_MS,
+  fetchScene,
   glassStrength,
   hoverDial,
   LANDING,
+  LOAD_MS,
+  MAX_ROOM_PIXELS,
   mountIntro,
+  roomDpr,
   SURGE_MS,
   surgeDial,
   WANDER_S,
 } from './intro';
-import { layoutRoom } from './room';
-
-const SIZES: Array<[number, number]> = [
-  [1440, 900],
-  [1920, 1080],
-  [2560, 1440],
-  [1024, 768],
-  [390, 844],
-  [360, 640],
-  [820, 1180],
-  [3000, 500],
-  [320, 320],
-];
-
-describe('diveTo', () => {
-  it.each(SIZES)('makes the glass cover the window, centred, at %i x %i', (vw, vh) => {
-    const { hole } = layoutRoom(vw, vh);
-    const move = diveTo(hole, vw, vh);
-    expect(hole.w * move.z).toBeGreaterThanOrEqual(vw);
-    expect(hole.h * move.z).toBeGreaterThanOrEqual(vh);
-    // Not by much more than it has to: the dive ends on the glass, not on a corner of it.
-    expect(Math.min((hole.w * move.z) / vw, (hole.h * move.z) / vh)).toBeLessThan(1.05);
-    expect(hole.x + hole.w / 2 + move.dx).toBeCloseTo(vw / 2, 6);
-    expect(hole.y + hole.h / 2 + move.dy).toBeCloseTo(vh / 2, 6);
-  });
-
-  it('goes in at a steady rate: each stop is the same share of the way in, in size', () => {
-    const { hole } = layoutRoom(1440, 900);
-    const { z, stops } = diveTo(hole, 1440, 900);
-    expect(z).toBeGreaterThan(4);
-    const [a, b, c] = stops;
-    expect(a).toBeGreaterThan(1);
-    expect(a).toBeLessThan(b);
-    expect(b).toBeLessThan(c);
-    expect(c).toBeLessThan(z);
-    expect(Math.log(a) / Math.log(z)).toBeCloseTo(0.22, 9);
-    expect(Math.log(b) / Math.log(z)).toBeCloseTo(0.5, 9);
-    expect(Math.log(c) / Math.log(z)).toBeCloseTo(0.78, 9);
-  });
-});
+import { applyMatrix, sceneLayout } from './scene';
+import { encodeScene, smallScene } from './scene.fixture';
 
 describe('the dial left alone', () => {
   it('starts just under the first channel, so a ghost of it is forming', () => {
@@ -194,12 +159,74 @@ const ROOM = `
   <div data-intro class="intro">
     <div class="intro-world">
       <canvas data-intro-room></canvas>
-      <div class="intro-screen"><canvas data-intro-static></canvas></div>
-      <button data-intro-enter type="button">enter</button>
+      <div class="intro-quad">
+        <div class="intro-screen"><canvas data-intro-static></canvas></div>
+        <button data-intro-enter type="button">enter</button>
+      </div>
     </div>
     <p data-intro-ch></p>
   </div>
   <main id="site">site</main>`;
+
+const loaded = async () => smallScene();
+
+/** Lets the room "arrive": the picture is awaited, so the first frame is a microtask away. */
+async function arrive(): Promise<void> {
+  await vi.advanceTimersByTimeAsync(0);
+}
+
+describe('roomDpr', () => {
+  it('follows the screen up to two, never below one', () => {
+    expect(roomDpr(1000, 700, 1)).toBe(1);
+    expect(roomDpr(1000, 700, 2)).toBe(2);
+    expect(roomDpr(500, 500, 3)).toBe(2);
+    expect(roomDpr(500, 500, 0)).toBe(1);
+  });
+
+  it('draws a big window softer rather than heavier', () => {
+    const dpr = roomDpr(2560, 1440, 2);
+    expect(dpr).toBeLessThan(2);
+    expect(dpr).toBeGreaterThanOrEqual(1);
+    expect(2560 * 1440 * dpr * dpr).toBeLessThanOrEqual(MAX_ROOM_PIXELS + 1);
+    expect(roomDpr(390, 844, 3) ** 2 * 390 * 844).toBeLessThanOrEqual(MAX_ROOM_PIXELS);
+  });
+});
+
+describe('fetchScene', () => {
+  afterEach(() => vi.unstubAllGlobals());
+
+  it('reads the picture from the address it is given', async () => {
+    const bytes = encodeScene({
+      cols: 2,
+      rows: 1,
+      width: 10,
+      height: 10,
+      quad: [
+        { x: 1, y: 1 },
+        { x: 8, y: 1 },
+        { x: 8, y: 8 },
+        { x: 1, y: 8 },
+      ],
+      palette: [[10, 20, 30]],
+      cells: [32, 0],
+    });
+    const fetcher = vi.fn(async () => new Response(bytes));
+    vi.stubGlobal('fetch', fetcher);
+    const scene = await fetchScene('somewhere/room.bin');
+    expect(fetcher).toHaveBeenCalledWith('somewhere/room.bin');
+    expect(scene?.cols).toBe(2);
+    expect(scene?.palette).toEqual(['#0a141e']);
+  });
+
+  it('says there is no room when the file is missing, is not a room, or cannot be fetched', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('nope', { status: 404 })));
+    expect(await fetchScene()).toBeNull();
+    vi.stubGlobal('fetch', vi.fn(async () => new Response('this is a web page, not a room')));
+    expect(await fetchScene()).toBeNull();
+    vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('offline'))));
+    expect(await fetchScene()).toBeNull();
+  });
+});
 
 describe('mountIntro', () => {
   beforeEach(() => {
@@ -217,22 +244,76 @@ describe('mountIntro', () => {
   it('does nothing, and clears the flag, when the page has no room', () => {
     document.body.innerHTML = '<main>site</main>';
     const onEnter = vi.fn();
-    expect(mountIntro({ reduceMotion: false, onEnter })).toBeNull();
+    expect(mountIntro({ reduceMotion: false, onEnter, loadScene: loaded })).toBeNull();
     expect(document.documentElement.classList.contains('intro-on')).toBe(false);
     expect(onEnter).not.toHaveBeenCalled();
   });
 
-  it('goes straight to the site when the room cannot be drawn', () => {
-    document.body.innerHTML = ROOM;
-    // A browser that refuses a 2d context; jsdom has none either, this just keeps its warning quiet.
-    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
-    const onEnter = vi.fn();
-    expect(mountIntro({ reduceMotion: false, onEnter })).toBeNull();
-    expect(document.querySelector('[data-intro]')).toBeNull();
-    expect(document.querySelector('#site')?.hasAttribute('inert')).toBe(false);
-    expect(document.documentElement.classList.contains('intro-on')).toBe(false);
-    expect(onEnter).toHaveBeenCalledTimes(1);
-    expect(onEnter).toHaveBeenCalledWith(false);
+  describe('when the picture does not come', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
+      vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => stubContext() as never);
+      document.body.innerHTML = ROOM;
+    });
+
+    const gone = (onEnter: ReturnType<typeof vi.fn>) => {
+      expect(document.querySelector('[data-intro]')).toBeNull();
+      expect(document.querySelector('#site')?.hasAttribute('inert')).toBe(false);
+      expect(document.documentElement.classList.contains('intro-on')).toBe(false);
+      expect(onEnter).toHaveBeenCalledTimes(1);
+      expect(onEnter).toHaveBeenCalledWith(false);
+    };
+
+    it('goes straight to the site when the file is not a room', async () => {
+      const onEnter = vi.fn();
+      mountIntro({ reduceMotion: false, onEnter, loadScene: async () => null });
+      await arrive();
+      gone(onEnter);
+    });
+
+    it('goes straight to the site when loading it throws', async () => {
+      const onEnter = vi.fn();
+      mountIntro({ reduceMotion: false, onEnter, loadScene: () => Promise.reject(new Error('offline')) });
+      await arrive();
+      gone(onEnter);
+    });
+
+    it('goes straight to the site when the room cannot be drawn', async () => {
+      // A browser that refuses a 2d context.
+      vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null);
+      const onEnter = vi.fn();
+      mountIntro({ reduceMotion: false, onEnter, loadScene: loaded });
+      await arrive();
+      gone(onEnter);
+    });
+
+    it('does not wait for ever: a picture that never arrives lets the visitor through', async () => {
+      const onEnter = vi.fn();
+      mountIntro({ reduceMotion: false, onEnter, loadScene: () => new Promise(() => undefined) });
+      await vi.advanceTimersByTimeAsync(LOAD_MS - 100);
+      expect(onEnter).not.toHaveBeenCalled();
+      expect(document.querySelector('#site')?.hasAttribute('inert')).toBe(true);
+      await vi.advanceTimersByTimeAsync(200);
+      gone(onEnter);
+    });
+
+    it('does not draw a room that arrives after the visitor was let through', async () => {
+      const onEnter = vi.fn();
+      let arrived: (scene: Awaited<ReturnType<typeof loaded>>) => void = () => undefined;
+      mountIntro({
+        reduceMotion: false,
+        onEnter,
+        loadScene: () =>
+          new Promise((resolve) => {
+            arrived = resolve;
+          }),
+      });
+      await vi.advanceTimersByTimeAsync(LOAD_MS + 10);
+      arrived(smallScene());
+      await arrive();
+      expect(onEnter).toHaveBeenCalledTimes(1);
+      expect(vi.getTimerCount()).toBe(0);
+    });
   });
 
   describe('with a room that draws', () => {
@@ -242,86 +323,113 @@ describe('mountIntro', () => {
       document.body.innerHTML = ROOM;
     });
 
-    it('holds the rest of the page back while the room is up, and gives it back after', () => {
-      const intro = mountIntro({ reduceMotion: false, onEnter: vi.fn() });
+    const click = (detail = 1) =>
+      document.querySelector<HTMLButtonElement>('[data-intro-enter]')?.dispatchEvent(new MouseEvent('click', { detail, bubbles: true }));
+
+    it('keeps the room dark and the page held back until the picture is in, then shows it', async () => {
+      const intro = mountIntro({ reduceMotion: false, onEnter: vi.fn(), loadScene: loaded });
       expect(intro?.active()).toBe(true);
       expect(document.querySelector('#site')?.hasAttribute('inert')).toBe(true);
+      expect(document.documentElement.classList.contains('intro-ready')).toBe(false);
+      await arrive();
       expect(document.documentElement.classList.contains('intro-ready')).toBe(true);
-      document.querySelector<HTMLButtonElement>('[data-intro-enter]')?.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true }));
-      vi.advanceTimersByTime(SURGE_MS + DIVE_MS + FADE_MS + 500);
+      click();
+      await vi.advanceTimersByTimeAsync(SURGE_MS + DIVE_MS + FADE_MS + 500);
       expect(intro?.active()).toBe(false);
       expect(document.querySelector('#site')?.hasAttribute('inert')).toBe(false);
     });
 
-    it('goes through the overload, the dive and the fade in order, then leaves once', () => {
+    it('hands the style sheet the glass, its perspective and the camera move', async () => {
+      mountIntro({ reduceMotion: false, onEnter: vi.fn(), loadScene: loaded });
+      await arrive();
+      const style = (document.querySelector('[data-intro]') as HTMLElement).style;
+      const l = sceneLayout(smallScene(), window.innerWidth, window.innerHeight);
+      expect(Number.parseFloat(style.getPropertyValue('--gw'))).toBeCloseTo(l.glassW, 1);
+      expect(Number.parseFloat(style.getPropertyValue('--gh'))).toBeCloseTo(l.glassH, 1);
+      expect(style.getPropertyValue('--m').split(',')).toHaveLength(16);
+      expect(Number.parseFloat(style.getPropertyValue('--z'))).toBeCloseTo(l.dive.z, 2);
+      expect(Number.parseFloat(style.getPropertyValue('--hx'))).toBeCloseTo(l.centre.x, 1);
+      expect(Number.parseFloat(style.getPropertyValue('--z1'))).toBeGreaterThan(1);
+    });
+
+    it('goes through the overload, the dive and the fade in order, then leaves once', async () => {
       const onEnter = vi.fn();
-      mountIntro({ reduceMotion: false, onEnter });
+      mountIntro({ reduceMotion: false, onEnter, loadScene: loaded });
+      await arrive();
       const root = document.querySelector('[data-intro]') as HTMLElement;
-      document.querySelector<HTMLButtonElement>('[data-intro-enter]')?.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true }));
+      click();
       expect(root.classList.contains('intro--surge')).toBe(true);
       expect(root.classList.contains('intro--dive')).toBe(false);
-      vi.advanceTimersByTime(SURGE_MS + 5);
+      await vi.advanceTimersByTimeAsync(SURGE_MS + 5);
       expect(root.classList.contains('intro--dive')).toBe(true);
       expect(root.classList.contains('intro--leaving')).toBe(false);
-      vi.advanceTimersByTime(DIVE_MS);
+      await vi.advanceTimersByTimeAsync(DIVE_MS);
       expect(root.classList.contains('intro--leaving')).toBe(true);
       expect(onEnter).not.toHaveBeenCalled();
-      vi.advanceTimersByTime(FADE_MS + 100);
+      await vi.advanceTimersByTimeAsync(FADE_MS + 100);
       expect(onEnter).toHaveBeenCalledTimes(1);
       expect(onEnter).toHaveBeenCalledWith(false);
       expect(document.querySelector('[data-intro]')).toBeNull();
       expect(document.documentElement.classList.contains('intro-on')).toBe(false);
     });
 
-    it('ignores a second click while the sequence runs', () => {
+    it('ignores a second click while the sequence runs', async () => {
       const onEnter = vi.fn();
-      mountIntro({ reduceMotion: false, onEnter });
-      const enter = document.querySelector<HTMLButtonElement>('[data-intro-enter]');
-      enter?.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true }));
-      vi.advanceTimersByTime(300);
-      enter?.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true }));
-      vi.advanceTimersByTime(SURGE_MS + DIVE_MS + FADE_MS + 500);
+      mountIntro({ reduceMotion: false, onEnter, loadScene: loaded });
+      await arrive();
+      click();
+      await vi.advanceTimersByTimeAsync(300);
+      click();
+      await vi.advanceTimersByTimeAsync(SURGE_MS + DIVE_MS + FADE_MS + 500);
       expect(onEnter).toHaveBeenCalledTimes(1);
     });
 
-    it('tells the page the screen was entered with the keyboard when Enter or Space was used', () => {
+    it('tells the page the screen was entered with the keyboard when Enter or Space was used', async () => {
       const onEnter = vi.fn();
-      mountIntro({ reduceMotion: false, onEnter });
+      mountIntro({ reduceMotion: false, onEnter, loadScene: loaded });
+      await arrive();
       // A click made by a key has no pointer position, which shows as `detail` 0.
-      document.querySelector<HTMLButtonElement>('[data-intro-enter]')?.dispatchEvent(new MouseEvent('click', { detail: 0, bubbles: true }));
-      vi.advanceTimersByTime(SURGE_MS + DIVE_MS + FADE_MS + 500);
+      click(0);
+      await vi.advanceTimersByTimeAsync(SURGE_MS + DIVE_MS + FADE_MS + 500);
       expect(onEnter).toHaveBeenCalledWith(true);
     });
 
-    it('goes in at once, with no sequence, when the visitor asked for less motion', () => {
+    it('goes in at once, with no sequence, when the visitor asked for less motion', async () => {
       const onEnter = vi.fn();
-      mountIntro({ reduceMotion: true, onEnter });
-      document.querySelector<HTMLButtonElement>('[data-intro-enter]')?.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true }));
+      mountIntro({ reduceMotion: true, onEnter, loadScene: loaded });
+      await arrive();
+      click();
       expect(onEnter).toHaveBeenCalledTimes(1);
       expect(document.querySelector('[data-intro]')).toBeNull();
     });
 
-    it('turns the dial under the pointer and names the channel it lands on', () => {
-      mountIntro({ reduceMotion: false, onEnter: vi.fn() });
+    it('turns the dial under the pointer, in perspective, and names the channel it lands on', async () => {
+      mountIntro({ reduceMotion: false, onEnter: vi.fn(), loadScene: loaded });
+      await arrive();
       const label = document.querySelector('[data-intro-ch]') as HTMLElement;
       const enter = document.querySelector<HTMLButtonElement>('[data-intro-enter]');
-      const hole = layoutRoom(window.innerWidth, window.innerHeight).hole;
+      const l = sceneLayout(smallScene(), window.innerWidth, window.innerHeight);
+      // A point of the window that is `u` of the way across the glass, wherever the glass is drawn.
+      const at = (u: number) => applyMatrix(l.matrix, u * l.glassW, l.glassH / 2);
       expect(label.textContent).toBe('');
-      enter?.dispatchEvent(new MouseEvent('pointermove', { clientX: hole.x + hole.w * 0.5, clientY: hole.y + hole.h / 2, bubbles: true }));
-      vi.advanceTimersByTime(50);
+      let p = at(0.5);
+      enter?.dispatchEvent(new MouseEvent('pointermove', { clientX: p.x, clientY: p.y, bubbles: true }));
+      await vi.advanceTimersByTimeAsync(50);
       expect(label.textContent).toBe('CH 03 · LAB');
-      enter?.dispatchEvent(new MouseEvent('pointermove', { clientX: hole.x + hole.w * 0.9, clientY: hole.y + hole.h / 2, bubbles: true }));
-      vi.advanceTimersByTime(50);
+      p = at(0.9);
+      enter?.dispatchEvent(new MouseEvent('pointermove', { clientX: p.x, clientY: p.y, bubbles: true }));
+      await vi.advanceTimersByTimeAsync(50);
       expect(label.textContent).toBe('CH 05 · CONTACT');
       enter?.dispatchEvent(new MouseEvent('pointerleave', { bubbles: true }));
-      vi.advanceTimersByTime(50);
+      await vi.advanceTimersByTimeAsync(50);
       expect(label.textContent).toBe('');
     });
 
-    it('stops everything it started when it leaves: no frame is left running', () => {
-      mountIntro({ reduceMotion: false, onEnter: vi.fn() });
-      document.querySelector<HTMLButtonElement>('[data-intro-enter]')?.dispatchEvent(new MouseEvent('click', { detail: 1, bubbles: true }));
-      vi.advanceTimersByTime(SURGE_MS + DIVE_MS + FADE_MS + 500);
+    it('stops everything it started when it leaves: no frame is left running', async () => {
+      mountIntro({ reduceMotion: false, onEnter: vi.fn(), loadScene: loaded });
+      await arrive();
+      click();
+      await vi.advanceTimersByTimeAsync(SURGE_MS + DIVE_MS + FADE_MS + 500);
       expect(vi.getTimerCount()).toBe(0);
     });
   });

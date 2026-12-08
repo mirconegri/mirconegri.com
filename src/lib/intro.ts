@@ -3,25 +3,55 @@ import { CHANNELS, posAtFraction, read, snap } from './band';
 import { on, select } from './dom';
 import { type Cells, type Grid, makeCells, makeScratch, renderField, type Scratch } from './field';
 import { FAMILY } from './grid';
-import { createTicker, type Ticker } from './lag';
-import { layoutRoom, type Rect, type RoomLayout, renderRoom } from './room';
+import { createTicker, lagBands, type Ticker } from './lag';
+import { cssMatrix, glassFraction, type Layout, paintScene, parseScene, type Scene, sceneLayout } from './scene';
 
 /**
- * The opening: a television in a dark room, seen from well back. Its screen is the lag, the same interference
- * the site is made of, and it never settles: a signal drifts across it, comes close to forming and is lost.
- * Moving the pointer over the glass turns the dial, so the static resolves into each channel in turn. Clicking
- * the glass overloads the set, the camera dives into it until the glass fills the window, and then the site
- * is there. There is no way back until the page is reloaded.
+ * The opening: a television in a dark room, seen from well back. The room is a picture (`assets/room.bin`, made
+ * from the reference image by `tools/room-image.py`) painted in characters at the picture's own definition.
+ * Its screen is the lag, the same interference the site is made of, and it never settles: a signal drifts
+ * across it, comes close to forming and is lost. The glass sits on the picture in perspective, as the set stands
+ * in it. Moving the pointer over the glass turns the dial, so the static resolves into each channel in turn.
+ * Clicking the glass overloads the set, the camera dives into it until the glass fills the window, and then the
+ * site is there. There is no way back until the page is reloaded.
  *
- * The room is painted once. Only the glass is alive, and it is small (a few thousand cells), so a ticker redrawing
- * all of it a dozen times a second costs next to nothing. The dive is one CSS animation.
+ * The room is painted once. Only the glass is alive, and it is small, so a ticker redrawing all of it a dozen
+ * times a second costs next to nothing. The dive is one CSS animation.
  */
 
 export interface Intro {
   active(): boolean;
 }
 
+/** Where the picture of the room is kept, next to the page. */
+export const SCENE_URL = 'assets/room.bin';
+/** How long the room may take to arrive before the visitor is let through to the site instead. */
+export const LOAD_MS = 5000;
+/** The most pixels the room's canvas takes; a big window on a sharp screen is drawn a little softer rather than heavier. */
+export const MAX_ROOM_PIXELS = 8_000_000;
+
+export type LoadScene = () => Promise<Scene | null>;
+
+/** Fetches and reads the room. Anything that goes wrong is the same answer: there is no room. */
+export async function fetchScene(url: string = SCENE_URL): Promise<Scene | null> {
+  try {
+    const response = await fetch(url);
+    if (!response.ok) return null;
+    return parseScene(await response.arrayBuffer());
+  } catch {
+    return null;
+  }
+}
+
+/** Pure: the pixel ratio the room is drawn at. */
+export function roomDpr(vw: number, vh: number, device: number): number {
+  const want = Math.min(2, Math.max(1, device || 1));
+  return Math.max(1, Math.min(want, Math.sqrt(MAX_ROOM_PIXELS / Math.max(1, vw * vh))));
+}
+
 export interface IntroOptions {
+  /** For tests; the page fetches `assets/room.bin`. */
+  loadScene?: LoadScene;
   reduceMotion: boolean;
   /** Called once the room is gone. `byKeyboard` is true when the screen was "clicked" with Enter or Space. */
   onEnter: (byKeyboard: boolean) => void;
@@ -77,28 +107,6 @@ export function surgeDial(p: number): number {
   return (channel?.pos ?? LANDING) + ((i % 3) - 1) * 0.12;
 }
 
-/** The camera move that makes the glass fill the window. */
-export interface Dive {
-  /** Moving the middle of the glass to the middle of the window. */
-  dx: number;
-  dy: number;
-  /** The scale that makes the glass cover the window, with a little to spare. */
-  z: number;
-  /** Scales a quarter, a half and three quarters of the way through, so the move reads as steady speed and not as a late rush. */
-  stops: [number, number, number];
-}
-
-/** Pure: how the world moves so that `hole` fills a window of `vw` by `vh`. */
-export function diveTo(hole: Rect, vw: number, vh: number): Dive {
-  const z = Math.max(vw / hole.w, vh / hole.h) * 1.04;
-  return {
-    dx: vw / 2 - (hole.x + hole.w / 2),
-    dy: vh / 2 - (hole.y + hole.h / 2),
-    z,
-    stops: [z ** 0.22, z ** 0.5, z ** 0.78],
-  };
-}
-
 /**
  * How much of a channel the glass shows. Even tuned, the picture stays stippled and flutters, so the lag is always
  * there between the strokes; only the dive, at the end, shows the signal whole.
@@ -143,40 +151,14 @@ function prepareGlass(canvas: HTMLCanvasElement, width: number, height: number):
   return { canvas, painter, grid, cells: makeCells(grid), scratch: makeScratch(grid) };
 }
 
-interface Backdrop {
-  canvas: HTMLCanvasElement;
-  painter: Painter;
-  grid: Grid;
-  cells: Cells;
-  css: { w: number; h: number };
-}
-
-function prepareRoom(canvas: HTMLCanvasElement, width: number, height: number): Backdrop | null {
+/** Paints the room into the canvas, at the window's size. */
+function prepareRoom(canvas: HTMLCanvasElement, scene: Scene, layout: Layout, vw: number, vh: number): boolean {
   const ctx = canvas.getContext('2d');
-  if (!ctx) return null;
-  const dpr = Math.min(2, window.devicePixelRatio || 1);
-  const small = width < 640;
-  const font = small ? 6 : 7;
-  const cell = {
-    w: Math.max(1, Math.round(measureChar(FAMILY, font) * dpr)),
-    h: Math.max(1, Math.round(font * 1.2 * dpr)),
-  };
-  const cols = Math.max(8, Math.floor((width * dpr) / cell.w));
-  const rows = Math.max(4, Math.floor((height * dpr) / cell.h));
-  canvas.width = cols * cell.w;
-  canvas.height = rows * cell.h;
-  const styles = getComputedStyle(document.documentElement);
-  const tone = (name: string, fallback: string) => styles.getPropertyValue(name).trim() || fallback;
-  const painter = createPainter(ctx, {
-    family: FAMILY,
-    size: font,
-    dpr,
-    cell,
-    colors: [tone('--tone-0', '#383c3f'), tone('--tone-1', '#6c7175'), tone('--tone-2', '#d9d7cf'), tone('--tone-3', '#ffb02e')],
-  });
-  if (!painter) return null;
-  const grid: Grid = { cols, rows, aspect: cell.h / cell.w, res: (small ? 12 : 14) / font };
-  return { canvas, painter, grid, cells: makeCells(grid), css: { w: width / cols, h: height / rows } };
+  if (!ctx) return false;
+  const dpr = roomDpr(vw, vh, window.devicePixelRatio);
+  canvas.width = Math.round(vw * dpr);
+  canvas.height = Math.round(vh * dpr);
+  return paintScene(ctx, scene, layout.view, dpr, vw, vh);
 }
 
 type Phase = 'idle' | 'surge' | 'dive' | 'leaving' | 'gone';
@@ -193,17 +175,19 @@ export function mountIntro(options: IntroOptions): Intro | null {
     return null;
   }
 
+  const button: HTMLButtonElement = enter;
   let phase: Phase = 'idle';
   let phaseStart = performance.now();
   const born = phaseStart;
-  let room: Backdrop | null = null;
+  let scene: Scene | null = null;
   let glass: Glass | null = null;
-  let layout: RoomLayout | null = null;
+  let layout: Layout | null = null;
   let hover: number | null = null;
   let tick = 0;
   let shown = '';
   let queued = false;
   let timer = 0;
+  let watchdog = 0;
   let byKeyboard = false;
   let ticker: Ticker | null = null;
   const offs: Array<() => void> = [];
@@ -226,26 +210,34 @@ export function mountIntro(options: IntroOptions): Intro | null {
     return dialAt((now - born) / 1000);
   }
 
-  /** One picture of the lag on the glass. */
-  function frame(): void {
+  /**
+   * One picture of the lag on the glass. While the set sits there only a rolling band of rows is redone each tick
+   * (the way a hum bar crosses a real set), which is a quarter of the work; whenever something has changed (the
+   * pointer, the overload, the dive, the layout) the whole glass is.
+   */
+  function frame(whole = true): void {
     if (!glass) return;
     tick += 1;
     const f = dial();
     const reading = read(f);
-    renderField(
-      {
-        grid: glass.grid,
-        f,
-        channel: reading.channel.id,
-        delta: reading.delta,
-        strength: glassStrength(reading.strength, phase, tick),
-        title: null,
-        tick,
-      },
-      glass.cells,
-      glass.scratch,
-    );
-    glass.painter.draw(glass.cells, glass.grid);
+    const params = {
+      grid: glass.grid,
+      f,
+      channel: reading.channel.id,
+      delta: reading.delta,
+      strength: glassStrength(reading.strength, phase, tick),
+      title: null,
+      tick,
+    };
+    if (whole) {
+      renderField(params, glass.cells, glass.scratch);
+      glass.painter.draw(glass.cells, glass.grid);
+    } else {
+      for (const band of lagBands(glass.grid.rows, tick)) {
+        renderField({ ...params, rows: [band.from, band.to] }, glass.cells, glass.scratch);
+        glass.painter.drawRows(glass.cells, glass.grid, band.from, band.to);
+      }
+    }
     if (label) {
       const text = phase === 'idle' && hover !== null ? channelLabel(f, lang()) : '';
       if (text !== shown) {
@@ -255,38 +247,37 @@ export function mountIntro(options: IntroOptions): Intro | null {
     }
   }
 
-  function setVars(l: RoomLayout, move: Dive): void {
+  /** Hands the style sheet what it cannot work out itself: where the glass is, in what perspective, and how the camera goes in. */
+  function setVars(l: Layout, vw: number): void {
     const style = root?.style;
     if (!style) return;
     const px = (name: string, value: number) => style.setProperty(name, `${Math.round(value * 100) / 100}px`);
-    const { hole, body } = l;
-    px('--hole-x', hole.x);
-    px('--hole-y', hole.y);
-    px('--hole-w', hole.w);
-    px('--hole-h', hole.h);
-    px('--hole-r', hole.r);
-    px('--hx', hole.x + hole.w / 2);
-    px('--hy', hole.y + hole.h / 2);
-    px('--tv-x', body.x + body.w / 2);
-    px('--tv-w', body.w);
-    px('--dx', move.dx);
-    px('--dy', move.dy);
-    style.setProperty('--z', String(Math.round(move.z * 1000) / 1000));
-    move.stops.forEach((stop, i) => {
-      style.setProperty(`--z${i + 1}`, String(Math.round(stop * 1000) / 1000));
+    const num = (name: string, value: number) => style.setProperty(name, String(Math.round(value * 1000) / 1000));
+    px('--gw', l.glassW);
+    px('--gh', l.glassH);
+    style.setProperty('--m', cssMatrix(l.matrix));
+    px('--hx', l.centre.x);
+    px('--hy', l.centre.y);
+    px('--tv-x', Math.min(vw - 80, Math.max(80, l.centre.x)));
+    px('--dx', l.dive.dx);
+    px('--dy', l.dive.dy);
+    num('--z', l.dive.z);
+    l.dive.stops.forEach((stop, i) => {
+      num(`--z${i + 1}`, stop);
     });
   }
 
   function paintAll(): boolean {
+    if (!scene) return false;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    layout = layoutRoom(vw, vh);
-    room = prepareRoom(roomCanvas as HTMLCanvasElement, vw, vh);
-    glass = prepareGlass(glassCanvas as HTMLCanvasElement, layout.hole.w, layout.hole.h);
-    if (!room || !glass) return false;
-    renderRoom(room.grid, room.css, layout, room.cells);
-    room.painter.draw(room.cells, room.grid);
-    setVars(layout, diveTo(layout.hole, vw, vh));
+    const next = sceneLayout(scene, vw, vh);
+    const painted = prepareRoom(roomCanvas as HTMLCanvasElement, scene, next, vw, vh);
+    const live = prepareGlass(glassCanvas as HTMLCanvasElement, next.glassW, next.glassH);
+    if (!painted || !live) return false;
+    layout = next;
+    glass = live;
+    setVars(next, vw);
     frame();
     return true;
   }
@@ -304,17 +295,19 @@ export function mountIntro(options: IntroOptions): Intro | null {
     if (phase === 'gone') return;
     phase = 'gone';
     window.clearTimeout(timer);
+    window.clearTimeout(watchdog);
     ticker?.stop();
     for (const off of offs) off();
     html.classList.remove('intro-on', 'intro-ready');
     root?.remove();
     for (const el of parked) el.removeAttribute('inert');
-    room = null;
+    scene = null;
     glass = null;
+    layout = null;
     options.onEnter(byKeyboard);
   }
 
-  function next(to: Phase, className: string, after: number, then: () => void): void {
+  function step(to: Phase, className: string, after: number, then: () => void): void {
     phase = to;
     phaseStart = performance.now();
     root?.classList.add(className);
@@ -330,9 +323,9 @@ export function mountIntro(options: IntroOptions): Intro | null {
     }
     hover = null;
     // The set overloads, then the camera goes in, then the glass gives way to the site.
-    next('surge', 'intro--surge', SURGE_MS, () => {
-      next('dive', 'intro--dive', DIVE_MS - OVERLAP_MS, () => {
-        next('leaving', 'intro--leaving', FADE_MS + 60, finish);
+    step('surge', 'intro--surge', SURGE_MS, () => {
+      step('dive', 'intro--dive', DIVE_MS - OVERLAP_MS, () => {
+        step('leaving', 'intro--leaving', FADE_MS + 60, finish);
       });
     });
   }
@@ -342,61 +335,76 @@ export function mountIntro(options: IntroOptions): Intro | null {
     const e = event as PointerEvent;
     // A finger has no hover; the tap itself is the whole gesture.
     if (e.pointerType === 'touch') return;
-    hover = hoverDial((e.clientX - layout.hole.x) / layout.hole.w);
+    const u = glassFraction(layout, e.clientX, e.clientY);
+    if (u === null) return;
+    hover = hoverDial(u);
     repaintSoon();
   }
 
-  if (!paintAll()) {
-    // Without a canvas there is no room to show: go straight to the site.
-    phase = 'idle';
-    finish();
-    return null;
+  /** The room has arrived: draw it and start listening. */
+  function raise(): void {
+    offs.push(on(button, 'click', begin));
+    offs.push(on(button, 'pointermove', onPointer));
+    offs.push(on(button, 'pointerenter', onPointer));
+    offs.push(
+      on(button, 'pointerleave', () => {
+        if (phase !== 'idle') return;
+        hover = null;
+        repaintSoon();
+      }),
+    );
+    let resizeQueued = false;
+    offs.push(
+      on(window, 'resize', () => {
+        if (resizeQueued || phase !== 'idle') return;
+        resizeQueued = true;
+        requestAnimationFrame(() => {
+          resizeQueued = false;
+          if (phase === 'idle') paintAll();
+        });
+      }),
+    );
+
+    // The first picture may have been drawn in a fallback face; once Space Mono is in, draw it again.
+    const fonts = document.fonts;
+    if (fonts?.load) {
+      void Promise.all([fonts.load('400 14px "Space Mono"'), fonts.load('700 14px "Space Mono"')])
+        .catch(() => undefined)
+        .then(() => {
+          if (phase === 'idle') paintAll();
+        });
+    }
+
+    // The glass never settles. With reduced motion it is a still picture that only answers the pointer.
+    if (!options.reduceMotion) {
+      ticker = createTicker({
+        run: () => frame(phase !== 'idle' || hover !== null),
+        fps: () => (phase === 'surge' ? SURGE_FPS : IDLE_FPS),
+        duty: GLASS_DUTY,
+        paused: () => phase === 'gone',
+      });
+      ticker.start();
+    }
+
+    // No focus is moved here: the screen is the first thing a Tab reaches, and a ring on it would spoil the picture.
+    html.classList.add('intro-ready');
   }
 
-  offs.push(on(enter, 'click', begin));
-  offs.push(on(enter, 'pointermove', onPointer));
-  offs.push(on(enter, 'pointerenter', onPointer));
-  offs.push(
-    on(enter, 'pointerleave', () => {
-      if (phase !== 'idle') return;
-      hover = null;
-      repaintSoon();
-    }),
-  );
-  let resizeQueued = false;
-  offs.push(
-    on(window, 'resize', () => {
-      if (resizeQueued || phase !== 'idle') return;
-      resizeQueued = true;
-      requestAnimationFrame(() => {
-        resizeQueued = false;
-        if (phase === 'idle') paintAll();
-      });
-    }),
-  );
-
-  // The first picture may have been drawn in a fallback face; once Space Mono is in, draw it again.
-  const fonts = document.fonts;
-  if (fonts?.load) {
-    void Promise.all([fonts.load('400 14px "Space Mono"'), fonts.load('700 14px "Space Mono"')])
-      .catch(() => undefined)
-      .then(() => {
-        if (phase === 'idle') paintAll();
-      });
-  }
-
-  // The glass never settles. With reduced motion it is a still picture that only answers the pointer.
-  if (!options.reduceMotion) {
-    ticker = createTicker({
-      run: frame,
-      fps: () => (phase === 'surge' ? SURGE_FPS : IDLE_FPS),
-      duty: GLASS_DUTY,
-      paused: () => phase === 'gone',
+  // Until the picture is in, the room is dark and nothing in it can be reached. If it never comes, or cannot be
+  // read or drawn, there is no room to show: the visitor goes straight to the site.
+  watchdog = window.setTimeout(finish, LOAD_MS);
+  (options.loadScene ?? fetchScene)()
+    .catch(() => null)
+    .then((loaded) => {
+      if (phase === 'gone') return;
+      scene = loaded;
+      if (!paintAll()) {
+        finish();
+        return;
+      }
+      window.clearTimeout(watchdog);
+      raise();
     });
-    ticker.start();
-  }
 
-  // No focus is moved here: the screen is the first thing a Tab reaches, and a ring on it would spoil the picture.
-  html.classList.add('intro-ready');
   return { active: () => phase !== 'gone' };
 }
