@@ -117,6 +117,12 @@ export function posAtFraction(fraction: number): number {
   return clampPos(BAND.min + Math.min(1, Math.max(0, fraction)) * SPAN);
 }
 
+/** A gentler start and stop than `easeInOut`: the dial never speeds up to a streak, so the static it crosses reads as one slow wash. */
+export function easeInOutSine(t: number): number {
+  const x = Math.min(1, Math.max(0, t));
+  return (1 - Math.cos(Math.PI * x)) / 2;
+}
+
 export function easeInOut(t: number): number {
   const x = Math.min(1, Math.max(0, t));
   return x < 0.5 ? 4 * x * x * x : 1 - (-2 * x + 2) ** 3 / 2;

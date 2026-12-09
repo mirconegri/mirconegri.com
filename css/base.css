@@ -50,6 +50,11 @@ textarea {
   color: inherit;
 }
 
+/* A pre is set in the browser's own monospace unless told otherwise, which is not the face the layout is measured in. */
+pre {
+  font-family: inherit;
+}
+
 button {
   cursor: pointer;
 }

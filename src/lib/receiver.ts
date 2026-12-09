@@ -23,7 +23,8 @@ const MIN_PPM = 120;
 const SLIDING_PPM = 130;
 /** Tallest title, in cells per pixel-row of its letters, on the coarse grid. */
 const TITLE_SCALE = 2.5;
-const SWEEP_MS = 700;
+/** A preset takes the dial across the whole band in this long, and any preset at least 0.6 of it (see `sweepTime`): over a second. */
+const SWEEP_MS = 1800;
 const JUMP_MS = 450;
 /** The lag: at most this many ticks a second, taking at most this share of the time. */
 const LAG_FPS = 9;
@@ -125,6 +126,13 @@ function collect(): Elements | null {
   return { stage, canvas, dial, track, spectrum, scale, needle };
 }
 
+/** The width the text of an element is really drawn at, or 0 where the page cannot say (no layout). */
+function textWidth(element: HTMLElement): number {
+  const range = document.createRange();
+  range.selectNodeContents(element);
+  return typeof range.getBoundingClientRect === 'function' ? range.getBoundingClientRect().width : 0;
+}
+
 export function mountReceiver(options: ReceiverOptions): Receiver | null {
   const elements = collect();
   if (!elements) return null;
@@ -204,12 +212,23 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
     track.style.setProperty('--ppm', String(ppm));
     track.style.width = `${SPAN * ppm}px`;
 
-    // Spread the spectrum columns over exactly the width of the scale.
+    // Spread the spectrum columns over exactly the width of the scale. What the browser really draws is measured and
+    // the gap closed: a face other than the one measured, or hinting that rounds each advance, would otherwise put
+    // every peak off its channel by the same share of the width.
+    const target = SPAN * ppm;
     const specSize = Number.parseFloat(getComputedStyle(spectrum).fontSize) || 11;
     const charWidth = measureChar(FAMILY, specSize);
-    const columns = Math.max(10, Math.round((SPAN * ppm) / charWidth));
-    spectrum.style.letterSpacing = `${(SPAN * ppm) / columns - charWidth}px`;
+    const columns = Math.max(10, Math.round(target / charWidth));
     spectrum.textContent = spectrumRows(columns).join('\n');
+    let spacing = target / columns - charWidth;
+    spectrum.style.letterSpacing = `${spacing}px`;
+    const drawn = textWidth(spectrum);
+    if (drawn > 0) {
+      spacing += (target - drawn) / columns;
+      spectrum.style.letterSpacing = `${spacing}px`;
+    }
+    // The spacing comes after each character, so half of it moves the character's middle to the middle of its column.
+    spectrum.style.textIndent = `${spacing / 2}px`;
 
     layout = { grid, cell, ppm, dialWidth, sliding };
   }
@@ -520,6 +539,8 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
     const ready = Promise.all([fonts.load(`400 14px "Space Mono"`), fonts.load(`700 14px "Space Mono"`)]).catch(() => undefined);
     const timeout = new Promise((resolve) => window.setTimeout(resolve, 1200));
     Promise.race([ready, timeout]).then(markLayout);
+    // A face that arrives after the timeout draws the strip again, so the strip is set for the face that stays.
+    void fonts.ready?.then(markLayout);
   } else {
     markLayout();
   }

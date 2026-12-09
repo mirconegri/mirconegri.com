@@ -1,5 +1,5 @@
 import { BAND, CHANNELS, MAGNET, STEP } from './band';
-import { Tuner } from './tuner';
+import { SWEEP_FLOOR, Tuner, sweepTime } from './tuner';
 import { must } from './testing';
 
 describe('Tuner', () => {
@@ -111,5 +111,45 @@ describe('Tuner', () => {
     tuner.step(-STEP);
     expect(tuner.view.locked).toBe(false);
     expect(tuner.view.f).toBeLessThan(3);
+  });
+});
+
+describe('sweepTime', () => {
+  const SWEEP_MS = 1800;
+  const gap = must(CHANNELS[1]).pos - must(CHANNELS[0]).pos;
+
+  it('never takes less than the floor, even for the next channel along or none at all', () => {
+    expect(sweepTime(0, SWEEP_MS)).toBeCloseTo(SWEEP_MS * SWEEP_FLOOR, 9);
+    expect(sweepTime(gap, SWEEP_MS)).toBeGreaterThan(SWEEP_MS * SWEEP_FLOOR);
+  });
+
+  it('takes over a second for a press of any preset at the length the receiver uses', () => {
+    for (const from of CHANNELS) for (const to of CHANNELS) expect(sweepTime(to.pos - from.pos, SWEEP_MS)).toBeGreaterThanOrEqual(1000);
+  });
+
+  it('grows with the distance and ends at the whole duration for the whole band', () => {
+    expect(sweepTime(2, SWEEP_MS)).toBeGreaterThan(sweepTime(1, SWEEP_MS));
+    expect(sweepTime(BAND.max - BAND.min, SWEEP_MS)).toBeCloseTo(SWEEP_MS, 9);
+    expect(sweepTime(-(BAND.max - BAND.min), SWEEP_MS)).toBeCloseTo(SWEEP_MS, 9);
+    expect(sweepTime(50, SWEEP_MS)).toBeCloseTo(SWEEP_MS, 9);
+  });
+});
+
+describe('a sweep in time', () => {
+  it('takes as long as sweepTime says: not done at 95% of it, done just after', () => {
+    vi.useFakeTimers();
+    try {
+      const tuner = new Tuner(1);
+      const done = vi.fn();
+      const to = must(CHANNELS[3]).pos;
+      const total = sweepTime(to - 1, 1800);
+      tuner.sweepTo(to, 1800, done);
+      vi.advanceTimersByTime(total * 0.95);
+      expect(done).not.toHaveBeenCalled();
+      vi.advanceTimersByTime(total * 0.05 + 100);
+      expect(done).toHaveBeenCalledTimes(1);
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

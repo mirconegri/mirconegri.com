@@ -1,4 +1,4 @@
-import { BAND, type Reading, clampPos, easeInOut, isTuned, read, snap, unsnap } from './band';
+import { BAND, type Reading, clampPos, easeInOutSine, isTuned, read, snap, unsnap } from './band';
 
 /**
  * The state of the receiver: where the dial is, and whether it is locked.
@@ -11,6 +11,15 @@ export interface TunerView {
   reading: Reading;
   tuned: boolean;
   locked: boolean;
+}
+
+/** The share of a sweep's time that even the shortest trip takes: pressing the next channel is not a blink. */
+export const SWEEP_FLOOR = 0.6;
+
+/** Pure: how long a sweep over `distance` takes, out of `duration` for the whole band. Never under `SWEEP_FLOOR` of it. */
+export function sweepTime(distance: number, duration: number): number {
+  const share = Math.min(1, Math.max(0, Math.abs(distance) / (BAND.max - BAND.min)));
+  return duration * (SWEEP_FLOOR + (1 - SWEEP_FLOOR) * share);
 }
 
 export type Cause = 'input' | 'lock' | 'sweep' | 'init';
@@ -108,7 +117,7 @@ export class Tuner {
     this.sweeping = token;
     const started = performance.now();
     // A longer trip takes a little longer, but never more than `duration`.
-    const time = Math.min(duration, 180 + (Math.abs(target - from) / (BAND.max - BAND.min)) * duration);
+    const time = sweepTime(target - from, duration);
 
     const step = (now: number) => {
       if (this.sweeping !== token) return;
@@ -120,7 +129,7 @@ export class Tuner {
         done?.();
         return;
       }
-      this.set(from + (target - from) * easeInOut(t), 'sweep', true);
+      this.set(from + (target - from) * easeInOutSine(t), 'sweep', true);
       requestAnimationFrame(step);
     };
     requestAnimationFrame(step);

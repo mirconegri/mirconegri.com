@@ -1,4 +1,4 @@
-import { BAND, CHANNELS, MAGNET, TUNED_AT, channelById, clampPos, easeInOut, formatPos, posAtFraction, isChannelId, isTuned, jump, read, snap, unsnap } from './band';
+import { BAND, CHANNELS, MAGNET, TUNED_AT, channelById, clampPos, easeInOut, easeInOutSine, formatPos, posAtFraction, isChannelId, isTuned, jump, read, snap, unsnap } from './band';
 import { must } from './testing';
 
 describe('band', () => {
@@ -98,5 +98,24 @@ describe('band', () => {
     expect(easeInOut(0.5)).toBeCloseTo(0.5, 9);
     expect(easeInOut(-1)).toBe(0);
     expect(easeInOut(3)).toBe(1);
+  });
+});
+
+describe('easeInOutSine', () => {
+  it('runs from 0 to 1, symmetric, and is clamped', () => {
+    expect(easeInOutSine(0)).toBe(0);
+    expect(easeInOutSine(1)).toBe(1);
+    expect(easeInOutSine(0.5)).toBeCloseTo(0.5, 9);
+    expect(easeInOutSine(0.2) + easeInOutSine(0.8)).toBeCloseTo(1, 9);
+    expect(easeInOutSine(-1)).toBe(0);
+    expect(easeInOutSine(3)).toBe(1);
+  });
+
+  it('is gentler than the cubic: its fastest moment is less than twice the average speed', () => {
+    const h = 1e-4;
+    const peak = (easeInOutSine(0.5 + h) - easeInOutSine(0.5 - h)) / (2 * h);
+    const cubic = (easeInOut(0.5 + h) - easeInOut(0.5 - h)) / (2 * h);
+    expect(peak).toBeLessThan(2);
+    expect(peak).toBeLessThan(cubic);
   });
 });
