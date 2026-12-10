@@ -8,12 +8,13 @@ import {
   diveTo,
   FADE_CELLS,
   fitScene,
+  GLASS_ROOM,
   glassFraction,
   invertMatrix,
   keepCell,
-  KEEP_TOP,
   paintScene,
   parseScene,
+  pickScene,
   type Point,
   type Quad,
   rectToQuad,
@@ -34,11 +35,20 @@ const SIZES: Array<[number, number]> = [
   [320, 320],
 ];
 
-function realScene(): Scene {
-  const file = readFileSync(resolve(process.cwd(), 'assets/room.bin'));
+function readScene(name: string): Scene {
+  const file = readFileSync(resolve(process.cwd(), 'assets', name));
   const scene = parseScene(file.buffer.slice(file.byteOffset, file.byteOffset + file.byteLength) as ArrayBuffer);
-  if (!scene) throw new Error('assets/room.bin did not parse');
+  if (!scene) throw new Error(`assets/${name} did not parse`);
   return scene;
+}
+
+/** The tall room. */
+function realScene(): Scene {
+  return readScene('room.bin');
+}
+
+function wideScene(): Scene {
+  return readScene('room-wide.bin');
 }
 
 describe('parseScene', () => {
@@ -71,7 +81,7 @@ describe('parseScene', () => {
       b.push(32);
     }))).toBeNull(); // one cell too many
     expect(parseScene(make((b) => {
-      b[27] = 0;
+      b[31] = 0;
     }))).toBeNull(); // no colours
     expect(parseScene(make((b) => {
       b[b.length - 1] = 0x20 | 5;
@@ -94,15 +104,18 @@ describe('parseScene', () => {
   });
 });
 
-describe('the room that ships', () => {
-  const scene = realScene();
+describe.each([
+  ['tall', 'room.bin', 192, 264, 1122, 1402],
+  ['wide', 'room-wide.bin', 286, 161, 1672, 941],
+] as const)('the %s room that ships', (_kind, file, cols, rows, width, height) => {
+  const scene = readScene(file);
 
   it('is the reference picture at its own definition', () => {
-    expect([scene.cols, scene.rows]).toEqual([192, 264]);
-    expect([scene.width, scene.height]).toEqual([1122, 1402]);
+    expect([scene.cols, scene.rows]).toEqual([cols, rows]);
+    expect([scene.width, scene.height]).toEqual([width, height]);
     expect(scene.palette.length).toBeGreaterThan(8);
     const marked = scene.cells.filter((c) => c !== 0).length;
-    expect(marked / scene.cells.length).toBeGreaterThan(0.3);
+    expect(marked / scene.cells.length).toBeGreaterThan(0.25);
     expect(marked / scene.cells.length).toBeLessThan(0.6);
   });
 
@@ -134,46 +147,106 @@ describe('the room that ships', () => {
     expect(c.x).toBeGreaterThan(d.x);
     expect(d.y).toBeGreaterThan(a.y);
   });
+
+  it('names where to centre a cropped window: inside the picture, near the set', () => {
+    const [a, , c] = scene.quad;
+    const middle = { x: (a.x + c.x) / 2 / scene.width, y: (a.y + c.y) / 2 / scene.height };
+    expect(Math.abs(scene.focus.x - middle.x)).toBeLessThan(0.1);
+    expect(Math.abs(scene.focus.y - middle.y)).toBeLessThan(0.2);
+  });
+});
+
+describe('pickScene', () => {
+  it('gives the wide room to every window that is not taller than wide, and the tall one to the rest', () => {
+    expect(pickScene(1920, 1080)).toBe('wide');
+    expect(pickScene(844, 390)).toBe('wide');
+    expect(pickScene(1000, 1000)).toBe('wide');
+    expect(pickScene(390, 844)).toBe('tall');
+    expect(pickScene(820, 1180)).toBe('tall');
+    expect(pickScene(999, 1000)).toBe('tall');
+  });
 });
 
 describe('fitScene', () => {
-  it.each(SIZES)('keeps the whole top of the picture and the glass in the window at %i x %i', (vw, vh) => {
-    const scene = realScene();
-    const view = fitScene(scene.width, scene.height, vw, vh);
-    expect(view.scale).toBeGreaterThan(0);
-    expect(view.y).toBeGreaterThanOrEqual(0);
-    const l = sceneLayout(scene, vw, vh);
-    for (const p of l.quad) {
-      expect(p.x).toBeGreaterThanOrEqual(0);
-      expect(p.x).toBeLessThanOrEqual(vw);
-      expect(p.y).toBeGreaterThanOrEqual(0);
-      expect(p.y).toBeLessThanOrEqual(vh);
-    }
+  const rooms: Array<['tall' | 'wide', () => Scene]> = [
+    ['tall', realScene],
+    ['wide', wideScene],
+  ];
+
+  describe.each(rooms)('the %s room', (_kind, load) => {
+    it.each(SIZES)('keeps the glass in the window at %i x %i', (vw, vh) => {
+      const l = sceneLayout(load(), vw, vh);
+      for (const p of l.quad) {
+        expect(p.x).toBeGreaterThanOrEqual(0);
+        expect(p.x).toBeLessThanOrEqual(vw);
+        expect(p.y).toBeGreaterThanOrEqual(0);
+        expect(p.y).toBeLessThanOrEqual(vh);
+      }
+      // And never more than the share of the window it is allowed.
+      const xs = l.quad.map((p) => p.x);
+      const ys = l.quad.map((p) => p.y);
+      expect(Math.max(...xs) - Math.min(...xs)).toBeLessThanOrEqual(vw * GLASS_ROOM + 1e-6);
+      expect(Math.max(...ys) - Math.min(...ys)).toBeLessThanOrEqual(vh * GLASS_ROOM + 1e-6);
+    });
+
+    it.each(SIZES.filter(([vw, vh]) => vw / vh >= 0.5 && vw / vh <= 3.6))('covers the window, with no band of dark, at %i x %i', (vw, vh) => {
+      const scene = load();
+      const view = fitScene(scene, vw, vh);
+      expect(view.x).toBeLessThanOrEqual(1e-9);
+      expect(view.y).toBeLessThanOrEqual(1e-9);
+      expect(view.x + scene.width * view.scale).toBeGreaterThanOrEqual(vw - 1e-6);
+      expect(view.y + scene.height * view.scale).toBeGreaterThanOrEqual(vh - 1e-6);
+    });
   });
 
-  it('fills the window from side to side when it is narrow, cropping around the set', () => {
-    const view = fitScene(1122, 1402, 390, 844);
+  it('crops the wide room at the sides around the set when the window is narrower than it', () => {
+    const scene = wideScene();
+    const view = fitScene(scene, 1024, 768);
+    expect(view.scale).toBeCloseTo(768 / scene.height, 9);
+    expect(view.y).toBe(0);
+    expect(view.x).toBeLessThan(0);
+    // The middle of the set sits near the middle of the window.
+    const [a, , c] = scene.quad;
+    const mid = view.x + ((a.x + c.x) / 2) * view.scale;
+    expect(mid).toBeGreaterThan(1024 * 0.3);
+    expect(mid).toBeLessThan(1024 * 0.7);
+  });
+
+  it('crops the wide room above and below, not at the sides, on a wide screen', () => {
+    const scene = wideScene();
+    const view = fitScene(scene, 2560, 1080);
+    expect(view.scale).toBeCloseTo(2560 / scene.width, 9);
+    expect(view.x).toBeCloseTo(0, 9);
+    expect(view.y).toBeLessThan(0);
+    // The lamp, in the top of the picture, is still in the window.
+    expect(view.y + 0.1 * scene.height * view.scale).toBeGreaterThan(0);
+  });
+
+  it('shows the wide room whole on a screen of its own shape', () => {
+    const scene = wideScene();
+    const view = fitScene(scene, 1672, 941);
+    expect(view).toEqual({ scale: 1, x: 0, y: 0 });
+  });
+
+  it('crops the tall room around the set on a phone, as the picture fills the height', () => {
+    const view = fitScene(realScene(), 390, 844);
     expect(view.scale).toBeCloseTo(844 / 1402, 9);
     expect(view.x).toBeLessThanOrEqual(0);
     expect(view.x + 1122 * view.scale).toBeGreaterThanOrEqual(390);
     expect(view.y).toBe(0);
-    // The set (about 0.4 of the way across the picture) is near the middle of the window.
     expect(view.x + 0.41 * 1122 * view.scale).toBeGreaterThan(390 * 0.35);
     expect(view.x + 0.41 * 1122 * view.scale).toBeLessThan(390 * 0.65);
   });
 
-  it('shows the whole width, with dark each side, when the window is wide; at most the foot is cropped', () => {
-    const view = fitScene(1122, 1402, 1920, 1080);
+  it('keeps the glass whole in a window so wide that covering it would not: the dark closes in at the sides instead', () => {
+    const scene = wideScene();
+    const view = fitScene(scene, 3000, 500);
+    expect(view.scale).toBeLessThan(3000 / scene.width);
     expect(view.x).toBeGreaterThan(0);
-    expect(view.y).toBe(0);
-    expect(1402 * view.scale).toBeLessThanOrEqual(1080 / KEEP_TOP + 1e-6);
-    expect(1402 * view.scale).toBeGreaterThan(1080);
-    // Centred.
-    expect(view.x * 2 + 1122 * view.scale).toBeCloseTo(1920, 6);
   });
 
   it('is the same for the same window', () => {
-    expect(fitScene(1122, 1402, 1440, 900)).toEqual(fitScene(1122, 1402, 1440, 900));
+    expect(fitScene(wideScene(), 1440, 900)).toEqual(fitScene(wideScene(), 1440, 900));
   });
 });
 
@@ -338,7 +411,7 @@ describe('keepCell', () => {
   });
 
   it('thins the cells out towards an edge that is inside the window, until the very edge is dark', () => {
-    const big = { cols: 120, rows: 120, width: 100, height: 100, cells: new Uint8Array(14400), palette: ['#fff'], quad: QUAD } satisfies Scene;
+    const big = { cols: 120, rows: 120, width: 100, height: 100, cells: new Uint8Array(14400), palette: ['#fff'], quad: QUAD, focus: { x: 0.5, y: 0.5 } } satisfies Scene;
     const view = { scale: 1, x: 100, y: 0 };
     let near = 0;
     let far = 0;

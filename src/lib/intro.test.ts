@@ -13,11 +13,12 @@ import {
   MAX_ROOM_PIXELS,
   mountIntro,
   roomDpr,
+  SCENE_URLS,
   SURGE_MS,
   surgeDial,
   WANDER_S,
 } from './intro';
-import { applyMatrix, sceneLayout } from './scene';
+import { applyMatrix, type Scene, type SceneKind, sceneLayout } from './scene';
 import { encodeScene, smallScene } from './scene.fixture';
 
 describe('the dial left alone', () => {
@@ -195,8 +196,8 @@ describe('roomDpr', () => {
 describe('fetchScene', () => {
   afterEach(() => vi.unstubAllGlobals());
 
-  it('reads the picture from the address it is given', async () => {
-    const bytes = encodeScene({
+  const bytes = () =>
+    encodeScene({
       cols: 2,
       rows: 1,
       width: 10,
@@ -210,21 +211,31 @@ describe('fetchScene', () => {
       palette: [[10, 20, 30]],
       cells: [32, 0],
     });
-    const fetcher = vi.fn(async () => new Response(bytes));
+
+  it('reads the picture of the room it is asked for, from that room\'s address', async () => {
+    const fetcher = vi.fn(async () => new Response(bytes()));
     vi.stubGlobal('fetch', fetcher);
-    const scene = await fetchScene('somewhere/room.bin');
-    expect(fetcher).toHaveBeenCalledWith('somewhere/room.bin');
+    const urls = { tall: 'somewhere/tall.bin', wide: 'somewhere/wide.bin' };
+    const scene = await fetchScene('wide', urls);
+    expect(fetcher).toHaveBeenCalledWith('somewhere/wide.bin');
     expect(scene?.cols).toBe(2);
     expect(scene?.palette).toEqual(['#0a141e']);
+    await fetchScene('tall', urls);
+    expect(fetcher).toHaveBeenLastCalledWith('somewhere/tall.bin');
+  });
+
+  it('keeps the two rooms in two files next to the page', () => {
+    expect(SCENE_URLS.tall).toBe('assets/room.bin');
+    expect(SCENE_URLS.wide).toBe('assets/room-wide.bin');
   });
 
   it('says there is no room when the file is missing, is not a room, or cannot be fetched', async () => {
     vi.stubGlobal('fetch', vi.fn(async () => new Response('nope', { status: 404 })));
-    expect(await fetchScene()).toBeNull();
+    expect(await fetchScene('tall')).toBeNull();
     vi.stubGlobal('fetch', vi.fn(async () => new Response('this is a web page, not a room')));
-    expect(await fetchScene()).toBeNull();
+    expect(await fetchScene('wide')).toBeNull();
     vi.stubGlobal('fetch', vi.fn(async () => Promise.reject(new TypeError('offline'))));
-    expect(await fetchScene()).toBeNull();
+    expect(await fetchScene('tall')).toBeNull();
   });
 });
 
@@ -423,6 +434,132 @@ describe('mountIntro', () => {
       enter?.dispatchEvent(new MouseEvent('pointerleave', { bubbles: true }));
       await vi.advanceTimersByTimeAsync(50);
       expect(label.textContent).toBe('');
+    });
+
+    describe('the shape of the window', () => {
+      const original = { w: window.innerWidth, h: window.innerHeight };
+      const resizeTo = (w: number, h: number) => {
+        Object.defineProperty(window, 'innerWidth', { configurable: true, value: w });
+        Object.defineProperty(window, 'innerHeight', { configurable: true, value: h });
+      };
+
+      beforeEach(() => {
+        vi.spyOn(window, 'requestAnimationFrame').mockImplementation((callback) => window.setTimeout(() => callback(performance.now()), 16));
+      });
+
+      afterEach(() => resizeTo(original.w, original.h));
+
+      /** Two rooms that differ in their picture, so a switch shows in what is drawn. */
+      const rooms = (): Record<SceneKind, Scene> => ({
+        wide: { ...smallScene(), width: 1600, height: 900 },
+        tall: { ...smallScene(), width: 900, height: 1600 },
+      });
+
+      it('asks for the wide room in a window that is wider than tall, and the tall one in the other', async () => {
+        const asked: SceneKind[] = [];
+        const load = async (kind: SceneKind) => {
+          asked.push(kind);
+          return rooms()[kind];
+        };
+        resizeTo(1280, 720);
+        mountIntro({ reduceMotion: false, onEnter: vi.fn(), loadScene: load });
+        await arrive();
+        expect(asked).toEqual(['wide']);
+        document.body.innerHTML = ROOM;
+        document.documentElement.classList.add('intro-on');
+        resizeTo(390, 844);
+        mountIntro({ reduceMotion: false, onEnter: vi.fn(), loadScene: load });
+        await arrive();
+        expect(asked).toEqual(['wide', 'tall']);
+      });
+
+      it('treats a square window as wide, so there is one answer for every size', async () => {
+        const load = vi.fn(async (kind: SceneKind) => rooms()[kind]);
+        resizeTo(800, 800);
+        mountIntro({ reduceMotion: false, onEnter: vi.fn(), loadScene: load });
+        await arrive();
+        expect(load).toHaveBeenCalledWith('wide');
+      });
+
+      it('falls back to the other room when the one that suits the window is missing', async () => {
+        const asked: SceneKind[] = [];
+        const onEnter = vi.fn();
+        resizeTo(1280, 720);
+        mountIntro({
+          reduceMotion: false,
+          onEnter,
+          loadScene: async (kind) => {
+            asked.push(kind);
+            return kind === 'tall' ? rooms().tall : null;
+          },
+        });
+        await arrive();
+        expect(asked).toEqual(['wide', 'tall']);
+        expect(onEnter).not.toHaveBeenCalled();
+        expect(document.documentElement.classList.contains('intro-ready')).toBe(true);
+        const style = (document.querySelector('[data-intro]') as HTMLElement).style;
+        const l = sceneLayout(rooms().tall, 1280, 720);
+        expect(Number.parseFloat(style.getPropertyValue('--gw'))).toBeCloseTo(l.glassW, 1);
+      });
+
+      it('goes straight to the site only when neither room can be had', async () => {
+        const onEnter = vi.fn();
+        mountIntro({ reduceMotion: false, onEnter, loadScene: async () => null });
+        await arrive();
+        expect(onEnter).toHaveBeenCalledTimes(1);
+        expect(onEnter).toHaveBeenCalledWith(false);
+        expect(document.querySelector('[data-intro]')).toBeNull();
+      });
+
+      it('changes room when the device is turned, fetching the new one once', async () => {
+        const load = vi.fn(async (kind: SceneKind) => rooms()[kind]);
+        resizeTo(1280, 720);
+        mountIntro({ reduceMotion: false, onEnter: vi.fn(), loadScene: load });
+        await arrive();
+        const style = (document.querySelector('[data-intro]') as HTMLElement).style;
+        const wide = Number.parseFloat(style.getPropertyValue('--gw'));
+        expect(wide).toBeCloseTo(sceneLayout(rooms().wide, 1280, 720).glassW, 1);
+
+        resizeTo(720, 1280);
+        window.dispatchEvent(new Event('resize'));
+        await vi.advanceTimersByTimeAsync(100);
+        expect(load).toHaveBeenCalledTimes(2);
+        expect(load).toHaveBeenLastCalledWith('tall');
+        expect(Number.parseFloat(style.getPropertyValue('--gw'))).toBeCloseTo(sceneLayout(rooms().tall, 720, 1280).glassW, 1);
+
+        // And back: the first room is still there, nothing is fetched again.
+        resizeTo(1280, 720);
+        window.dispatchEvent(new Event('resize'));
+        await vi.advanceTimersByTimeAsync(100);
+        expect(load).toHaveBeenCalledTimes(2);
+        expect(Number.parseFloat(style.getPropertyValue('--gw'))).toBeCloseTo(wide, 1);
+      });
+
+      it('keeps drawing the room it has while the other one is on its way, and survives it not coming', async () => {
+        resizeTo(1280, 720);
+        let wanted = 0;
+        mountIntro({
+          reduceMotion: false,
+          onEnter: vi.fn(),
+          loadScene: async (kind) => {
+            if (kind === 'wide') return rooms().wide;
+            wanted += 1;
+            throw new Error('offline');
+          },
+        });
+        await arrive();
+        const style = (document.querySelector('[data-intro]') as HTMLElement).style;
+        resizeTo(720, 1280);
+        window.dispatchEvent(new Event('resize'));
+        await vi.advanceTimersByTimeAsync(100);
+        // The wide room still covers the tall window, and the intro is still up.
+        expect(document.querySelector('[data-intro]')).not.toBeNull();
+        expect(Number.parseFloat(style.getPropertyValue('--gw'))).toBeCloseTo(sceneLayout(rooms().wide, 720, 1280).glassW, 1);
+        // A second resize does not ask again for a room that already failed.
+        window.dispatchEvent(new Event('resize'));
+        await vi.advanceTimersByTimeAsync(100);
+        expect(wanted).toBe(1);
+      });
     });
 
     it('stops everything it started when it leaves: no frame is left running', async () => {

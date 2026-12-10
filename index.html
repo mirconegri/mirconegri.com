@@ -35,7 +35,7 @@
       var room = document.createElement('link');
       room.rel = 'preload';
       room.as = 'fetch';
-      room.href = 'assets/room.bin';
+      room.href = innerWidth >= innerHeight ? 'assets/room-wide.bin' : 'assets/room.bin';
       room.crossOrigin = 'anonymous';
       document.head.appendChild(room);
     }
@@ -587,9 +587,12 @@
     </header>
     <div class="panel-body contact">
       <div>
-        <p class="lead-line" data-en="Email is the fastest way. The form goes to the same inbox." data-it="L'email è il modo più veloce. Il modulo arriva nella stessa casella.">Email is the fastest way. The form goes to the same inbox.</p>
+        <p class="lead-line" data-en="Email is the fastest way. Or use the form." data-it="L'email è il modo più veloce. Oppure usa il modulo.">Email is the fastest way. Or use the form.</p>
         <dl class="rec">
-          <div><dt>email</dt><dd><a class="link" href="mailto:mirconegri06@gmail.com">mirconegri06@gmail.com</a></dd></div>
+          <div><dt data-en="email" data-it="email">email</dt><dd><a class="link" href="mailto:contact@mirconegri.com">contact@mirconegri.com</a></dd></div>
+          <div><dt data-en="collaborations" data-it="collaborazioni">collaborations</dt><dd><a class="link" href="mailto:collab@mirconegri.com">collab@mirconegri.com</a></dd></div>
+          <div><dt data-en="cv" data-it="cv">cv</dt><dd><a class="link" href="mailto:cv@mirconegri.com">cv@mirconegri.com</a></dd></div>
+          <div><dt data-en="information" data-it="informazioni">information</dt><dd><a class="link" href="mailto:info@mirconegri.com">info@mirconegri.com</a></dd></div>
           <div><dt>github</dt><dd><a class="link" href="https://github.com/mirconegri" target="_blank" rel="noopener">mirconegri</a></dd></div>
           <div><dt>linkedin</dt><dd><a class="link" href="https://www.linkedin.com/in/mirco-negri-263810225" target="_blank" rel="noopener">Mirco Negri</a></dd></div>
           <div><dt>telegram</dt><dd><a class="link" href="https://t.me/mirco_ne" target="_blank" rel="noopener">@mirco_ne</a></dd></div>

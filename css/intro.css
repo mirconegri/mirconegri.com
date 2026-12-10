@@ -212,6 +212,24 @@ html.intro-on:not(.intro-ready) .intro > * {
   display: none;
 }
 
+/* A phone on its side has no room under the set: the hint and the channel name go to the corners of the foot instead. */
+@media (max-height: 520px) {
+  .intro-hint,
+  .intro-ch {
+    bottom: calc(var(--u2) + env(safe-area-inset-bottom));
+    transform: none;
+  }
+
+  .intro-hint {
+    left: var(--gutter);
+  }
+
+  .intro-ch {
+    left: auto;
+    right: var(--gutter);
+  }
+}
+
 @media (hover: none) {
   .intro-hint-mouse {
     display: none;

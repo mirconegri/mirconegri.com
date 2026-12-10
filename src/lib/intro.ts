@@ -4,7 +4,7 @@ import { on, select } from './dom';
 import { type Cells, type Grid, makeCells, makeScratch, renderField, type Scratch } from './field';
 import { FAMILY } from './grid';
 import { createTicker, lagBands, type Ticker } from './lag';
-import { cssMatrix, glassFraction, type Layout, paintScene, parseScene, type Scene, sceneLayout } from './scene';
+import { cssMatrix, glassFraction, type Layout, paintScene, parseScene, pickScene, type Scene, type SceneKind, sceneLayout } from './scene';
 
 /**
  * The opening: a television in a dark room, seen from well back. The room is a picture (`assets/room.bin`, made
@@ -23,19 +23,19 @@ export interface Intro {
   active(): boolean;
 }
 
-/** Where the picture of the room is kept, next to the page. */
-export const SCENE_URL = 'assets/room.bin';
+/** Where the pictures of the room are kept, next to the page: one for windows taller than wide, one for the rest. */
+export const SCENE_URLS: Record<SceneKind, string> = { tall: 'assets/room.bin', wide: 'assets/room-wide.bin' };
 /** How long the room may take to arrive before the visitor is let through to the site instead. */
 export const LOAD_MS = 5000;
 /** The most pixels the room's canvas takes; a big window on a sharp screen is drawn a little softer rather than heavier. */
 export const MAX_ROOM_PIXELS = 8_000_000;
 
-export type LoadScene = () => Promise<Scene | null>;
+export type LoadScene = (kind: SceneKind) => Promise<Scene | null>;
 
-/** Fetches and reads the room. Anything that goes wrong is the same answer: there is no room. */
-export async function fetchScene(url: string = SCENE_URL): Promise<Scene | null> {
+/** Fetches and reads a room. Anything that goes wrong is the same answer: there is no room. */
+export async function fetchScene(kind: SceneKind, urls: Record<SceneKind, string> = SCENE_URLS): Promise<Scene | null> {
   try {
-    const response = await fetch(url);
+    const response = await fetch(urls[kind]);
     if (!response.ok) return null;
     return parseScene(await response.arrayBuffer());
   } catch {
@@ -50,7 +50,7 @@ export function roomDpr(vw: number, vh: number, device: number): number {
 }
 
 export interface IntroOptions {
-  /** For tests; the page fetches `assets/room.bin`. */
+  /** For tests; the page fetches `assets/room.bin` or `assets/room-wide.bin`. */
   loadScene?: LoadScene;
   reduceMotion: boolean;
   /** Called once the room is gone. `byKeyboard` is true when the screen was "clicked" with Enter or Space. */
@@ -180,6 +180,10 @@ export function mountIntro(options: IntroOptions): Intro | null {
   let phaseStart = performance.now();
   const born = phaseStart;
   let scene: Scene | null = null;
+  let kind: SceneKind = pickScene(window.innerWidth, window.innerHeight);
+  const rooms: Partial<Record<SceneKind, Scene>> = {};
+  const asked = new Set<SceneKind>();
+  const load: LoadScene = (which) => (options.loadScene ?? fetchScene)(which).catch(() => null);
   let glass: Glass | null = null;
   let layout: Layout | null = null;
   let hover: number | null = null;
@@ -341,6 +345,29 @@ export function mountIntro(options: IntroOptions): Intro | null {
     repaintSoon();
   }
 
+  /** The window may have turned (a phone on its side): the room that suits its shape is used, fetched if it has not been yet. */
+  function useRoomFor(vw: number, vh: number): void {
+    const want = pickScene(vw, vh);
+    if (want === kind) return;
+    const have = rooms[want];
+    if (have) {
+      kind = want;
+      scene = have;
+      return;
+    }
+    // Until it arrives the room in use stays, covering the window as well as it can.
+    if (asked.has(want)) return;
+    asked.add(want);
+    void load(want).then((loaded) => {
+      if (!loaded || phase !== 'idle') return;
+      rooms[want] = loaded;
+      if (pickScene(window.innerWidth, window.innerHeight) !== want) return;
+      kind = want;
+      scene = loaded;
+      paintAll();
+    });
+  }
+
   /** The room has arrived: draw it and start listening. */
   function raise(): void {
     offs.push(on(button, 'click', begin));
@@ -360,7 +387,9 @@ export function mountIntro(options: IntroOptions): Intro | null {
         resizeQueued = true;
         requestAnimationFrame(() => {
           resizeQueued = false;
-          if (phase === 'idle') paintAll();
+          if (phase !== 'idle') return;
+          useRoomFor(window.innerWidth, window.innerHeight);
+          paintAll();
         });
       }),
     );
@@ -393,11 +422,20 @@ export function mountIntro(options: IntroOptions): Intro | null {
   // Until the picture is in, the room is dark and nothing in it can be reached. If it never comes, or cannot be
   // read or drawn, there is no room to show: the visitor goes straight to the site.
   watchdog = window.setTimeout(finish, LOAD_MS);
-  (options.loadScene ?? fetchScene)()
-    .catch(() => null)
-    .then((loaded) => {
+  asked.add(kind);
+  const other: SceneKind = kind === 'wide' ? 'tall' : 'wide';
+  void load(kind)
+    .then(async (first) => {
+      if (first || phase === 'gone') return { first, which: kind };
+      // The room that suits the window is not there; the other one still covers it, cropped.
+      asked.add(other);
+      return { first: await load(other), which: other };
+    })
+    .then(({ first, which }) => {
       if (phase === 'gone') return;
-      scene = loaded;
+      scene = first;
+      kind = which;
+      if (first) rooms[which] = first;
       if (!paintAll()) {
         finish();
         return;

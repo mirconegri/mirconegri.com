@@ -1,8 +1,17 @@
 import { parseScene, type Quad, type Scene } from './scene';
 
 /** Writes a data file the way `tools/room-image.py` does, so the reader can be tried on small ones. */
-export function encodeScene(scene: { cols: number; rows: number; width: number; height: number; quad: Quad; palette: number[][]; cells: number[] }): ArrayBuffer {
-  const out: number[] = [0x52, 0x4d, 0x31];
+export function encodeScene(scene: {
+  cols: number;
+  rows: number;
+  width: number;
+  height: number;
+  quad: Quad;
+  focus?: [number, number];
+  palette: number[][];
+  cells: number[];
+}): ArrayBuffer {
+  const out: number[] = [0x52, 0x4d, 0x32];
   const u16 = (v: number) => out.push(v & 255, v >> 8);
   u16(scene.cols);
   u16(scene.rows);
@@ -12,6 +21,9 @@ export function encodeScene(scene: { cols: number; rows: number; width: number; 
     u16(p.x);
     u16(p.y);
   }
+  const [fx, fy] = scene.focus ?? [500, 500];
+  u16(fx);
+  u16(fy);
   out.push(scene.palette.length);
   for (const colour of scene.palette) out.push(...colour);
   for (let i = 0; i < scene.cells.length; ) {
@@ -52,6 +64,7 @@ export function smallScene(): Scene {
       width: 100,
       height: 120,
       quad: QUAD,
+      focus: [400, 450],
       palette: [
         [255, 176, 46],
         [26, 19, 12],

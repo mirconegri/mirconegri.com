@@ -2,9 +2,9 @@ import { FAMILY } from './grid';
 
 /**
  * The room of the opening, as data: a picture cut into a lattice of cells, each with a colour and a level of ink.
- * `tools/room-image.py` makes the file from the reference picture; this module reads it, places it in a window,
+ * `tools/room-image.py` makes the file from a reference picture; this module reads it, places it in a window,
  * paints it with characters, and works out where the glass of the television is on the screen so the live picture
- * can be fitted to it.
+ * can be fitted to it. There are two pictures: a tall one for windows that are taller than wide, and a wide one.
  */
 
 export interface Point {
@@ -23,6 +23,8 @@ export interface Scene {
   height: number;
   /** The glass of the television, in the picture's pixels. */
   quad: Quad;
+  /** Where the window is centred when the picture is cropped, as shares of the picture (0 to 1). */
+  focus: Point;
   /** CSS colours. */
   palette: string[];
   /** One byte per cell: level (0 to 7) << 5 | palette index. Zero is an empty cell. */
@@ -33,9 +35,9 @@ export interface Scene {
 export const RAMP = ['.', ':', '-', '=', '+', '*', '#'] as const;
 export const LEVELS = RAMP.length;
 
-const MAGIC = [0x52, 0x4d, 0x31]; // "RM1"
+const MAGIC = [0x52, 0x4d, 0x32]; // "RM2"
 const MAX_CELLS = 400_000;
-const HEADER = 3 + 8 + 16 + 1;
+const HEADER = 3 + 8 + 16 + 4 + 1;
 
 /** Pure: reads the data file. Returns null for anything that is not one, rather than half a room. */
 export function parseScene(buffer: ArrayBuffer): Scene | null {
@@ -54,7 +56,8 @@ export function parseScene(buffer: ArrayBuffer): Scene | null {
     { x: q[4] ?? 0, y: q[5] ?? 0 },
     { x: q[6] ?? 0, y: q[7] ?? 0 },
   ];
-  const count = bytes[27] ?? 0;
+  const focus: Point = { x: Math.min(1000, view.getUint16(27, true)) / 1000, y: Math.min(1000, view.getUint16(29, true)) / 1000 };
+  const count = bytes[31] ?? 0;
   if (count < 1 || count > 32 || bytes.length < HEADER + count * 3) return null;
   const palette: string[] = [];
   for (let i = 0; i < count; i += 1) {
@@ -81,7 +84,7 @@ export function parseScene(buffer: ArrayBuffer): Scene | null {
     }
   }
   if (at !== total) return null;
-  return { cols, rows, width, height, quad, palette, cells };
+  return { cols, rows, width, height, quad, focus, palette, cells };
 }
 
 export interface View {
@@ -92,24 +95,47 @@ export interface View {
   y: number;
 }
 
-/** The television's middle, as a share of the picture's width: a narrow window is cropped around it. */
-export const FOCUS_X = 0.42;
-/** In a wide window the picture may be cropped at the foot (the table's legs) by this much, to show the set larger. */
-export const KEEP_TOP = 0.82;
+/** Which picture a window gets: the wide one unless the window is taller than wide. */
+export type SceneKind = 'wide' | 'tall';
+
+export function pickScene(vw: number, vh: number): SceneKind {
+  return vw >= vh ? 'wide' : 'tall';
+}
+
+/** The glass may take at most this share of the window in either direction, so the set is never bigger than the window. */
+export const GLASS_ROOM = 0.86;
 
 /**
- * Pure: where the picture goes in a window. A window narrower than the picture fills its height and is cropped at the
- * sides around the television; a wider one shows the picture whole across (a little cropped at the foot), with dark
- * on both sides. The top is never cropped: the lamp is there.
+ * Pure: where the picture goes in a window. It covers the window, so there is never a band of dark at the sides (or
+ * above and below): what does not fit is cropped, around the point the picture names as its focus. The one exception
+ * is a window so wide or so tall that covering it would put the glass out of it; then the picture is kept at the size
+ * that lets the glass fit, and the dark closes in at its edges.
  */
-export function fitScene(width: number, height: number, vw: number, vh: number): View {
-  if (vw / vh < width / height) {
-    const scale = vh / height;
-    const x = Math.min(0, Math.max(vw - width * scale, vw / 2 - FOCUS_X * width * scale));
-    return { scale, x, y: 0 };
-  }
-  const scale = Math.min(vw / width, vh / (height * KEEP_TOP));
-  return { scale, x: (vw - width * scale) / 2, y: Math.max(0, (vh - height * scale) / 2) };
+export function fitScene(
+  scene: Pick<Scene, 'width' | 'height' | 'quad' | 'focus'>,
+  vw: number,
+  vh: number,
+): View {
+  const { width, height, quad, focus } = scene;
+  const xs = quad.map((p) => p.x);
+  const ys = quad.map((p) => p.y);
+  const glassW = Math.max(1, Math.max(...xs) - Math.min(...xs));
+  const glassH = Math.max(1, Math.max(...ys) - Math.min(...ys));
+  const cover = Math.max(vw / width, vh / height);
+  const scale = Math.min(cover, (vw * GLASS_ROOM) / glassW, (vh * GLASS_ROOM) / glassH);
+  // Along one axis: centred on the focus, then moved only as far as it takes to keep the glass in the window, with the
+  // margin the share leaves it.
+  const place = (size: number, window: number, at: number, from: number, to: number) => {
+    if (size <= window) return (window - size) / 2;
+    const margin = (window * (1 - GLASS_ROOM)) / 2;
+    const free = Math.max(margin - from * scale, Math.min(window / 2 - at * size, window - margin - to * scale));
+    return Math.min(0, Math.max(window - size, free));
+  };
+  return {
+    scale,
+    x: place(width * scale, vw, focus.x, Math.min(...xs), Math.max(...xs)),
+    y: place(height * scale, vh, focus.y, Math.min(...ys), Math.max(...ys)),
+  };
 }
 
 /** A 3 x 3 matrix, row by row. */
@@ -219,7 +245,7 @@ export interface Layout {
 }
 
 export function sceneLayout(scene: Scene, vw: number, vh: number): Layout {
-  const view = fitScene(scene.width, scene.height, vw, vh);
+  const view = fitScene(scene, vw, vh);
   const place = (p: Point): Point => ({ x: view.x + p.x * view.scale, y: view.y + p.y * view.scale });
   const q = scene.quad.map(place) as Quad;
   const glassW = (Math.hypot(q[1].x - q[0].x, q[1].y - q[0].y) + Math.hypot(q[2].x - q[3].x, q[2].y - q[3].y)) / 2;
@@ -273,8 +299,13 @@ export const GAIN = 1.3;
 
 function lift(colour: string): string {
   const v = Number.parseInt(colour.slice(1), 16);
-  const channel = (shift: number) => Math.min(255, Math.round(((v >> shift) & 255) * GAIN));
-  return `rgb(${channel(16)},${channel(8)},${channel(0)})`;
+  const r = (v >> 16) & 255;
+  const g = (v >> 8) & 255;
+  const b = v & 255;
+  // The same factor for the three channels, as far as the brightest one allows: clipping one of them alone turns
+  // the orange of the bulb yellow.
+  const k = Math.min(GAIN, 255 / Math.max(r, g, b, 1));
+  return `rgb(${Math.round(r * k)},${Math.round(g * k)},${Math.round(b * k)})`;
 }
 
 /** The sprites: every level of the ramp in every colour of the palette, drawn once with the real typeface. */

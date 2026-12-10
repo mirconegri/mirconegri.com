@@ -1,17 +1,21 @@
 #!/usr/bin/env python3
-"""Turns the reference picture of the room into the cell data `assets/room.bin` that the opening paints.
+"""Turns a reference picture of the room into the cell data the opening paints.
 
-    python3 tools/room-image.py <picture.png> [assets/room.bin] [preview.png]
+    python3 tools/room-image.py <picture.png> <out.bin> [preview.png]
 
-The picture is cut into a lattice of cells. Each cell keeps two things: a colour (one of 20, found by k-means over the
+There are two pictures, one for windows that are taller than wide (`assets/room.bin`) and one for the others
+(`assets/room-wide.bin`); the profile is chosen from the picture's own shape (see PROFILES).
+
+The picture is cut into a lattice of cells. Each cell keeps two things: a colour (one of 32, found by k-means over the
 bright pixels) and a level from 1 to 7 (how much of the cell is ink; 0 is empty). The browser draws a character of the
-ramp . : - = + * # for each level, in the colour of the cell. Cells inside the glass of the television, and the line of
-text the picture carries at its foot, are cleared: the glass is alive and the hint is page text.
+ramp . : - = + * # for each level, in the colour of the cell. Cells inside the glass of the television, and the lines of
+text the picture carries (the name, the language switch, the hint), are cleared: the glass is alive and the text is
+page text.
 
 File layout (all integers little endian):
-  'RM1' | cols u16 | rows u16 | width u16 | height u16 (the picture, in pixels) | quad 8 x u16 (x, y of the glass corners:
-  top left, top right, bottom right, bottom left) | palette size u8 | palette (r, g, b) | cells, run length encoded:
-  a byte below 128 is a cell (level in the low 3 bits is not enough, so see below)
+  'RM2' | cols u16 | rows u16 | width u16 | height u16 (the picture, in pixels) | quad 8 x u16 (x, y of the glass
+  corners: top left, top right, bottom right, bottom left) | focus x u16, y u16 (where the window is centred when the
+  picture is cropped, in thousandths of the picture) | palette size u8 | palette (r, g, b) | cells, run length encoded.
 
 Cell byte: level (3 bits) << 5 | colour (5 bits). Runs: 0x00 is followed by the number of empty cells (1 to 255).
 """
@@ -21,11 +25,28 @@ import sys
 import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
-COLS, ROWS = 192, 264
-QUAD = [(290, 512), (632, 553), (630, 948), (292, 938)]  # the glass, in picture pixels
-INSET = 7  # pixels kept as bezel inside the quad
-HINT = (430, 1290, 690, 1338)  # the line of text at the foot of the picture, in picture pixels
-FLOOR = 24  # the dimmest peak (0-255) that still gets a mark
+# All in the picture's own pixels. `quad` is the glass; `inset` is how much bezel is kept inside it; `floor` is the dimmest peak (0 to 255) that still gets a mark; `clear` are the boxes of
+# text the picture carries; `focus` is where the window is centred when the picture is cropped.
+PROFILES = {
+    'tall': dict(
+        cols=192, rows=264,
+        quad=[(290, 512), (632, 553), (630, 948), (292, 938)],
+        inset=7,
+        floor=24,  # the dimmest peak (0-255) that still gets a mark
+        clear=[(430, 1290, 690, 1338)],
+        focus=(0.42, 0.42),
+    ),
+    'wide': dict(
+        cols=286, rows=161,
+        quad=[(459, 340), (872, 362), (870, 740), (459, 743)],
+        inset=8,
+        floor=12,
+        lift=1.4,  # the palette is brightened by this much: the picture's dots are hotter than the tall one's
+        shares=[0.12, 0.32, 0.52, 0.70, 0.84, 0.93],  # heavier marks than the tall room, whose dots are fainter
+        clear=[(28, 32, 182, 70), (1540, 32, 1645, 70), (725, 868, 945, 906)],
+        focus=(0.40, 0.44),
+    ),
+}
 PALETTE = 32
 LEVELS = 7
 # Where each level ends, as the share of the marked cells that are at or below it.
@@ -49,6 +70,11 @@ def main():
     preview = sys.argv[3] if len(sys.argv) > 3 else None
     img = Image.open(src).convert('RGB')
     w, h = img.size
+    profile = PROFILES['wide' if w > h else 'tall']
+    COLS, ROWS = profile['cols'], profile['rows']
+    QUAD, INSET, CLEAR, FOCUS, FLOOR = profile['quad'], profile['inset'], profile['clear'], profile['focus'], profile['floor']
+    LIFT = profile.get('lift', 1.0)
+    shares = profile.get('shares', SHARES)
     a = np.asarray(img).astype(np.float32)
     lum = a.max(axis=2)
     pw, ph = w / COLS, h / ROWS
@@ -68,11 +94,11 @@ def main():
                 sel = cell >= m * 0.72
                 top[j, i] = a[y0:y1, x0:x1][sel].mean(axis=0)
 
-    # Clear the glass and the hint.
+    # Clear the glass and the lines of text.
     for j in range(ROWS):
         for i in range(COLS):
             cx, cy = (i + 0.5) * pw, (j + 0.5) * ph
-            if inside_quad(cx, cy, QUAD, INSET) or (HINT[0] <= cx <= HINT[2] and HINT[1] <= cy <= HINT[3]):
+            if inside_quad(cx, cy, QUAD, INSET) or any(x0 <= cx <= x1 and y0 <= cy <= y1 for x0, y0, x1, y1 in CLEAR):
                 peak[j, i] = 0
 
     live = peak >= FLOOR
@@ -98,14 +124,17 @@ def main():
                 cent[k] = sample[m].mean(axis=0)
     order = np.argsort(cent.sum(axis=1))
     cent = cent[order]
-    palette = np.clip(np.round(cent), 0, 255).astype(np.uint8)
+    # Brighten without changing the hue: a colour that is already at full strength stays as it is, or the orange of
+    # the bulb would clip red and drift to yellow.
+    gain = np.minimum(LIFT, 255.0 / np.maximum(cent.max(axis=1), 1))[:, None]
+    palette = np.clip(np.round(cent * gain), 0, 255).astype(np.uint8)
 
     codes = np.zeros((ROWS, COLS), np.uint8)
     d = ((top.reshape(-1, 1, 3) - cent[None, :, :]) ** 2).sum(axis=2).argmin(axis=1).reshape(ROWS, COLS)
     ink = np.where(peak > 0, mean / np.maximum(peak, 1), 0)
     # Level from the share of ink, spread over the whole ramp by rank: most of a picture like this is faint detail, so
     # the small marks must be the common ones and the heavy ones the exception, or the room fills in and loses its gaps.
-    cuts = np.quantile(ink[live], SHARES)
+    cuts = np.quantile(ink[live], shares)
     lvl = (1 + np.searchsorted(cuts, ink, side='right')).clip(1, LEVELS).astype(np.uint8)
     codes[live] = ((lvl[live] << 5) | d[live]).astype(np.uint8)
 
@@ -124,7 +153,8 @@ def main():
     if run:
         body += bytes([0, run])
 
-    head = b'RM1' + struct.pack('<HHHH', COLS, ROWS, w, h) + struct.pack('<8H', *[int(v) for p in QUAD for v in p])
+    head = b'RM2' + struct.pack('<HHHH', COLS, ROWS, w, h) + struct.pack('<8H', *[int(v) for p in QUAD for v in p])
+    head += struct.pack('<HH', *[int(round(v * 1000)) for v in FOCUS])
     head += bytes([PALETTE]) + palette.tobytes()
     with open(out, 'wb') as f:
         f.write(head + bytes(body))
@@ -151,4 +181,5 @@ def main():
         im.save(preview)
 
 
-main()
+if __name__ == '__main__':
+    main()
