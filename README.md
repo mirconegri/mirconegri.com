@@ -38,7 +38,7 @@ Unlike monolithic single-page applications, **v4.0** is architected around **Pro
 - **Instant Bilingual Switch (IT / EN)**: In-place text swap using `data-en` and `data-it` attributes without reloads or separate routing.
 - **Command Palette (`⌘K` / `Ctrl+K`)**: Keyboard-driven fuzzy-search overlay to quickly jump to sections, filter projects, or copy contact info.
 - **Accessible Motion**: Automatically respects `prefers-reduced-motion` across GSAP transitions, WebGL shaders, and React animations.
-- **Contact Form**: Integrated with Formspree, client-side validation, bot honeypot, and GDPR consent handling.
+- **Contact Form**: Self-hosted backend at `form.mirconegri.com`, client-side validation, bot honeypot, and GDPR consent handling.
 
 ---
 

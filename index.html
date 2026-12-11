@@ -638,7 +638,7 @@
 
           <div data-island="contact-card">
             <form class="contact-form" data-contact
-                  action="https://formspree.io/f/xpqedpyo" method="POST"
+                  action="https://form.mirconegri.com/contact" method="POST"
                   data-msg-required-en="Please fill in your name, email and message."
                   data-msg-required-it="Compila nome, email e messaggio."
                   data-msg-email-en="That email address does not look right."
@@ -653,28 +653,28 @@
                   data-msg-error-it="Qualcosa è andato storto. Riprova, o scrivimi direttamente.">
               <div class="field">
                 <label class="label" for="contact-name" data-en="Name" data-it="Nome">Name</label>
-                <input id="contact-name" type="text" name="name" required autocomplete="name" placeholder="Your name" data-ph-en="Your name" data-ph-it="Il tuo nome" />
+                <input id="contact-name" type="text" name="name" required minlength="2" maxlength="100" autocomplete="name" placeholder="Your name" data-ph-en="Your name" data-ph-it="Il tuo nome" />
               </div>
 
               <div class="field">
                 <label class="label" for="contact-email" data-en="Email" data-it="Email">Email</label>
-                <input id="contact-email" type="email" name="email" required autocomplete="email" placeholder="you@example.com" data-ph-en="you@example.com" data-ph-it="tu@esempio.com" />
+                <input id="contact-email" type="email" name="email" required maxlength="254" autocomplete="email" placeholder="you@example.com" data-ph-en="you@example.com" data-ph-it="tu@esempio.com" />
               </div>
 
               <div class="field">
                 <label class="label" for="contact-message" data-en="Message" data-it="Messaggio">Message</label>
-                <textarea id="contact-message" name="message" rows="5" required placeholder="What would you like to talk about?" data-ph-en="What would you like to talk about?" data-ph-it="Di cosa vuoi parlare?"></textarea>
+                <textarea id="contact-message" name="message" rows="5" required minlength="10" maxlength="2000" placeholder="What would you like to talk about?" data-ph-en="What would you like to talk about?" data-ph-it="Di cosa vuoi parlare?"></textarea>
               </div>
 
               <label class="checkbox">
-                <input type="checkbox" name="consent" required />
+                <input type="checkbox" name="privacy" value="on" required />
                 <span data-en="I have read and accept the <a href=&quot;privacy.html&quot;>privacy policy</a>."
                       data-it="Ho letto e accetto la <a href=&quot;privacy.html&quot;>privacy policy</a>.">
                   I have read and accept the <a href="privacy.html">privacy policy</a>.
                 </span>
               </label>
 
-              <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" class="sr-only" />
+              <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" class="sr-only" />
 
               <button type="submit" class="btn btn--solid"><span data-en="Send" data-it="Invia">Send</span> <span aria-hidden="true">→</span></button>
 
