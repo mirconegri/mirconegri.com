@@ -51,7 +51,7 @@ The deliberate constraint of zero dependencies forced every interactive feature 
 - Command palette (⌘K) — fuzzy-searchable navigation and quick actions: jump to section, toggle theme or language, copy email, open project links
 - Interactive world map — custom Canvas 2D implementation with Natural Earth-derived borders, hoverable countries, and pinned locations (home, university, trips, scout routes)
 - Fully responsive — custom mobile menu, fluid CSS grid, and `clamp()`-based typography
-- Contact form via Formspree with a required privacy-policy consent checkbox
+- Contact form via self-hosted backend with a required privacy-policy consent checkbox
 - Privacy policy pages for both the site (`privacy.html`) and the companion LifeOS app (`lifeos-privacy.html`), both bilingual
 
 > **Work in progress:** `js/scrollytelling.js` implements a Three.js + GSAP ScrollTrigger fly-through sequence with a `DEBUG_MODE` waypoint editor. This script is not currently loaded by `index.html` and depends on `house.glb` plus GSAP/ScrollTrigger/GLTFLoader CDN scripts that are not yet wired in. It is an unfinished feature, not active functionality.
@@ -64,7 +64,7 @@ The deliberate constraint of zero dependencies forced every interactive feature 
 - **3D:** Three.js r128 via CDN
 - **Icons:** Font Awesome 6.5.0 via CDN
 - **Typography:** Self-hosted Inter and JetBrains Mono via `@font-face` — migrated from Google Fonts to avoid transmitting visitor IP addresses to Google's servers, as noted in the site's own Privacy Policy
-- **Forms:** Formspree (contact form backend — no custom server required)
+- **Forms:** Self-hosted backend at `form.mirconegri.com` (contact form backend — no third-party service)
 - **Hosting:** Cloudflare Pages — every push to `main` triggers a deploy in approximately 30 seconds
 
 > `index.html` loads the Leaflet CSS stylesheet from CDN, but no Leaflet JS is present and no `L.map()` calls exist anywhere in the codebase. The world map is a fully custom Canvas 2D implementation. This CSS import is an unused leftover and can be removed.
@@ -165,7 +165,7 @@ No `.env` file and no build-time environment variables. The only runtime integra
 
 | Item | Location | Notes |
 |---|---|---|
-| Formspree endpoint | `index.html` — `<form action="https://formspree.io/f/xpqedpyo">` | Tied to the author's Formspree account — replace the endpoint ID to reuse the form |
+| Self-hosted form endpoint | `index.html` — `<form action="https://form.mirconegri.com/contact">` | Points to the author's own backend — replace the endpoint to reuse the form |
 | CV file | `assets/CV_Mirco_Negri.pdf` | Linked by the hero "Download CV" button — replace with your own file at this path |
 | LifeOS icon | `assets/lifeos-icon.png` | Referenced by `lifeos-privacy.html` |
 

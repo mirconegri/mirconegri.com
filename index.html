@@ -660,10 +660,11 @@
       </div>
 
       <div class="pcard contact-form-wrapper">
-        <form id="contact-form" class="contact-form" action="https://formspree.io/f/xpqedpyo" method="POST">
-          <input type="text" name="name" placeholder="Il tuo Nome" data-ph-it="Il tuo Nome" data-ph-en="Your Name" required />
-          <input type="email" name="email" placeholder="La tua Email" data-ph-it="La tua Email" data-ph-en="Your Email" required />
-          <textarea name="message" rows="4" placeholder="Il tuo Messaggio" data-ph-it="Il tuo Messaggio" data-ph-en="Your Message" required></textarea>
+        <form id="contact-form" class="contact-form" action="https://form.mirconegri.com/contact" method="POST">
+          <input type="text" name="name" placeholder="Il tuo Nome" data-ph-it="Il tuo Nome" data-ph-en="Your Name" required minlength="2" maxlength="100" />
+          <input type="email" name="email" placeholder="La tua Email" data-ph-it="La tua Email" data-ph-en="Your Email" required maxlength="254" />
+          <textarea name="message" rows="4" placeholder="Il tuo Messaggio" data-ph-it="Il tuo Messaggio" data-ph-en="Your Message" required minlength="10" maxlength="2000"></textarea>
+          <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;" />
 
           <div class="cf-turnstile-mock">
             <i class="fa-brands fa-cloudflare" style="color: #F38020;"></i>
@@ -671,7 +672,7 @@
           </div>
 
           <label class="privacy-check">
-            <input type="checkbox" required />
+            <input type="checkbox" name="privacy" value="on" required />
             <span data-it="Ho letto e accetto la <a href='#'>Privacy Policy</a>. *" data-en="I have read and accept the <a href='#'>Privacy Policy</a>. *">
               Ho letto e accetto la <a href="privacy.html">Privacy Policy</a>. *
             </span>
