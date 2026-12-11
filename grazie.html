@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="theme-color" content="#08090a" />
+<title>Message sent — Mirco Negri</title>
+<meta name="description" content="Your message has been sent. Thank you." />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%2308090a'/%3E%3Ctext x='16' y='23.5' font-family='monospace' font-size='21' font-weight='700' text-anchor='middle' fill='%23ffb02e'%3EM%3C/text%3E%3C/svg%3E" />
+<link rel="canonical" href="https://mirconegri.com/grazie.html" />
+
+<script>
+  // Runs before first paint. Language: ?lang=it, then the saved choice, then English
+  // (whatever the browser language is).
+  (function () {
+    var lang = null;
+    try {
+      var param = new URLSearchParams(location.search).get('lang');
+      lang = param === 'it' || param === 'en' ? param : localStorage.getItem('mn:lang');
+    } catch (error) {}
+    document.documentElement.lang = lang === 'it' ? 'it' : 'en';
+  })();
+</script>
+
+<link rel="preload" href="fonts/space-mono/space-mono-400.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="preload" href="fonts/space-mono/space-mono-700.woff2" as="font" type="font/woff2" crossorigin />
+<link rel="stylesheet" href="css/fonts.css" />
+<link rel="stylesheet" href="css/tokens.css" />
+<link rel="stylesheet" href="css/base.css" />
+<link rel="stylesheet" href="css/doc.css" />
+</head>
+<body>
+<a class="skip-link" href="#main" data-en="Skip to content" data-it="Vai al contenuto">Skip to content</a>
+
+<header class="doc-bar">
+  <a class="doc-brand" href="index.html#room">mirconegri.com</a>
+  <nav class="doc-nav" aria-label="Site" data-label-en="Site" data-label-it="Sito">
+    <a class="chip" href="index.html#room" data-en="[back to the receiver]" data-it="[torna al ricevitore]">[back to the receiver]</a>
+  </nav>
+</header>
+
+<main id="main" class="doc">
+  <header class="doc-head">
+    <p class="doc-kicker" data-en="Contact" data-it="Contatti">Contact</p>
+    <h1 class="doc-title" data-en="Message sent. Thank you." data-it="Messaggio inviato. Grazie.">Message sent. Thank you.</h1>
+  </header>
+
+  <div class="doc-body">
+    <p data-en="I reply to everything, usually within a day." data-it="Rispondo a tutti, di solito entro un giorno.">I reply to everything, usually within a day.</p>
+    <p><a class="link" href="index.html" data-en="Back to the site" data-it="Torna al sito">Back to the site</a></p>
+  </div>
+</main>
+
+</body>
+</html>

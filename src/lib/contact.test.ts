@@ -1,6 +1,6 @@
 import { validateContact } from './contact';
 
-const ok = { name: 'Ada', email: 'ada@example.com', message: 'Hello' };
+const ok = { name: 'Ada', email: 'ada@example.com', message: 'Hello, I would like to get in touch' };
 
 describe('validateContact', () => {
   it('accepts a complete message', () => {

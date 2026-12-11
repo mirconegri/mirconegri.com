@@ -49,7 +49,7 @@ The five presets under the dial and the `[index]` link in the header always reac
 - **The television.** The room is a picture, cut into a lattice of cells (the picture's own definition, about 5.8 px a cell at its full size), each with one of 32 colours and one of seven levels of ink (`. : - = + * #`). There are two pictures, one for windows taller than wide (192 × 264 cells) and a landscape one for the rest (286 × 161); a phone turned on its side gets the other, fetched once, and if the one that suits the window is missing the other is used instead. The picture always *covers* the window, cropped around the set rather than leaving bands at the sides, as far as the glass can stay well inside the window: only an extreme shape (a window much wider or taller than either picture) leaves the edges thinning out into the dark. It is drawn once, on a canvas, from sprites of the real typeface. Only the glass is alive: a second, small canvas (a few thousand cells, in finer type than the room) with the same field the site is made of, laid over the set's screen in perspective with one CSS `matrix3d()` worked out from the four corners of the glass in the picture. The same map, inverted, turns the pointer into a dial across the whole band, left to right, and a line under the set names the channel it is on. The dive is one CSS animation (950 ms; the scales are worked out so the glass, in perspective, ends up covering the window, at a steady speed), the overload before it a 560 ms one. The picture that suits the window is asked for before the script starts (a `preload` in the head); if neither can be had within 5 s, or read, the visitor goes straight to the site. On a window shorter than 520 px the hint and the channel name move to the corners of the foot, out from under the set. If the script never starts, the room hides itself after 6 s; without JavaScript it is not there at all.
 - **English first, Italian on a button.** Every translated node carries `data-en` and `data-it`; the `EN | IT` switch swaps them in place, with no per-language routes. `?lang=it` forces Italian. English is the default whatever the browser language is.
 - **Deep links.** `#identity`, `#projects`, `#lab`, `#archive`, `#contact` and `#index` open the matching panel. The URL is updated with `replaceState`, so the back button leaves the site instead of walking through panels.
-- **No JavaScript.** All the content is in the HTML. Without the script the panels are plain sections of a page, and the contact form still posts to Formspree.
+- **No JavaScript.** All the content is in the HTML. Without the script the panels are plain sections of a page, and the contact form still posts to the self-hosted backend at `form.mirconegri.com`.
 - **No cookies, no analytics, no third-party requests.** `localStorage` keeps one value: `mn:lang` (`en` or `it`).
 - **Accessibility.** The dial is a keyboard-focusable slider with `aria-valuenow` and `aria-valuetext`; found signals are announced in a live region; panels are native `<dialog>` elements with focus returned to the dial on close; there is a skip link and a visible focus ring everywhere. The mobile layout uses a sliding dial and 44 px targets, it is not the desktop one shrunk.
 
@@ -123,7 +123,7 @@ mirconegri.com/
 │       ├── receiver.ts  # Canvas, dial, pointer, touch, keys, readout
 │       ├── panels.ts    # Dialogs, hash routing, project packets
 │       ├── i18n.ts      # Language resolution and the data-en / data-it swap
-│       ├── contact.ts   # Validation and Formspree submission
+│       ├── contact.ts   # Validation and self-hosted backend submission
 │       ├── storage.ts   # Safe localStorage
 │       ├── dom.ts       # select / selectAll / on helpers
 │       └── testing.ts   # Test helper
@@ -159,7 +159,7 @@ npm run serve     # local server
 - **A signal:** each one is a `<dialog class="panel">` in `index.html`. Its checksum in the header is computed from its text, so it changes when you edit it.
 - **Projects:** one `<li data-pkt>` in the list and one `[data-packet]` block in the detail, in the same order. The ASCII signature is generated from the packet's slug.
 - **Channels:** they live in `src/lib/band.ts`; the labels in the index and the presets live in `index.html`. Keep them in step.
-- **Contact form:** posts to Formspree (`https://formspree.io/f/xpqedpyo` in `index.html`). The endpoint belongs to the author's account; replace it to reuse the form. The messages the script shows come from the `data-msg-*` attributes on the form.
+- **Contact form:** posts to the self-hosted backend (`https://form.mirconegri.com/contact` in `index.html`). The messages the script shows come from the `data-msg-*` attributes on the form.
 - **CV:** replace `assets/CV_Mirco_Negri.pdf`.
 
 ## Deploy

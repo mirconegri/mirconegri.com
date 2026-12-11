@@ -599,7 +599,7 @@
         </dl>
       </div>
 
-      <form class="form" data-contact action="https://formspree.io/f/xpqedpyo" method="POST"
+      <form class="form" data-contact action="https://form.mirconegri.com/contact" method="POST"
             data-msg-required-en="Fill in your name, email and message."
             data-msg-required-it="Compila nome, email e messaggio."
             data-msg-email-en="That email address does not look right."
@@ -614,21 +614,21 @@
             data-msg-error-it="Il messaggio non è partito. Riprova, o scrivimi direttamente.">
         <div class="field-row">
           <label for="contact-name" data-en="name" data-it="nome">name</label>
-          <input class="field" id="contact-name" type="text" name="name" required autocomplete="name" />
+          <input class="field" id="contact-name" type="text" name="name" required autocomplete="name" minlength="2" maxlength="100" />
         </div>
         <div class="field-row">
           <label for="contact-email">email</label>
-          <input class="field" id="contact-email" type="email" name="email" required autocomplete="email" />
+          <input class="field" id="contact-email" type="email" name="email" required autocomplete="email" maxlength="254" />
         </div>
         <div class="field-row">
           <label for="contact-message" data-en="message" data-it="messaggio">message</label>
-          <textarea class="field" id="contact-message" name="message" rows="5" required></textarea>
+          <textarea class="field" id="contact-message" name="message" rows="5" required minlength="10" maxlength="2000"></textarea>
         </div>
         <label class="consent">
-          <input type="checkbox" name="consent" required />
+          <input type="checkbox" name="privacy" value="on" required />
           <span><span data-en="I have read and accept the" data-it="Ho letto e accetto la">I have read and accept the</span> <a class="link" href="privacy.html" data-en="privacy policy" data-it="privacy policy">privacy policy</a>.</span>
         </label>
-        <input class="sr-only" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" />
+        <input class="sr-only" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" />
         <div class="form-end">
           <button type="submit" class="btn" data-en="send" data-it="invia">send</button>
           <p class="status" data-contact-status role="status" aria-live="polite"></p>

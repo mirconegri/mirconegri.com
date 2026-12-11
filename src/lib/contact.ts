@@ -14,7 +14,7 @@ const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 /** Second gate before the network: native validation already covers the no-script path. */
 export function validateContact(payload: ContactPayload, consent: boolean): ContactError | null {
-  if (payload.name.trim().length === 0 || payload.message.trim().length === 0) return 'required';
+  if (payload.name.trim().length < 2 || payload.message.trim().length < 10) return 'required';
   if (!EMAIL_PATTERN.test(payload.email.trim())) return 'email';
   if (!consent) return 'consent';
   return null;
@@ -44,13 +44,13 @@ export function initContact(): void {
     event.preventDefault();
     const data = new FormData(form);
 
-    if (String(data.get('_gotcha') ?? '').length > 0) {
+    if (String(data.get('website') ?? '').length > 0) {
       form.reset();
       setStatus('success', 'success');
       return;
     }
 
-    const consent = select<HTMLInputElement>('input[name="consent"]', form)?.checked ?? false;
+    const consent = select<HTMLInputElement>('input[name="privacy"]', form)?.checked ?? false;
     const payload: ContactPayload = {
       name: String(data.get('name') ?? ''),
       email: String(data.get('email') ?? ''),
@@ -67,8 +67,16 @@ export function initContact(): void {
     setStatus('sending', '');
 
     try {
-      const response = await fetch(form.action, { method: 'POST', headers: { Accept: 'application/json' }, body: data });
-      if (!response.ok) throw new Error(`Formspree responded with ${response.status}`);
+      const response = await fetch(form.action, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ ...payload, privacy: 'on', website: '' }),
+      });
+      if (!response.ok) throw new Error(`Contact backend responded with ${response.status}`);
+      const result: unknown = await response.json().catch(() => null);
+      if (typeof result === 'object' && result !== null && 'ok' in result && (result as { ok: unknown }).ok !== true) {
+        throw new Error('Contact backend rejected the submission');
+      }
       form.reset();
       setStatus('success', 'success');
     } catch (cause) {

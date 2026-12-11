@@ -110,7 +110,7 @@ function S(e, t, n, r) {
 //#region src/lib/contact.ts
 var C = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 function w(e, t) {
-	return e.name.trim().length === 0 || e.message.trim().length === 0 ? "required" : C.test(e.email.trim()) ? t ? null : "consent" : "email";
+	return e.name.trim().length < 2 || e.message.trim().length < 10 ? "required" : C.test(e.email.trim()) ? t ? null : "consent" : "email";
 }
 function T() {
 	let e = b("[data-contact]");
@@ -124,25 +124,34 @@ function T() {
 	S(e, "submit", async (t) => {
 		t.preventDefault();
 		let r = new FormData(e);
-		if (String(r.get("_gotcha") ?? "").length > 0) {
+		if (String(r.get("website") ?? "").length > 0) {
 			e.reset(), i("success", "success");
 			return;
 		}
-		let a = b("input[name=\"consent\"]", e)?.checked ?? !1, o = w({
+		let a = b("input[name=\"privacy\"]", e)?.checked ?? !1, o = {
 			name: String(r.get("name") ?? ""),
 			email: String(r.get("email") ?? ""),
 			message: String(r.get("message") ?? "")
-		}, a);
-		if (o) i(o, "error");
+		}, s = w(o, a);
+		if (s) i(s, "error");
 		else {
 			n?.setAttribute("disabled", ""), i("sending", "");
 			try {
 				let t = await fetch(e.action, {
 					method: "POST",
-					headers: { Accept: "application/json" },
-					body: r
+					headers: {
+						"Content-Type": "application/json",
+						Accept: "application/json"
+					},
+					body: JSON.stringify({
+						...o,
+						privacy: "on",
+						website: ""
+					})
 				});
-				if (!t.ok) throw Error(`Formspree responded with ${t.status}`);
+				if (!t.ok) throw Error(`Contact backend responded with ${t.status}`);
+				let n = await t.json().catch(() => null);
+				if (typeof n == "object" && n && "ok" in n && n.ok !== !0) throw Error("Contact backend rejected the submission");
 				e.reset(), i("success", "success");
 			} catch (e) {
 				console.error("Contact form submission failed", e), i("error", "error");
