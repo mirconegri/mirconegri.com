@@ -1,4 +1,4 @@
-# 🌐 [mirconegri.com](https://mirconegri.com) `v4.0`
+# mirconegri.com
 
 [![TypeScript](https://img.shields.io/badge/TypeScript-5.0%2B-blue?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Bundler-Vite%208-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
@@ -8,15 +8,27 @@
 [![Deploy](https://img.shields.io/badge/Deploy-Cloudflare%20Pages-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://pages.cloudflare.com/)
 [![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 
-Personal website and portfolio of **Mirco Negri** — Computer Science student at the University of Trento.
+> **[Visit the live site](https://mirconegri.com)**
+
+Personal website and portfolio of **Mirco Negri** — Computer Science student at the University of Trento. Version 4.0.
 
 Direct, pragmatic, and built by hand: software built from concrete problems, volunteer service, and wanting to understand how systems actually work under the hood.
 
----
+## Table of Contents
 
-## Architecture
+- [Overview](#overview)
+- [Features](#features)
+- [Tech Stack](#tech-stack)
+- [Project Structure](#project-structure)
+- [Getting Started](#getting-started)
+- [Usage](#usage)
+- [Configuration and Environment](#configuration-and-environment)
+- [Contributing](#contributing)
+- [License](#license)
 
-Unlike monolithic single-page applications, **v4.0** is architected around **Progressive Enhancement & Adaptive Dual-Tier Platform Architecture**:
+## Overview
+
+Unlike monolithic single-page applications, v4.0 is architected around progressive enhancement and adaptive platform tiers:
 
 - **Static HTML First**: Semantic HTML5 document containing all text and structure. Fast first paint, SEO-ready, and fully legible even if JavaScript is disabled.
 - **Adaptive Platform Tiers**:
@@ -29,8 +41,6 @@ Unlike monolithic single-page applications, **v4.0** is architected around **Pro
 - **Canvas 2D Journey Map**: Interactive geospatial map drawing Natural Earth 50m vector coastlines with custom projected path arcs and responsive tooltips without hefty mapping libraries.
 - **Zero Third-Party Tracking**: All fonts (Instrument Serif, Inter, JetBrains Mono) are self-hosted in WOFF2 format. Zero external analytics or third-party tracking scripts.
 
----
-
 ## Features
 
 - **Sections Structure**: `00 Home`, `01 Chi sono / About`, `02 Progetti / Works`, `03 Percorso / Path`, `04 Volontariato / Outside`, `05 Mappa / Places`, `06 Contatti / Contact`, `07 Revisioni / Revisions`.
@@ -38,17 +48,15 @@ Unlike monolithic single-page applications, **v4.0** is architected around **Pro
 - **Instant Bilingual Switch (IT / EN)**: In-place text swap using `data-en` and `data-it` attributes without reloads or separate routing.
 - **Command Palette (`⌘K` / `Ctrl+K`)**: Keyboard-driven fuzzy-search overlay to quickly jump to sections, filter projects, or copy contact info.
 - **Accessible Motion**: Automatically respects `prefers-reduced-motion` across GSAP transitions, WebGL shaders, and React animations.
-- **Contact Form**: Self-hosted backend at `form.mirconegri.com`, client-side validation, bot honeypot, and GDPR consent handling.
+- **Contact Form**: Posts to the self-hosted backend at `form.mirconegri.com/contact`, with client-side validation, bot honeypot, and GDPR consent handling.
 
----
+### Visual Showcase
 
-## Visual Showcase & Screenshots
-
-Comparative preview table of the **6 navmap sections** across desktop and mobile devices:
+Comparative preview of the sections across desktop and mobile devices (screenshots in `assets/`):
 
 | Navmap Section | PC — Light Mode | PC — Dark Mode | Mobile — Dark Mode |
 | :--- | :---: | :---: | :---: |
-| **Hero** | ![About - PC Light](assets/hero_white.png) | ![About - PC Dark](assets/hero.gif) | ![About - Mobile Dark](assets/hero_mobile.png) |
+| **Hero** | ![Hero - PC Light](assets/hero_white.png) | ![Hero - PC Dark](assets/hero.gif) | ![Hero - Mobile Dark](assets/hero_mobile.png) |
 | **01. About** | ![About - PC Light](assets/about_white.png) | ![About - PC Dark](assets/about.png) | ![About - Mobile Dark](assets/about_mobile.png) |
 | **02. Projects** | ![Projects - PC Light](assets/projects_white.png) | ![Projects - PC Dark](assets/projects.png) | ![Projects - Mobile Dark](assets/projects_mobile.png) |
 | **03. Education** | ![Education - PC Light](assets/education_white.png) | ![Education - PC Dark](assets/education.png) | ![Education - Mobile Dark](assets/education_mobile.png) |
@@ -56,7 +64,15 @@ Comparative preview table of the **6 navmap sections** across desktop and mobile
 | **05. Map** | ![Map - PC Light](assets/places_white.png) | ![Map - PC Dark](assets/places.png) | ![Map - Mobile Dark](assets/places_mobile.png) |
 | **06. Contact** | ![Contact - PC Light](assets/contact_white.png) | ![Contact - PC Dark](assets/contact.png) | ![Contact - Mobile Dark](assets/contact_mobile.png) |
 
----
+## Tech Stack
+
+- **Language:** TypeScript 5.0+
+- **Build:** Vite 8 (build emits a single bundle into `js/`)
+- **UI:** React 19 islands (React Bits components), semantic HTML5, custom CSS
+- **Graphics:** Three.js + custom GLSL shaders, Canvas 2D
+- **Motion:** GSAP 3 + Lenis
+- **Tooling:** Biome (lint), Vitest (tests), `tsc` (typecheck)
+- **Hosting:** Cloudflare Pages
 
 ## Project Structure
 
@@ -64,6 +80,8 @@ Comparative preview table of the **6 navmap sections** across desktop and mobile
 mirconegri.com/
 ├── index.html               # Main semantic document with localization attributes
 ├── privacy.html             # Site privacy policy
+├── grazie.html              # Confirmation page after contact form submission
+├── lifeos-privacy.html      # Privacy policy for the LifeOs app
 ├── package.json             # Project dependencies and build scripts
 ├── tsconfig.json            # Strict TypeScript configuration
 ├── vite.config.ts           # Vite build config emitting bundle into js/
@@ -104,14 +122,14 @@ mirconegri.com/
 │   ├── inter/
 │   └── jetbrains-mono/
 │
+├── scripts/                 # Font and React Bits fetch helpers
+│
 └── assets/
     ├── CV_Mirco_Negri.pdf   # Downloadable curriculum vitae
-    └── *.png                # Documentation and showcase preview screenshots
+    └── *.png / *.gif        # Documentation and showcase preview screenshots
 ```
 
----
-
-## Development & Tooling
+## Getting Started
 
 ### Prerequisites
 
@@ -126,7 +144,7 @@ cd mirconegri.com
 npm install
 ```
 
-### Available Scripts
+## Usage
 
 | Command | Action |
 |---|---|
@@ -137,23 +155,24 @@ npm install
 | `npm run lint` | Runs [Biome](https://biomejs.dev/) static analysis |
 | `npm test` | Runs unit tests with [Vitest](https://vitest.dev/) |
 
----
+## Configuration and Environment
 
-## Deployment
-
-The site is continuously deployed via **Cloudflare Pages** connected directly to the `main` branch.
-
-### Cloudflare Pages Configuration
+Deployment is configured for **Cloudflare Pages**:
 
 - **Framework preset**: `None`
 - **Build command**: `npm run build`
-- **Build output directory**: `/` *(serves the repository root containing `index.html`)*
+- **Build output directory**: `/` (serves the repository root containing `index.html`)
 - **Environment variables**:
   - `NODE_VERSION`: `20`
 
----
+No other environment variables are required to build or run the site locally.
+
+## Contributing
+
+This is a personal website, but typo fixes and small improvements are welcome. See [CONTRIBUTING.md](CONTRIBUTING.md) for how to contribute.
+
+Maintained by **Mirco Negri** — Computer Science @ UniTrento.
 
 ## License
 
-Open-sourced under the [MIT License](LICENSE).
-© 2026 [Mirco Negri](https://mirconegri.com).
+This project is licensed under the MIT License — see the [LICENSE](LICENSE) file for details.
