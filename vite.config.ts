@@ -13,7 +13,7 @@ export default defineConfig({
   build: {
     outDir: 'js',
     emptyOutDir: true,
-    target: 'es2022',
+    target: 'es2023',
     sourcemap: false,
     lib: {
       entry: fileURLToPath(new URL('./src/main.ts', import.meta.url)),

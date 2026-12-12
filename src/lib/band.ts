@@ -109,8 +109,9 @@ export function unsnap(f: number): number {
 /** The next channel above (dir 1) or below (dir -1) the position, or undefined past the ends of the band. */
 export function jump(f: number, dir: 1 | -1): Channel | undefined {
   const epsilon = 0.02;
-  const ordered = dir === 1 ? CHANNELS : [...CHANNELS].reverse();
-  return ordered.find((channel) => (dir === 1 ? channel.pos > f + epsilon : channel.pos < f - epsilon));
+  return dir === 1
+    ? CHANNELS.find((channel) => channel.pos > f + epsilon)
+    : CHANNELS.findLast((channel) => channel.pos < f - epsilon);
 }
 
 export function posAtFraction(fraction: number): number {
