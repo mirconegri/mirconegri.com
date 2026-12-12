@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#08090b" />
+<meta name="color-scheme" content="light dark" />
 <title>Mirco Negri — Computer Science & Software</title>
 <meta name="description" content="Mirco Negri — studente di informatica a Trento. Costruisco software pratico, voglio capire come funzionano le cose e faccio volontariato." />
 <meta property="og:title" content="Mirco Negri" />
@@ -23,6 +24,8 @@
         theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
       }
       root.dataset.theme = theme;
+      document.querySelector('meta[name="color-scheme"]').content = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#08090b' : '#f3f1ec';
       var lang = localStorage.getItem('mn:lang');
       if (lang !== 'en' && lang !== 'it') {
         lang = (navigator.language || 'en').toLowerCase().indexOf('it') === 0 ? 'it' : 'en';
@@ -30,6 +33,7 @@
       root.lang = lang;
     } catch (error) {
       root.dataset.theme = 'dark';
+      document.querySelector('meta[name="color-scheme"]').content = 'dark';
     }
   })();
 </script>
@@ -653,12 +657,12 @@
                   data-msg-error-it="Qualcosa è andato storto. Riprova, o scrivimi direttamente.">
               <div class="field">
                 <label class="label" for="contact-name" data-en="Name" data-it="Nome">Name</label>
-                <input id="contact-name" type="text" name="name" required minlength="2" maxlength="100" autocomplete="name" placeholder="Your name" data-ph-en="Your name" data-ph-it="Il tuo nome" />
+                <input id="contact-name" type="text" name="name" required minlength="2" maxlength="100" autocomplete="name" enterkeyhint="next" placeholder="Your name" data-ph-en="Your name" data-ph-it="Il tuo nome" />
               </div>
 
               <div class="field">
                 <label class="label" for="contact-email" data-en="Email" data-it="Email">Email</label>
-                <input id="contact-email" type="email" name="email" required maxlength="254" autocomplete="email" placeholder="you@example.com" data-ph-en="you@example.com" data-ph-it="tu@esempio.com" />
+                <input id="contact-email" type="email" name="email" required maxlength="254" autocomplete="email" enterkeyhint="next" placeholder="you@example.com" data-ph-en="you@example.com" data-ph-it="tu@esempio.com" />
               </div>
 
               <div class="field">

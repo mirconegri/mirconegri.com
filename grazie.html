@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
 <meta name="theme-color" content="#08090b" />
+<meta name="color-scheme" content="light dark" />
 <title>Message sent — Mirco Negri</title>
 <meta name="description" content="Your message has been sent. Thank you." />
 <link rel="canonical" href="https://mirconegri.com/grazie.html" />
@@ -19,8 +20,11 @@
         theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
       }
       root.dataset.theme = theme;
+      document.querySelector('meta[name="color-scheme"]').content = theme;
+      document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#08090b' : '#f3f1ec';
     } catch (error) {
       root.dataset.theme = 'dark';
+      document.querySelector('meta[name="color-scheme"]').content = 'dark';
     }
   })();
 </script>

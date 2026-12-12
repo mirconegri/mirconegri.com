@@ -26,9 +26,26 @@ export function otherTheme(theme: Theme): Theme {
   return theme === 'dark' ? 'light' : 'dark';
 }
 
-// Applies theme attribute and matches mobile theme-color meta tag.
+export interface ThemeToggleResult {
+  theme: Theme;
+  stored: Theme | null;
+}
+
+// Toggling selects the opposite of the rendered scheme. When that target is
+// the system preference, the stored override is dropped instead of pinning
+// the scheme against future system changes.
+export function toggleTheme(current: Theme, prefersLight: boolean): ThemeToggleResult {
+  const theme = otherTheme(current);
+  const system: Theme = prefersLight ? 'light' : 'dark';
+  return { theme, stored: theme === system ? null : theme };
+}
+
+// Applies theme attribute and matches the color-scheme and theme-color metas,
+// so browser UI (scrollbars, form controls, mobile chrome) follows the theme.
 export function applyTheme(root: HTMLElement, theme: Theme): void {
   root.dataset.theme = theme;
+  const scheme = select<HTMLMetaElement>('meta[name="color-scheme"]');
+  if (scheme) scheme.content = theme;
   const meta = select<HTMLMetaElement>('meta[name="theme-color"]');
   if (meta) meta.content = theme === 'dark' ? '#08090b' : '#f3f1ec';
 }
@@ -43,17 +60,36 @@ export function initTheme(): Theme {
   applyTheme(document.documentElement, initial);
 
   const button = select<HTMLButtonElement>('[data-theme-toggle]');
-  if (button) {
-    const sync = () => button.setAttribute('aria-label', `Switch to ${otherTheme(document.documentElement.dataset.theme as Theme)} theme`);
+  const sync = () =>
+    button?.setAttribute('aria-label', `Switch to ${otherTheme(document.documentElement.dataset.theme as Theme)} theme`);
+  const announce = (theme: Theme) => {
+    applyTheme(document.documentElement, theme);
     sync();
+    document.dispatchEvent(new CustomEvent('mn:themechange', { detail: theme }));
+  };
+
+  sync();
+  if (button) {
     on(button, 'click', () => {
-      const next = otherTheme(document.documentElement.dataset.theme as Theme);
-      localStorage.setItem(THEME_STORAGE_KEY, next);
-      applyTheme(document.documentElement, next);
-      sync();
-      document.dispatchEvent(new CustomEvent('mn:themechange', { detail: next }));
+      const current = document.documentElement.dataset.theme as Theme;
+      const { theme: next, stored } = toggleTheme(current, window.matchMedia('(prefers-color-scheme: light)').matches);
+      if (stored) localStorage.setItem(THEME_STORAGE_KEY, stored);
+      else localStorage.removeItem(THEME_STORAGE_KEY);
+      announce(next);
     });
   }
+
+  // Keep open tabs in step when the override changes in another tab.
+  on(window, 'storage', (event) => {
+    const storageEvent = event as StorageEvent;
+    if (storageEvent.key !== THEME_STORAGE_KEY) return;
+    const next = isTheme(storageEvent.newValue)
+      ? storageEvent.newValue
+      : window.matchMedia('(prefers-color-scheme: light)').matches
+        ? 'light'
+        : 'dark';
+    if (next !== document.documentElement.dataset.theme) announce(next);
+  });
 
   return initial;
 }
