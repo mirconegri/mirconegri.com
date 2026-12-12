@@ -123,3 +123,22 @@ html[data-theme='light'] {
   --shadow-lift: 0 24px 60px -36px rgba(16, 18, 21, 0.35);
   --grain-opacity: 0.022;
 }
+
+/* Aliases for the document pages (privacy), which predate the current
+   token names. They resolve through the theme tokens above, so both
+   themes keep working without duplicating values. */
+:root {
+  --t1: var(--text);
+  --t2: var(--text-2);
+  --t3: var(--text-3);
+  --border: var(--line);
+  --accent-a: var(--accent);
+  --accent-b: var(--accent);
+  --accent-c: var(--accent-2);
+  --surf: var(--bg-raised);
+  --card: var(--bg-elevated);
+  --ease: var(--ease-out);
+  --shadow-sm: var(--shadow-lift);
+  --card-shadow: var(--shadow-lift);
+  --card-shadow-hover: var(--shadow-lift);
+}

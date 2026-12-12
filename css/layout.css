@@ -1,4 +1,26 @@
 /* ════════════════════════════════════════════════
+   DOCUMENT BASE — privacy pages only.
+   These pages predate the current token names; the aliases in
+   tokens.css map their variables onto the theme tokens.
+════════════════════════════════════════════════ */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; -webkit-font-smoothing: antialiased; }
+body {
+  background: var(--bg);
+  color: var(--t1);
+  font-family: var(--font-body);
+  overflow-x: hidden;
+  min-height: 100svh;
+  transition: background-color 0.4s ease, color 0.4s ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  #mouse-orb { animation: none; }
+  body { transition: none; }
+}
+
+/* ════════════════════════════════════════════════
    SCROLL PROGRESS
 ════════════════════════════════════════════════ */
 #prog {

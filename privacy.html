@@ -3,10 +3,37 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#08090b" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+
+  <script>
+    // Applies the stored theme and language before first paint.
+    (function () {
+      var root = document.documentElement;
+      try {
+        var theme = localStorage.getItem('mn:theme');
+        if (theme !== 'dark' && theme !== 'light') {
+          theme = window.matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        root.dataset.theme = theme;
+        root.classList.toggle('light-mode', theme === 'light');
+        document.querySelector('meta[name="color-scheme"]').content = theme;
+        document.querySelector('meta[name="theme-color"]').content = theme === 'dark' ? '#08090b' : '#f3f1ec';
+        var lang = localStorage.getItem('mn:lang');
+        if (lang !== 'en' && lang !== 'it') {
+          lang = (navigator.language || 'en').toLowerCase().indexOf('it') === 0 ? 'it' : 'en';
+        }
+        root.lang = lang;
+      } catch (error) {
+        root.dataset.theme = 'dark';
+      }
+    })();
+  </script>
   <title>Privacy Policy | Mirco Negri</title>
   
   <link rel="stylesheet" href="css/fonts.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-Avb2QiuDEEvB4bZJYdft2mNjVShBftLdPG8FJ0V7irTLQ8Uo0qcPxh4Plq7G5tGm0rU+1SPhVotteLpBERwTkw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <link rel="stylesheet" href="css/tokens.css" />
   <link rel="stylesheet" href="css/light-mode.css" />
@@ -157,8 +184,8 @@
 
   <footer><p>© 2026 Mirco Negri</p></footer>
 
-  <script src="js/orb.js"></script>
-  <script src="js/ui.js"></script>
+  <script src="js-doc/orb.js"></script>
+  <script src="js-doc/ui.js"></script>
 
 </body>
 </html>
