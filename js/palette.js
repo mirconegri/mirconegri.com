@@ -153,19 +153,25 @@
   let selected = 0;
   let filtered = [...COMMANDS];
 
-  /* ── Build DOM ── */
-  const overlay = document.createElement('div');
+  /* ── Build DOM ──
+     Native modal dialog: the browser provides the top layer, focus
+     trapping, Escape handling and focus return. closedby="any" adds
+     declarative backdrop dismissal where supported. */
+  const overlay = document.createElement('dialog');
   overlay.id = 'cp-overlay';
+  overlay.setAttribute('closedby', 'any');
+  overlay.setAttribute('aria-label', 'Command palette');
   overlay.innerHTML = `
     <div id="cp-panel">
       <div id="cp-search-row">
         <i class="fa-solid fa-magnifying-glass" id="cp-search-icon"></i>
         <input id="cp-input" type="text"
                placeholder="Search commands, projects, links…"
+               aria-label="Search commands"
                autocomplete="off" spellcheck="false" />
         <span id="cp-esc-badge">ESC</span>
       </div>
-      <div id="cp-list"></div>
+      <div id="cp-list" role="listbox" aria-label="Commands"></div>
       <div id="cp-footer">
         <span><kbd>↑↓</kbd> navigate</span>
         <span><kbd>↵</kbd> select</span>
@@ -240,7 +246,7 @@
       for (const cmd of cmds) {
         const active = globalIdx === selected;
         html += `
-          <div class="cp-item${active ? ' active' : ''}" data-idx="${globalIdx}">
+          <div class="cp-item${active ? ' active' : ''}" data-idx="${globalIdx}" role="option" aria-selected="${active}">
             <span class="cp-item-icon">${cmd.icon}</span>
             <span class="cp-item-label">${highlight(cmd.label, query)}</span>
           </div>`;
@@ -273,20 +279,49 @@
   }
 
   /* ── Open / Close ── */
+  let closeTimer = 0;
+
   function open() {
+    if (overlay.open) return;
     isOpen = true;
     selected = 0;
     input.value = '';
-    overlay.classList.add('open');
     render('');
-    requestAnimationFrame(() => input.focus());
+    if (typeof overlay.showModal === 'function') overlay.showModal();
+    else overlay.setAttribute('open', '');
+    requestAnimationFrame(() => {
+      overlay.classList.add('open');
+      input.focus();
+    });
   }
 
   function close() {
+    if (!isOpen) return;
     isOpen = false;
     overlay.classList.remove('open');
     input.blur();
+    // Let the fade-out finish before the dialog leaves the top layer,
+    // unless the visitor prefers reduced motion.
+    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    clearTimeout(closeTimer);
+    closeTimer = setTimeout(() => {
+      if (!overlay.open) return;
+      if (typeof overlay.close === 'function') overlay.close();
+      else overlay.removeAttribute('open');
+    }, reduced ? 0 : 170);
   }
+
+  /* Escape and backdrop dismissal arrive as a cancel request first:
+     take it over so the fade-out above still runs. */
+  overlay.addEventListener('cancel', e => {
+    e.preventDefault();
+    close();
+  });
+
+  overlay.addEventListener('close', () => {
+    isOpen = false;
+    overlay.classList.remove('open');
+  });
 
   /* ── Scroll helper (accounts for fixed navbar) ── */
   function scroll(selector) {
@@ -335,7 +370,9 @@
     render(input.value);
   });
 
-  /* ── Click outside to close ── */
+  /* ── Click outside to close ──
+     closedby="any" handles backdrop clicks natively where supported;
+     this keeps the same behaviour in browsers without it. */
   overlay.addEventListener('click', e => {
     if (e.target === overlay) close();
   });
