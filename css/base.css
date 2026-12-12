@@ -116,20 +116,37 @@ hr {
   outline-offset: 3px;
 }
 
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
+/* Standard scrollbar properties carry the theme colors in every modern
+   browser. The WebKit pseudo-elements stay as the fallback for browsers
+   without scrollbar-color, wrapped so the two never fight. */
+:root {
+  scrollbar-color: var(--line-strong) var(--bg-inset);
 }
-::-webkit-scrollbar-track {
-  background: var(--bg-inset);
+
+* {
+  scrollbar-width: thin;
 }
-::-webkit-scrollbar-thumb {
-  background: var(--line-strong);
-  border: 3px solid var(--bg-inset);
-  border-radius: var(--r-pill);
-}
-::-webkit-scrollbar-thumb:hover {
-  background: var(--text-3);
+
+@supports not (scrollbar-color: auto) {
+  * {
+    scrollbar-width: auto;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+    height: 10px;
+  }
+  ::-webkit-scrollbar-track {
+    background: var(--bg-inset);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--line-strong);
+    border: 3px solid var(--bg-inset);
+    border-radius: var(--r-pill);
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background: var(--text-3);
+  }
 }
 
 /* layout */

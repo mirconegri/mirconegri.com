@@ -370,6 +370,18 @@ a.row-link:hover .row-arrow {
   background: var(--bg-raised);
 }
 
+/* Validation feedback appears only after the visitor has interacted with
+   the field, so a fresh form never opens covered in error styling. */
+.field input:user-invalid,
+.field textarea:user-invalid {
+  border-color: var(--accent);
+}
+
+.checkbox input:user-invalid {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .field textarea {
   min-height: 8rem;
   resize: vertical;

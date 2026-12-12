@@ -103,7 +103,7 @@ export function initPalette(): void {
   let selected = 0;
 
   const render = () => {
-    list.innerHTML = '';
+    list.replaceChildren();
     if (visible.length === 0) {
       if (empty) empty.hidden = false;
       return;
@@ -118,13 +118,21 @@ export function initPalette(): void {
       button.setAttribute('aria-selected', String(index === selected));
       if (index === selected) button.classList.add('is-active');
 
-      button.innerHTML = `
-        <span class="palette-item-main">
-          <span class="palette-item-label">${entry.label}</span>
-          <span class="palette-item-group">${entry.group}</span>
-        </span>
-        <span class="palette-item-hint">${entry.hint}</span>
-      `;
+      // Build with textContent: labels come from page text and must never
+      // be parsed as markup.
+      const main = document.createElement('span');
+      main.className = 'palette-item-main';
+      const label = document.createElement('span');
+      label.className = 'palette-item-label';
+      label.textContent = entry.label;
+      const group = document.createElement('span');
+      group.className = 'palette-item-group';
+      group.textContent = entry.group;
+      main.append(label, group);
+      const hint = document.createElement('span');
+      hint.className = 'palette-item-hint';
+      hint.textContent = entry.hint;
+      button.append(main, hint);
 
       on(button, 'pointerenter', () => {
         selected = index;
