@@ -2,6 +2,8 @@
    TOKENS & RESET
 ════════════════════════════════════════════════ */
 :root {
+  color-scheme: dark;
+
   --bg:        #07070A;
   --surf:      #0D0D12;
   --card:      #111118;
@@ -23,6 +25,8 @@
    Ispirazione: Linear, Vercel, Stripe, Arc
    ──────────────────────────────────────────────── */
 html.light-mode {
+  color-scheme: light;
+
   /* Backgrounds — scala cromatica neutro-fredda */
   --bg:        #F8F8FB;
   --surf:      #F1F2F7;
@@ -65,8 +69,36 @@ body {
   font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
   overflow-x: hidden;
   min-height: 100vh;
+  min-height: 100dvh;
   transition: background-color 0.4s ease, color 0.4s ease;
 }
-::-webkit-scrollbar { width: 2px }
-::-webkit-scrollbar-track { background: var(--bg) }
-::-webkit-scrollbar-thumb { background: rgba(124,58,237,.4); border-radius: 2px }
+/* Standard scrollbar properties; the WebKit pseudo-elements remain as
+   the fallback for browsers without scrollbar-color. */
+:root { scrollbar-color: rgba(124,58,237,.4) var(--bg); }
+* { scrollbar-width: thin; }
+
+@supports not (scrollbar-color: auto) {
+  * { scrollbar-width: auto; }
+  ::-webkit-scrollbar { width: 2px }
+  ::-webkit-scrollbar-track { background: var(--bg) }
+  ::-webkit-scrollbar-thumb { background: rgba(124,58,237,.4); border-radius: 2px }
+}
+
+/* ────────────────────────────────────────────────
+   UTILITIES & REDUCED MOTION
+──────────────────────────────────────────────── */
+.visually-hidden {
+  position: absolute; width: 1px; height: 1px;
+  margin: -1px; padding: 0; overflow: hidden;
+  clip: rect(0 0 0 0); clip-path: inset(50%);
+  white-space: nowrap; border: 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}

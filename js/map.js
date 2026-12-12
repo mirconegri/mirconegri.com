@@ -6,6 +6,7 @@
   const canvas = document.getElementById('exp-map-canvas');
   if (!canvas) return;
   const ctx = canvas.getContext('2d');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const outer = canvas.parentElement;
 
   /* ── Projection ── */
@@ -245,7 +246,7 @@
       drawTooltip(PLACES[hovered]);
     }
 
-    requestAnimationFrame(frame);
+    if (!reducedMotion) requestAnimationFrame(frame);
   }
 
   canvas.addEventListener('mousemove', e => {
@@ -262,14 +263,24 @@
 
     hoveredCountry = foundPin >= 0 ? null : getCountryAtPoint(mx, my);
     canvas.style.cursor = (foundPin >= 0 || hoveredCountry) ? 'pointer' : 'default';
+    if (reducedMotion) frame();
   });
 
   canvas.addEventListener('mouseleave', () => {
     hovered = -1;
     hoveredCountry = null;
+    if (reducedMotion) frame();
   });
 
-  window.addEventListener('resize', () => { resize(); });
+  window.addEventListener('resize', () => {
+    resize();
+    if (reducedMotion) frame();
+  });
+
+  // The static map still follows the theme toggle (ui.js runs first).
+  document.getElementById('themeBtn')?.addEventListener('click', () => {
+    if (reducedMotion) frame();
+  });
   resize();
   frame();
 })();

@@ -7,7 +7,13 @@
   let W, H;
   function resize() { W = canvas.width = window.innerWidth; H = canvas.height = window.innerHeight; }
   resize();
-  window.addEventListener('resize', resize);
+
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  window.addEventListener('resize', () => {
+    resize();
+    if (reducedMotion) frame(performance.now());
+  });
 
   const blobs = [
     { x:.15, y:.25, r:.95, colorA:'#c0305a', colorB:'#b84000', speed:.00108, phase:0,   drift:.00072 },
@@ -88,7 +94,7 @@
     ctx.fillStyle = vig;
     ctx.fillRect(0, 0, W, H);
 
-    requestAnimationFrame(frame);
+    if (!reducedMotion) requestAnimationFrame(frame);
   }
 
   requestAnimationFrame(frame);

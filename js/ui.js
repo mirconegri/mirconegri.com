@@ -21,14 +21,31 @@ window.addEventListener('scroll', () => {
   lastY = y;
 }, { passive: true });
 
-/* ── Theme toggle ── */
-document.getElementById('themeBtn').addEventListener('click', () => {
-  document.documentElement.classList.toggle('light-mode');
-  const isLight = document.documentElement.classList.contains('light-mode');
-  document.getElementById('themeBtn').innerHTML = isLight
-    ? '<i class="fa-solid fa-moon"></i>'
-    : '<i class="fa-solid fa-sun"></i>';
-});
+/* ── Theme toggle ──
+   Keeps the color-scheme and theme-color metas in step with the class,
+   so browser UI (scrollbars, form controls, mobile chrome) follows. */
+const themeBtn = document.getElementById('themeBtn');
+
+function syncThemeMeta(isLight) {
+  const scheme = document.querySelector('meta[name="color-scheme"]');
+  if (scheme) scheme.content = isLight ? 'light' : 'dark';
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.content = isLight ? '#F8F8FB' : '#07070A';
+  if (themeBtn) themeBtn.setAttribute('aria-pressed', String(isLight));
+}
+
+syncThemeMeta(document.documentElement.classList.contains('light-mode'));
+
+if (themeBtn) {
+  themeBtn.addEventListener('click', () => {
+    document.documentElement.classList.toggle('light-mode');
+    const isLight = document.documentElement.classList.contains('light-mode');
+    themeBtn.innerHTML = isLight
+      ? '<i class="fa-solid fa-moon"></i>'
+      : '<i class="fa-solid fa-sun"></i>';
+    syncThemeMeta(isLight);
+  });
+}
 
 /* ── Language toggle ── */
 let currentLang = 'it';
@@ -56,13 +73,18 @@ document.querySelectorAll('#mmenu .nav-a').forEach(a =>
 );
 
 /* ── Reveal on scroll ── */
-const revObs = new IntersectionObserver(entries => {
-  entries.forEach(e => {
-    if (e.isIntersecting) { e.target.classList.add('vis'); revObs.unobserve(e.target); }
-  });
-}, { threshold: 0.08 });
-document.querySelectorAll('.reveal').forEach(el => revObs.observe(el));
-document.querySelectorAll('#hero .reveal').forEach(el => el.classList.add('vis'));
+const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (reducedMotion || !('IntersectionObserver' in window)) {
+  document.querySelectorAll('.reveal').forEach(el => el.classList.add('vis'));
+} else {
+  const revObs = new IntersectionObserver(entries => {
+    entries.forEach(e => {
+      if (e.isIntersecting) { e.target.classList.add('vis'); revObs.unobserve(e.target); }
+    });
+  }, { threshold: 0.08 });
+  document.querySelectorAll('.reveal').forEach(el => revObs.observe(el));
+  document.querySelectorAll('#hero .reveal').forEach(el => el.classList.add('vis'));
+}
 
 /* ── Copy Email to Clipboard ── */
 const copyBtn = document.getElementById('copy-email-btn');
@@ -80,12 +102,15 @@ if (copyBtn) {
         copyToast.classList.remove('success');
         copyToast.textContent = currentLang === 'it' ? 'Copia' : 'Copy';
       }, 2000);
+    }).catch(() => {
+      // Clipboard unavailable: show the address so it can be copied by hand.
+      copyToast.textContent = 'mirconegri06@gmail.com';
     });
   });
 }
 
 /* ── Card 3D tilt ── */
-if (window.matchMedia('(hover:hover)').matches) {
+if (window.matchMedia('(hover:hover)').matches && !reducedMotion) {
   document.querySelectorAll('.pcard:not(.pcard-ghost), .vcard, .cert-item').forEach(card => {
     card.addEventListener('mousemove', e => {
       const r = card.getBoundingClientRect();

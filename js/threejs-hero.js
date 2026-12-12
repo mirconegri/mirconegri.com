@@ -21,30 +21,40 @@
   // Allontaniamo la telecamera per centrare bene il tutto
   camera.position.z = 4.2;
 
-  let meshMouseX = 0, meshMouseY = 0;
-  let meshTargetX = 0, meshTargetY = 0;
-  const halfW = window.innerWidth / 2;
-  const halfH = window.innerHeight / 2;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  document.addEventListener('mousemove', e => {
-    meshMouseX = (e.clientX - halfW) * 0.001;
-    meshMouseY = (e.clientY - halfH) * 0.001;
-  });
-
-  (function animate() {
-    requestAnimationFrame(animate);
-    shape.rotation.x += 0.001;
-    shape.rotation.y += 0.002;
-    meshTargetX = meshMouseX * 1.5;
-    meshTargetY = meshMouseY * 1.5;
-    shape.rotation.y += 0.05 * (meshTargetX - shape.rotation.y);
-    shape.rotation.x += 0.05 * (meshTargetY - shape.rotation.x);
+  if (reducedMotion) {
+    // One still frame: the wireframe stays, the motion goes.
+    shape.rotation.x = 0.4;
+    shape.rotation.y = 0.6;
     renderer.render(scene, camera);
-  })();
+  } else {
+    let meshMouseX = 0, meshMouseY = 0;
+    let meshTargetX = 0, meshTargetY = 0;
+    const halfW = window.innerWidth / 2;
+    const halfH = window.innerHeight / 2;
+
+    document.addEventListener('mousemove', e => {
+      meshMouseX = (e.clientX - halfW) * 0.001;
+      meshMouseY = (e.clientY - halfH) * 0.001;
+    }, { passive: true });
+
+    (function animate() {
+      requestAnimationFrame(animate);
+      shape.rotation.x += 0.001;
+      shape.rotation.y += 0.002;
+      meshTargetX = meshMouseX * 1.5;
+      meshTargetY = meshMouseY * 1.5;
+      shape.rotation.y += 0.05 * (meshTargetX - shape.rotation.y);
+      shape.rotation.x += 0.05 * (meshTargetY - shape.rotation.x);
+      renderer.render(scene, camera);
+    })();
+  }
 
   window.addEventListener('resize', () => {
     camera.aspect = container.clientWidth / container.clientHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(container.clientWidth, container.clientHeight);
+    if (reducedMotion) renderer.render(scene, camera);
   });
 })();

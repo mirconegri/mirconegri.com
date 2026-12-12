@@ -3,6 +3,7 @@
 ════════════════════════════════════════════════ */
 #hero {
   min-height: 100vh;
+  min-height: 100dvh;
   display: flex; flex-direction: column; justify-content: center;
   padding: 8rem 1.5rem 5rem;
   position: relative; z-index: 2;
