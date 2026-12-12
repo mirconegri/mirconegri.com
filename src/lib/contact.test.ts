@@ -1,4 +1,4 @@
-import { validateContact } from './contact';
+import { invalidFields, validateContact } from './contact';
 
 const ok = { name: 'Ada', email: 'ada@example.com', message: 'Hello, I would like to get in touch' };
 
@@ -19,5 +19,20 @@ describe('validateContact', () => {
 
   it('needs the privacy consent', () => {
     expect(validateContact(ok, false)).toBe('consent');
+  });
+});
+
+describe('invalidFields', () => {
+  it('lists every failing field in form order', () => {
+    expect(invalidFields({ name: ' ', email: 'ada@', message: 'short' }, false)).toEqual([
+      'name',
+      'email',
+      'message',
+      'privacy',
+    ]);
+  });
+
+  it('is empty for a complete message', () => {
+    expect(invalidFields(ok, true)).toEqual([]);
   });
 });

@@ -180,6 +180,9 @@ export function initPanels(options: PanelsOptions): Panels {
 
     on(dialog, 'click', (event) => {
       const target = event.target;
+      // Backdrop clicks close declaratively through closedby="any" where the
+      // browser supports it. This branch keeps the same behaviour for clicks
+      // on the dialog padding and for browsers without closedby.
       if (target === dialog) {
         close();
         return;

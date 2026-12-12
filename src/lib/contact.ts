@@ -2,6 +2,8 @@ import { on, select } from './dom';
 
 export type ContactError = 'required' | 'email' | 'consent';
 
+export type ContactField = 'name' | 'email' | 'message' | 'privacy';
+
 export interface ContactPayload {
   name: string;
   email: string;
@@ -12,11 +14,22 @@ type StatusKey = ContactError | 'sending' | 'success' | 'error';
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+/** Fields that fail validation, in form order. Limits mirror the backend. */
+export function invalidFields(payload: ContactPayload, consent: boolean): ContactField[] {
+  const fields: ContactField[] = [];
+  if (payload.name.trim().length < 2) fields.push('name');
+  if (!EMAIL_PATTERN.test(payload.email.trim())) fields.push('email');
+  if (payload.message.trim().length < 10) fields.push('message');
+  if (!consent) fields.push('privacy');
+  return fields;
+}
+
 /** Second gate before the network: native validation already covers the no-script path. */
 export function validateContact(payload: ContactPayload, consent: boolean): ContactError | null {
-  if (payload.name.trim().length < 2 || payload.message.trim().length < 10) return 'required';
-  if (!EMAIL_PATTERN.test(payload.email.trim())) return 'email';
-  if (!consent) return 'consent';
+  const fields = invalidFields(payload, consent);
+  if (fields.includes('name') || fields.includes('message')) return 'required';
+  if (fields.includes('email')) return 'email';
+  if (fields.includes('privacy')) return 'consent';
   return null;
 }
 
@@ -40,6 +53,50 @@ export function initContact(): void {
     else delete status.dataset.state;
   };
 
+  const fieldEl = (field: ContactField) =>
+    select<HTMLInputElement | HTMLTextAreaElement>(`[name="${field}"]`, form);
+
+  const readPayload = (): { payload: ContactPayload; consent: boolean } => {
+    const data = new FormData(form);
+    return {
+      payload: {
+        name: String(data.get('name') ?? ''),
+        email: String(data.get('email') ?? ''),
+        message: String(data.get('message') ?? ''),
+      },
+      consent: select<HTMLInputElement>('input[name="privacy"]', form)?.checked ?? false,
+    };
+  };
+
+  // Keep aria-invalid in sync with the :user-invalid styling, so assistive
+  // technology and the visual state always agree.
+  const syncInvalid = (fields: ContactField[]): void => {
+    for (const field of ['name', 'email', 'message', 'privacy'] as const) {
+      const el = fieldEl(field);
+      if (!el) continue;
+      if (fields.includes(field)) el.setAttribute('aria-invalid', 'true');
+      else el.removeAttribute('aria-invalid');
+    }
+  };
+
+  // A field counts as touched once the visitor has left it, matching when
+  // :user-invalid starts styling it. Untouched fields stay unmarked.
+  const touched = new Set<ContactField>();
+  const syncTouched = (): void => {
+    const { payload, consent } = readPayload();
+    syncInvalid(invalidFields(payload, consent).filter((field) => touched.has(field)));
+  };
+
+  on(form, 'focusout', (event) => {
+    const name = (event.target as HTMLElement).getAttribute?.('name');
+    if (name === 'name' || name === 'email' || name === 'message' || name === 'privacy') {
+      touched.add(name);
+      syncTouched();
+    }
+  });
+
+  on(form, 'input', syncTouched);
+
   on(form, 'submit', async (event) => {
     event.preventDefault();
     const data = new FormData(form);
@@ -50,18 +107,18 @@ export function initContact(): void {
       return;
     }
 
-    const consent = select<HTMLInputElement>('input[name="privacy"]', form)?.checked ?? false;
-    const payload: ContactPayload = {
-      name: String(data.get('name') ?? ''),
-      email: String(data.get('email') ?? ''),
-      message: String(data.get('message') ?? ''),
-    };
+    const { payload, consent } = readPayload();
 
     const invalid = validateContact(payload, consent);
     if (invalid) {
+      const fields = invalidFields(payload, consent);
+      syncInvalid(fields);
       setStatus(invalid, 'error');
+      const first = fields[0] ? fieldEl(fields[0]) : null;
+      first?.focus();
       return;
     }
+    syncInvalid([]);
 
     submit?.setAttribute('disabled', '');
     setStatus('sending', '');
@@ -71,6 +128,8 @@ export function initContact(): void {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
         body: JSON.stringify({ ...payload, privacy: 'on', website: '' }),
+        // The backend runs on a home server: give up cleanly instead of hanging.
+        signal: typeof AbortSignal.timeout === 'function' ? AbortSignal.timeout(15000) : undefined,
       });
       if (!response.ok) throw new Error(`Contact backend responded with ${response.status}`);
       const result: unknown = await response.json().catch(() => null);

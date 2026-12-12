@@ -4,6 +4,7 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <meta name="theme-color" content="#08090a" />
+<meta name="color-scheme" content="dark" />
 <title>Mirco Negri | Signal Room</title>
 <meta name="description" content="Mirco Negri, computer science student at the University of Trento. Tune the receiver to read about him: identity, projects, lab, archive, contact."
       data-content-en="Mirco Negri, computer science student at the University of Trento. Tune the receiver to read about him: identity, projects, lab, archive, contact."
@@ -127,7 +128,7 @@
 <div class="crt" aria-hidden="true"></div>
 
 <!-- 00 INDEX -->
-<dialog class="panel panel--index" id="panel-index" data-panel="index" aria-labelledby="t-index">
+<dialog class="panel panel--index" id="panel-index" data-panel="index" aria-labelledby="t-index" closedby="any">
   <div class="panel-in">
     <header class="panel-head">
       <p class="panel-tag"><span class="tag-n">CH 1-5</span><span data-en="all channels" data-it="tutti i canali">all channels</span></p>
@@ -149,7 +150,7 @@
 </dialog>
 
 <!-- 01 IDENTITY -->
-<dialog class="panel" id="panel-identity" data-panel="identity" aria-labelledby="t-identity">
+<dialog class="panel" id="panel-identity" data-panel="identity" aria-labelledby="t-identity" closedby="any">
   <div class="panel-in">
     <header class="panel-head">
       <p class="panel-tag"><span class="tag-n">CH 01</span><span class="tag-crc" data-crc></span></p>
@@ -175,7 +176,7 @@
 </dialog>
 
 <!-- 02 PROJECTS -->
-<dialog class="panel panel--wide" id="panel-projects" data-panel="projects" aria-labelledby="t-projects">
+<dialog class="panel panel--wide" id="panel-projects" data-panel="projects" aria-labelledby="t-projects" closedby="any">
   <div class="panel-in">
     <header class="panel-head">
       <p class="panel-tag"><span class="tag-n">CH 02</span><span class="tag-crc" data-crc></span></p>
@@ -383,7 +384,7 @@
 </dialog>
 
 <!-- 03 LAB -->
-<dialog class="panel panel--wide" id="panel-lab" data-panel="lab" aria-labelledby="t-lab">
+<dialog class="panel panel--wide" id="panel-lab" data-panel="lab" aria-labelledby="t-lab" closedby="any">
   <div class="panel-in">
     <header class="panel-head">
       <p class="panel-tag"><span class="tag-n">CH 03</span><span class="tag-crc" data-crc></span></p>
@@ -506,7 +507,7 @@
 </dialog>
 
 <!-- 04 ARCHIVE -->
-<dialog class="panel" id="panel-archive" data-panel="archive" aria-labelledby="t-archive">
+<dialog class="panel" id="panel-archive" data-panel="archive" aria-labelledby="t-archive" closedby="any">
   <div class="panel-in">
     <header class="panel-head">
       <p class="panel-tag"><span class="tag-n">CH 04</span><span class="tag-crc" data-crc></span></p>
@@ -578,7 +579,7 @@
 </dialog>
 
 <!-- 05 CONTACT -->
-<dialog class="panel panel--wide" id="panel-contact" data-panel="contact" aria-labelledby="t-contact">
+<dialog class="panel panel--wide" id="panel-contact" data-panel="contact" aria-labelledby="t-contact" closedby="any">
   <div class="panel-in">
     <header class="panel-head">
       <p class="panel-tag"><span class="tag-n">CH 05</span><span class="tag-crc" data-crc></span></p>
@@ -614,11 +615,11 @@
             data-msg-error-it="Il messaggio non è partito. Riprova, o scrivimi direttamente.">
         <div class="field-row">
           <label for="contact-name" data-en="name" data-it="nome">name</label>
-          <input class="field" id="contact-name" type="text" name="name" required autocomplete="name" minlength="2" maxlength="100" />
+          <input class="field" id="contact-name" type="text" name="name" required autocomplete="name" enterkeyhint="next" minlength="2" maxlength="100" />
         </div>
         <div class="field-row">
           <label for="contact-email">email</label>
-          <input class="field" id="contact-email" type="email" name="email" required autocomplete="email" maxlength="254" />
+          <input class="field" id="contact-email" type="email" name="email" required autocomplete="email" enterkeyhint="next" maxlength="254" />
         </div>
         <div class="field-row">
           <label for="contact-message" data-en="message" data-it="messaggio">message</label>
