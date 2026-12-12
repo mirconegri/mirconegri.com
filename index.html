@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="referrer" content="strict-origin-when-cross-origin" />
+  <meta name="theme-color" content="#07070A" />
+  <meta name="color-scheme" content="dark light" />
   <title>Mirco Negri</title>
   <meta name="description" content="Mirco Negri — CS Student a Trento, sviluppatore, scout, soccorritore. Portfolio personale." />
   <meta property="og:title"       content="Mirco Negri" />
@@ -11,12 +14,12 @@
   <meta property="og:type"        content="website" />
 
   <!-- Three.js must load before any script that uses it -->
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js" integrity="sha512-dLxUelApnYxpLt6K2iomGngnHO83iUvZytA3YjDUCjT0HDOHKXnVYdf3hU4JjM8uEhxf9nD1/ey98U3t2vZ0qQ==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <script src="https://unpkg.com/three@0.128.0/examples/js/controls/OrbitControls.js" integrity="sha384-wagZhIFgY4hD+7awjQjR4e2E294y6J2HSnd8eTNc15ZubTeQeVRZwhQJ+W6hnBsf" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
   
 
   <link rel="stylesheet" href="css/fonts.css" />
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" integrity="sha512-Avb2QiuDEEvB4bZJYdft2mNjVShBftLdPG8FJ0V7irTLQ8Uo0qcPxh4Plq7G5tGm0rU+1SPhVotteLpBERwTkw==" crossorigin="anonymous" referrerpolicy="no-referrer" />
 
   <link rel="stylesheet" href="css/tokens.css" />
   <link rel="stylesheet" href="css/light-mode.css" />
@@ -28,7 +31,6 @@
   <!-- ▼ NEW: extras (grain + intro + palette) -->
   <link rel="stylesheet" href="css/extras.css" />
 
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
 </head>
 <body>
 
@@ -661,9 +663,12 @@
 
       <div class="pcard contact-form-wrapper">
         <form id="contact-form" class="contact-form" action="https://form.mirconegri.com/contact" method="POST">
-          <input type="text" name="name" placeholder="Il tuo Nome" data-ph-it="Il tuo Nome" data-ph-en="Your Name" required minlength="2" maxlength="100" />
-          <input type="email" name="email" placeholder="La tua Email" data-ph-it="La tua Email" data-ph-en="Your Email" required maxlength="254" />
-          <textarea name="message" rows="4" placeholder="Il tuo Messaggio" data-ph-it="Il tuo Messaggio" data-ph-en="Your Message" required minlength="10" maxlength="2000"></textarea>
+          <label class="visually-hidden" for="contact-name" data-it="Il tuo nome" data-en="Your name">Il tuo nome</label>
+          <input id="contact-name" type="text" name="name" placeholder="Il tuo Nome" data-ph-it="Il tuo Nome" data-ph-en="Your Name" required minlength="2" maxlength="100" autocomplete="name" enterkeyhint="next" />
+          <label class="visually-hidden" for="contact-email" data-it="La tua email" data-en="Your email">La tua email</label>
+          <input id="contact-email" type="email" name="email" placeholder="La tua Email" data-ph-it="La tua Email" data-ph-en="Your Email" required maxlength="254" autocomplete="email" enterkeyhint="next" />
+          <label class="visually-hidden" for="contact-message" data-it="Il tuo messaggio" data-en="Your message">Il tuo messaggio</label>
+          <textarea id="contact-message" name="message" rows="4" placeholder="Il tuo Messaggio" data-ph-it="Il tuo Messaggio" data-ph-en="Your Message" required minlength="10" maxlength="2000"></textarea>
           <input type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;top:auto;width:1px;height:1px;overflow:hidden;" />
 
           <div class="cf-turnstile-mock">
