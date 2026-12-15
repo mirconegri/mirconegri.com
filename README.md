@@ -16,6 +16,12 @@ It opens on a cathode-ray television in the corner of a dark room (drawn in ASCI
 | 04 | archive | CV, volunteering and records as recovered documents |
 | 05 | contact | Email, links and a working form |
 
+## Preview
+
+| The room | The signal room |
+|---|---|
+| ![The ASCII room with the television](assets/screenshot-room.jpg) | ![The signal room tuning interface](assets/screenshot-signal-room.jpg) |
+
 ## Pages
 
 | File | What it is |
