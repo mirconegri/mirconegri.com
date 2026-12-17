@@ -34,16 +34,26 @@ function syncThemeMeta(isLight) {
   if (themeBtn) themeBtn.setAttribute('aria-pressed', String(isLight));
 }
 
-syncThemeMeta(document.documentElement.classList.contains('light-mode'));
+function syncThemeIcon(isLight) {
+  if (!themeBtn) return;
+  themeBtn.innerHTML = isLight
+    ? '<i class="fa-solid fa-moon"></i>'
+    : '<i class="fa-solid fa-sun"></i>';
+}
+
+const initialLight = document.documentElement.classList.contains('light-mode');
+syncThemeMeta(initialLight);
+syncThemeIcon(initialLight);
 
 if (themeBtn) {
   themeBtn.addEventListener('click', () => {
     document.documentElement.classList.toggle('light-mode');
     const isLight = document.documentElement.classList.contains('light-mode');
-    themeBtn.innerHTML = isLight
-      ? '<i class="fa-solid fa-moon"></i>'
-      : '<i class="fa-solid fa-sun"></i>';
+    syncThemeIcon(isLight);
     syncThemeMeta(isLight);
+    try {
+      localStorage.setItem('mn:theme', isLight ? 'light' : 'dark');
+    } catch (e) { /* storage unavailable: the choice applies to this visit only */ }
   });
 }
 
