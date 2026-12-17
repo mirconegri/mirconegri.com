@@ -1,6 +1,6 @@
 # mirconegri.com
 
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.0%2B-blue?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-7-blue?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![Vite](https://img.shields.io/badge/Bundler-Vite%208-646CFF?style=for-the-badge&logo=vite&logoColor=white)](https://vitejs.dev/)
 [![React](https://img.shields.io/badge/Islands-React%2019-61DAFB?style=for-the-badge&logo=react&logoColor=black)](https://react.dev/)
 [![Three.js](https://img.shields.io/badge/Graphics-Three.js%20%2B%20GLSL-000000?style=for-the-badge&logo=threedotjs&logoColor=white)](https://threejs.org/)
@@ -12,12 +12,15 @@
 
 Personal website and portfolio of **Mirco Negri** — Computer Science student at the University of Trento. Version 4.0.
 
+> **Branch note:** this `main` branch holds the v4.0 redesign and is not the deployed site. The live site at [mirconegri.com](https://mirconegri.com) is served from the `ascii-rebuild` branch; pushes to `main` do not deploy anything.
+
 Direct, pragmatic, and built by hand: software built from concrete problems, volunteer service, and wanting to understand how systems actually work under the hood.
 
 ## Table of Contents
 
 - [Overview](#overview)
 - [Features](#features)
+- [Preview](#preview)
 - [Tech Stack](#tech-stack)
 - [Project Structure](#project-structure)
 - [Getting Started](#getting-started)
@@ -33,13 +36,13 @@ Unlike monolithic single-page applications, v4.0 is architected around progressi
 - **Static HTML First**: Semantic HTML5 document containing all text and structure. Fast first paint, SEO-ready, and fully legible even if JavaScript is disabled.
 - **Adaptive Platform Tiers**:
   - **Desktop Profile**: Three.js 3D Strata sphere with 26,000 particles, interactive 3D Solar System with GitHub core and 15 orbiting planets, Lenis smooth inertial scrolling, and GSAP ScrollTrigger reveals.
-  - **Mobile Profile**: Zero scroll delay (instant 100% text visibility), GPU-accelerated horizontal touch swipeable carousel with CSS scroll snap at 120 FPS, and 0% background WebGL battery drain.
+  - **Mobile Profile**: No scroll-delay reveals (text is visible immediately), a horizontal touch-swipeable carousel with CSS scroll snap, and no background WebGL work.
 - **Selective React Islands (`data-island`)**: React 19 is isolated strictly to interactive micro-components ([React Bits](https://reactbits.dev/)) such as kinetic rotating titles, numerical stat counters, spring magnetic buttons, and spotlight gradient cards.
 - **Custom Three.js & GLSL Shaders**:
   - **Organic Noise Sphere & Particle Swarm**: An organic sphere dynamically distorted via 3D Simplex noise and GSAP, surrounded by an orbital Fibonacci cloud of 26,000 particles and textured ambient film-grain noise.
   - **3D Projects Solar System**: An interactive celestial solar system with a prominent central GitHub logo core, surrounded by all 15 projects orbiting as custom 3D planetary bodies with rings, moons, and geodesic facets.
 - **Canvas 2D Journey Map**: Interactive geospatial map drawing Natural Earth 50m vector coastlines with custom projected path arcs and responsive tooltips without hefty mapping libraries.
-- **Zero Third-Party Tracking**: All fonts (Instrument Serif, Inter, JetBrains Mono) are self-hosted in WOFF2 format. Zero external analytics or third-party tracking scripts.
+- **No Analytics or Tracking**: All fonts (Instrument Serif, Inter, JetBrains Mono) are self-hosted in WOFF2 format, and the site loads no analytics or tracking scripts. The only third-party request on the site is the Font Awesome 6.5.0 icon stylesheet from cdnjs, loaded by the two privacy pages (`privacy.html` and `lifeos-privacy.html`); `index.html` itself makes no third-party requests.
 
 ## Features
 
@@ -50,7 +53,7 @@ Unlike monolithic single-page applications, v4.0 is architected around progressi
 - **Accessible Motion**: Automatically respects `prefers-reduced-motion` across GSAP transitions, WebGL shaders, and React animations.
 - **Contact Form**: Posts to the self-hosted backend at `form.mirconegri.com/contact`, with client-side validation, bot honeypot, and GDPR consent handling.
 
-### Visual Showcase
+## Preview
 
 Comparative preview of the sections across desktop and mobile devices (screenshots in `assets/`):
 
@@ -66,7 +69,7 @@ Comparative preview of the sections across desktop and mobile devices (screensho
 
 ## Tech Stack
 
-- **Language:** TypeScript 5.0+
+- **Language:** TypeScript 7 (`typescript` ^7.0.2 in `package.json`)
 - **Build:** Vite 8 (build emits a single bundle into `js/`)
 - **UI:** React 19 islands (React Bits components), semantic HTML5, custom CSS
 - **Graphics:** Three.js + custom GLSL shaders, Canvas 2D
@@ -83,15 +86,22 @@ mirconegri.com/
 ├── grazie.html              # Confirmation page after contact form submission
 ├── lifeos-privacy.html      # Privacy policy for the LifeOs app
 ├── package.json             # Project dependencies and build scripts
+├── package-lock.json        # Locked dependency versions
 ├── tsconfig.json            # Strict TypeScript configuration
 ├── vite.config.ts           # Vite build config emitting bundle into js/
+├── vitest.config.ts         # Vitest test configuration
 ├── biome.json               # Biome linter configuration
+├── CONTRIBUTING.md          # Contribution guidelines
+├── LICENSE                  # MIT license
 │
 ├── css/
 │   ├── tokens.css           # Design tokens: palette, spacing, type scale, z-index
 │   ├── base.css             # CSS reset, base typography, grid layout primitives
+│   ├── layout.css           # Page layout and sheet grid
+│   ├── navbar.css           # Top navigation bar
 │   ├── components.css       # Navigation, icon buttons, command palette, cards, forms
 │   ├── sections.css         # Sheet compositions (Hero, Strata, Works, etc.)
+│   ├── light-mode.css       # Light theme overrides
 │   ├── motion.css           # Reveal animations and reduced-motion overrides
 │   └── fonts.css            # Self-hosted @font-face declarations
 │
@@ -100,7 +110,7 @@ mirconegri.com/
 │   ├── components/
 │   │   ├── islands.tsx      # Mounts React components to data-island DOM targets
 │   │   └── react-bits/      # SplitText, ProjectOrbit, CountUp, Magnet, SpotlightCard, DotGrid
-│   └── lib/
+│   └── lib/                 # Modules below; *.test.ts unit tests sit next to contact.ts, i18n.ts and theme.ts
 │       ├── dom.ts           # Minimal typed DOM query and event helpers
 │       ├── env.ts           # Math helpers (damp, lerp, clamp) and mobile device probe
 │       ├── i18n.ts          # Localization manager (IT/EN)
@@ -117,23 +127,30 @@ mirconegri.com/
 │   ├── app.js               # Compiled client bundle (Vite)
 │   └── react-bits.css       # Vendored styles for interactive islands
 │
+├── js-doc/
+│   ├── orb.js               # Hand-written script for the document (privacy) pages
+│   └── ui.js                # Hand-written UI script for the document pages
+│
 ├── fonts/                   # Self-hosted WOFF2 fonts
 │   ├── instrument-serif/
 │   ├── inter/
 │   └── jetbrains-mono/
 │
-├── scripts/                 # Font and React Bits fetch helpers
+├── scripts/
+│   ├── fetch-fonts.mjs      # Downloads the self-hosted font files
+│   └── fetch-reactbits.mjs  # Fetches the React Bits component sources
 │
 └── assets/
     ├── CV_Mirco_Negri.pdf   # Downloadable curriculum vitae
-    └── *.png / *.gif        # Documentation and showcase preview screenshots
+    ├── lifeos-icon.png      # Icon referenced by lifeos-privacy.html
+    └── *.png / *.gif        # Documentation and preview screenshots
 ```
 
 ## Getting Started
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) v20.19+ or v22+
+- [Node.js](https://nodejs.org/) 20.19+ or 22.12+ (the range Vite 8 supports)
 - npm v10+
 
 ### Installation
@@ -141,6 +158,7 @@ mirconegri.com/
 ```bash
 git clone https://github.com/mirconegri/mirconegri.com.git
 cd mirconegri.com
+git checkout main
 npm install
 ```
 
@@ -149,7 +167,7 @@ npm install
 | Command | Action |
 |---|---|
 | `npm run dev` | Rebuilds `js/app.js` in watch mode as files change |
-| `npm run serve` | Launches the Vite local preview server |
+| `npm run serve` | Starts the Vite dev server (`vite`) serving the repository root |
 | `npm run build` | Compiles and optimizes production bundle into `js/` |
 | `npm run typecheck` | Validates TypeScript types across `src/` (`tsc --noEmit`) |
 | `npm run lint` | Runs [Biome](https://biomejs.dev/) static analysis |
@@ -157,15 +175,13 @@ npm install
 
 ## Configuration and Environment
 
-Deployment is configured for **Cloudflare Pages**:
+The live site is deployed from the `ascii-rebuild` branch, not from this one. What this branch's own files establish about the hosting model:
 
-- **Framework preset**: `None`
-- **Build command**: `npm run build`
-- **Build output directory**: `/` (serves the repository root containing `index.html`)
-- **Environment variables**:
-  - `NODE_VERSION`: `20`
+- `vite.config.ts` states that the host serves the repository root directly, so `npm run build` emits one flat bundle into `js/` instead of a hashed `dist/` tree, and the built `js/app.js` is committed to the repository.
+- The build empties `js/`, which is why the hand-written scripts for the document pages live in `js-doc/`.
+- No environment variables are required to build or run the site locally.
 
-No other environment variables are required to build or run the site locally.
+Whether Cloudflare Pages runs a build command for the deployed branch is a panel setting that cannot be verified from this repository; the committed bundle means the site works either way, as long as `npm run build` is run and `js/app.js` committed with any change to `src/`.
 
 ## Contributing
 
