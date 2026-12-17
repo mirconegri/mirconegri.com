@@ -6,6 +6,14 @@
   <meta name="referrer" content="strict-origin-when-cross-origin" />
   <meta name="theme-color" content="#07070A" />
   <meta name="color-scheme" content="dark light" />
+  <script>
+    // Apply the stored theme before first paint so the choice survives reloads.
+    try {
+      if (localStorage.getItem('mn:theme') === 'light') {
+        document.documentElement.classList.add('light-mode');
+      }
+    } catch (e) { /* storage unavailable: keep the dark default */ }
+  </script>
   <title>Mirco Negri</title>
   <meta name="description" content="Mirco Negri — CS Student a Trento, sviluppatore, scout, soccorritore. Portfolio personale." />
   <meta property="og:title"       content="Mirco Negri" />
@@ -678,7 +686,7 @@
 
           <label class="privacy-check">
             <input type="checkbox" name="privacy" value="on" required />
-            <span data-it="Ho letto e accetto la <a href='#'>Privacy Policy</a>. *" data-en="I have read and accept the <a href='#'>Privacy Policy</a>. *">
+            <span data-it="Ho letto e accetto la <a href='privacy.html'>Privacy Policy</a>. *" data-en="I have read and accept the <a href='privacy.html'>Privacy Policy</a>. *">
               Ho letto e accetto la <a href="privacy.html">Privacy Policy</a>. *
             </span>
           </label>
