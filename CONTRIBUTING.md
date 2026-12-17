@@ -2,6 +2,8 @@
 
 This is a personal website, but typo fixes and small improvements are welcome.
 
+Note on branches: `main` holds the v4.0 redesign and is not deployed. The live site is served from the `ascii-rebuild` branch, so pull requests against `main` change the redesign only, not mirconegri.com.
+
 ## How to contribute
 
 1. Fork the repository.
