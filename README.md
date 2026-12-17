@@ -4,7 +4,9 @@
 [![Deploy](https://img.shields.io/badge/Deploy-Cloudflare-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://pages.cloudflare.com/)
 [![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 
-Personal site of Mirco Negri, built as **The Signal Room**: an analog radio receiver made of ASCII. Three static HTML pages and one small TypeScript bundle (55 kB, 19 kB gzipped) and two data files, the pictures of the opening room (`assets/room.bin`, 32 kB, for windows taller than wide; `assets/room-wide.bin`, 26 kB, for the others; a visitor fetches one). No framework, no runtime dependencies, no images, no WebGL.
+Personal site of Mirco Negri, built as **The Signal Room**: an analog radio receiver made of ASCII. Four static HTML pages and one small TypeScript bundle (55 kB, 19 kB gzipped) and two data files, the pictures of the opening room (`assets/room.bin`, 32 kB, for windows taller than wide; `assets/room-wide.bin`, 26 kB, for the others; a visitor fetches one). No framework, no runtime dependencies, no images loaded by the site (the screenshots in `assets/` are for this README only), no WebGL.
+
+This `ascii-rebuild` branch is the live site: Cloudflare Pages serves it at [mirconegri.com](https://mirconegri.com). The `main` and `first-version` branches hold other versions of the site and are not deployed.
 
 It opens on a cathode-ray television in the corner of a dark room (drawn in ASCII, seen from well back), its screen full of lag that never stops changing: a signal drifts across it, almost forms and is lost. Move the pointer over the glass and the static turns into each channel in turn, with its name under the set. Click the screen and the set overloads, the camera dives into the glass until it fills the window, and the site is there. There is no way back to the room until the page is reloaded. From there the page is a dark screen of static and a dial. Moving the dial changes the static into a picture, the way a signal forms; on a channel the receiver finds it and opens it. There are five signals:
 
@@ -27,6 +29,7 @@ It opens on a cathode-ray television in the corner of a dark room (drawn in ASCI
 | File | What it is |
 |---|---|
 | `index.html` | The receiver and the six panels it opens (index and the five signals) |
+| `grazie.html` | Confirmation page after the contact form is submitted |
 | `privacy.html` | Privacy policy for this site |
 | `lifeos-privacy.html` | Privacy policy for the LifeOS app |
 
@@ -101,7 +104,9 @@ Spacing is an 8 px unit (`--u` to `--u8`). Type is Space Mono at 12 to 32 px. Te
 
 ```
 mirconegri.com/
-├── index.html, privacy.html, lifeos-privacy.html
+├── index.html, grazie.html, privacy.html, lifeos-privacy.html
+├── package.json, tsconfig.json, vite.config.ts, vitest.config.ts, biome.json
+├── LICENSE
 ├── css/
 │   ├── fonts.css        # Space Mono @font-face (self-hosted)
 │   ├── tokens.css       # Tokens
@@ -140,9 +145,12 @@ mirconegri.com/
 
 ## Getting started
 
-Node 20.19 or newer.
+Node 20.19 or newer (or 22.12 or newer).
 
 ```bash
+git clone https://github.com/mirconegri/mirconegri.com.git
+cd mirconegri.com
+git checkout ascii-rebuild
 npm install
 npm run build     # writes js/app.js
 npm run serve     # local server
@@ -170,7 +178,7 @@ npm run serve     # local server
 
 ## Deploy
 
-Cloudflare Pages on the repository root. A push to `main` deploys in about 30 seconds.
+Cloudflare Pages on the repository root of this `ascii-rebuild` branch. A push to `ascii-rebuild` deploys in about 30 seconds; pushes to other branches do not change the live site.
 
 ## Author
 
