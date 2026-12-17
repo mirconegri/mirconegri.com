@@ -1,13 +1,15 @@
-# 🌐 [mirconegri.com](https://mirconegri.com)
+# [mirconegri.com](https://mirconegri.com)
 
 [![Language](https://img.shields.io/badge/Stack-HTML%20%2F%20CSS%20%2F%20JS-orange?style=for-the-badge)](https://developer.mozilla.org/en-US/docs/Web/HTML)
 [![Three.js](https://img.shields.io/badge/Library-Three.js-black?style=for-the-badge&logo=three.js)](https://threejs.org/)
 [![Deploy](https://img.shields.io/badge/Deploy-Cloudflare%20Pages-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://pages.cloudflare.com/)
 [![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 
-A modern, bilingual, interactive personal portfolio — built entirely with HTML, CSS, and vanilla JavaScript, with no framework, no build step, and no bundler.
+A modern, bilingual, interactive personal portfolio — built with HTML, CSS, and vanilla JavaScript, with no framework, no build step, and no bundler. The only external code is loaded from CDNs with Subresource Integrity hashes: Three.js r128 (with OrbitControls) for the 3D hero and Font Awesome 6.5.0 for icons.
 
-The deliberate constraint of zero dependencies forced every interactive feature — the 3D hero, the aurora background, the command palette, the world map, the film grain overlay — to be implemented from first principles. The result is a site that loads in under a second, scores well on Lighthouse, and has no supply-chain risk from third-party packages.
+> **Branch note:** this is the archived first version of the site. The live site at [mirconegri.com](https://mirconegri.com) is built from the `ascii-rebuild` branch; pushes to `first-version` do not deploy anything.
+
+Most interactive features — the aurora background, the command palette, the world map, the film grain overlay — are implemented from first principles in vanilla JavaScript, with no npm packages to install and no build step.
 
 ## Table of Contents
 
@@ -39,7 +41,7 @@ The deliberate constraint of zero dependencies forced every interactive feature 
 
 ## Features
 
-- Light and dark mode with fluid transition, persisted via `localStorage`
+- Light and dark mode with fluid transition, persisted via `localStorage` (`mn:theme`, applied before first paint)
 - Bilingual (Italian / English) toggle without page reload — driven by `data-it` / `data-en` attributes on every text node, with no separate page or route per language
 - Aurora canvas background — real-time 2D canvas animation with drifting color blobs that adapt to the active theme via composite blend modes
 - 3D wireframe icosahedron in the hero section built with Three.js, tracking mouse movement
@@ -47,11 +49,11 @@ The deliberate constraint of zero dependencies forced every interactive feature 
 - 3D tilt cards — vanilla JS perspective transforms on project and volunteer cards based on mouse coordinates
 - Scroll-reveal animations via Intersection Observers, animated top progress bar, and a navbar that hides on downward scroll
 - Film grain overlay — SVG noise texture animated purely in CSS, zero canvas cost
-- Intro screen — animated first-visit overlay with a typing effect, shown once per session via `sessionStorage`, skippable
 - Command palette (⌘K) — fuzzy-searchable navigation and quick actions: jump to section, toggle theme or language, copy email, open project links
 - Interactive world map — custom Canvas 2D implementation with Natural Earth-derived borders, hoverable countries, and pinned locations (home, university, trips, scout routes)
 - Fully responsive — custom mobile menu, fluid CSS grid, and `clamp()`-based typography
 - Contact form via self-hosted backend with a required privacy-policy consent checkbox
+- Confirmation page (`grazie.html`) shown after the contact form is submitted
 - Privacy policy pages for both the site (`privacy.html`) and the companion LifeOS app (`lifeos-privacy.html`), both bilingual
 
 > **Work in progress:** `js/scrollytelling.js` implements a Three.js + GSAP ScrollTrigger fly-through sequence with a `DEBUG_MODE` waypoint editor. This script is not currently loaded by `index.html` and depends on `house.glb` plus GSAP/ScrollTrigger/GLTFLoader CDN scripts that are not yet wired in. It is an unfinished feature, not active functionality.
@@ -60,14 +62,14 @@ The deliberate constraint of zero dependencies forced every interactive feature 
 
 - **Markup:** HTML5 with `data-it` / `data-en` localization attributes
 - **Styling:** CSS3 — custom properties, grid, flexbox, `clamp()`, responsive breakpoints
-- **Scripting:** Vanilla JavaScript — Intersection Observers, Canvas 2D, Web Animations API, `sessionStorage`, `localStorage`
-- **3D:** Three.js r128 via CDN
-- **Icons:** Font Awesome 6.5.0 via CDN
+- **Scripting:** Vanilla JavaScript — Intersection Observers, Canvas 2D, `localStorage` (theme persistence)
+- **3D:** Three.js r128 via CDN (cdnjs, with the OrbitControls example script from unpkg; both pinned with SRI hashes)
+- **Icons:** Font Awesome 6.5.0 via CDN (cdnjs, pinned with an SRI hash)
 - **Typography:** Self-hosted Inter and JetBrains Mono via `@font-face` — migrated from Google Fonts to avoid transmitting visitor IP addresses to Google's servers, as noted in the site's own Privacy Policy
 - **Forms:** Self-hosted backend at `form.mirconegri.com` (contact form backend — no third-party service)
-- **Hosting:** Cloudflare Pages — every push to `main` triggers a deploy in approximately 30 seconds
+- **Hosting:** Cloudflare Pages serves the `ascii-rebuild` branch as the live site; this `first-version` branch is archived and is not deployed
 
-> `index.html` loads the Leaflet CSS stylesheet from CDN, but no Leaflet JS is present and no `L.map()` calls exist anywhere in the codebase. The world map is a fully custom Canvas 2D implementation. This CSS import is an unused leftover and can be removed.
+> Two scripts in `js/` are not loaded by `index.html`: `scrollytelling.js` (see the work-in-progress note under Features) and `intro.js`, a first-visit intro overlay whose `#intro-overlay` markup is not present in the page. Both are unfinished features kept for reference, not active functionality.
 
 ## Design Tokens
 
@@ -90,13 +92,14 @@ Defined in `css/tokens.css` and consumed as CSS custom properties throughout:
 
 **Why Cloudflare Pages over GitHub Pages?** Cloudflare Pages provides an automatic global CDN, edge caching, and HTTPS with no configuration — the same outcome as GitHub Pages but with better latency internationally, which matters for a portfolio viewed by recruiters across different regions.
 
-**Why a custom Canvas 2D world map instead of Leaflet?** Leaflet is a feature-rich mapping library designed for interactive GIS applications with tile layers, zoom controls, and marker clusters. The use case here is a decorative, non-navigable map showing a handful of personal pins. Loading Leaflet (plus a tile provider) for this would be roughly 200 KB of JavaScript and thousands of tile requests for a purely aesthetic element. The custom Canvas implementation does the same visual job in under 150 lines of code and zero network requests beyond the GeoJSON border data.
+**Why a custom Canvas 2D world map instead of Leaflet?** Leaflet is a feature-rich mapping library designed for interactive GIS applications with tile layers, zoom controls, and marker clusters. The use case here is a decorative, non-navigable map showing a handful of personal pins. Loading Leaflet plus a tile provider for this would add a large script and many tile requests for a purely aesthetic element. The custom Canvas implementation in `js/map.js` (287 lines, with the Natural Earth-derived border data embedded in the file) does the same visual job with no network requests at all.
 
 ## Project Structure
 
 ```
 mirconegri.com/
 ├── index.html
+├── grazie.html                   # Confirmation page after contact form submission
 ├── privacy.html                  # Privacy policy for this site
 ├── lifeos-privacy.html           # Privacy policy for the LifeOS companion app
 ├── LICENSE
@@ -114,7 +117,7 @@ mirconegri.com/
 │   ├── threejs-hero.js           # 3D wireframe icosahedron
 │   ├── orb.js                    # Cursor-following morphing orb
 │   ├── ui.js                     # Navbar, theme/language toggle, scroll reveal, card tilt
-│   ├── intro.js                  # First-visit intro overlay
+│   ├── intro.js                  # Not loaded — intro overlay markup absent (see Tech Stack note)
 │   ├── grain.js                  # Film grain overlay injection
 │   ├── map.js                    # Custom Canvas 2D world map
 │   ├── palette.js                # Command palette
@@ -140,12 +143,7 @@ mirconegri.com/
 ```bash
 git clone https://github.com/mirconegri/mirconegri.com.git
 cd mirconegri.com
-open index.html
-```
-
-Or serve locally:
-
-```bash
+git checkout first-version
 python3 -m http.server 8000
 # then open http://localhost:8000
 ```
@@ -154,10 +152,10 @@ No build step, no `npm install`, no compilation.
 
 ## Usage
 
-- **Live:** [mirconegri.com](https://mirconegri.com)
-- **Local:** open `index.html` directly or via a local server as shown above
+- **Live:** [mirconegri.com](https://mirconegri.com) — served from the `ascii-rebuild` branch, not this one
+- **Local:** serve this branch with a local server as shown above
 
-Deployed via Cloudflare Pages connected to this repository. Every push to `main` triggers an automatic deploy.
+This branch is the archived first version of the site. Cloudflare Pages deploys the `ascii-rebuild` branch; pushes to `first-version` do not change the live site.
 
 ## Configuration and Environment
 
