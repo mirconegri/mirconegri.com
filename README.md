@@ -4,7 +4,7 @@
 [![Deploy](https://img.shields.io/badge/Deploy-Cloudflare-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://pages.cloudflare.com/)
 [![License](https://img.shields.io/badge/License-MIT-green?style=for-the-badge)](LICENSE)
 
-Personal site of Mirco Negri, built as **The Signal Room**: an analog radio receiver made of ASCII. Four static HTML pages and one small TypeScript bundle (55 kB, 19 kB gzipped) and two data files, the pictures of the opening room (`assets/room.bin`, 32 kB, for windows taller than wide; `assets/room-wide.bin`, 26 kB, for the others; a visitor fetches one). No framework, no runtime dependencies, no images loaded by the site (the screenshots in `assets/` are for this README only), no WebGL.
+Personal site of Mirco Negri, built as **The Signal Room**: an analog radio receiver made of ASCII. Four static HTML pages and one small TypeScript bundle (56 kB, 19 kB gzipped) and two data files, the pictures of the opening room (`assets/room.bin`, 32 kB, for windows taller than wide; `assets/room-wide.bin`, 26 kB, for the others; a visitor fetches one). No framework, no runtime dependencies, no images loaded by the site (the screenshots in `assets/` are for this README only), no WebGL.
 
 This `ascii-rebuild` branch is the live site: Cloudflare Pages serves it at [mirconegri.com](https://mirconegri.com). The `main` and `first-version` branches hold other versions of the site and are not deployed.
 
