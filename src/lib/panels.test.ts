@@ -274,26 +274,18 @@ describe('index marker and lab scrollspy', () => {
   });
 
   it('names the lab group in view in the path', () => {
-    let callback: IntersectionObserverCallback = () => {};
-    vi.stubGlobal(
-      'IntersectionObserver',
-      class {
-        constructor(cb: IntersectionObserverCallback) {
-          callback = cb;
-        }
-        observe() {}
-        disconnect() {}
-      },
-    );
     const { panels } = makePanels();
     panels.open('lab');
-    const applied = document.querySelectorAll('.lab-group')[1] as HTMLElement;
-    callback(
-      [{ isIntersecting: true, target: applied } as unknown as IntersectionObserverEntry],
-      {} as IntersectionObserver,
-    );
-    expect(dialog('lab').querySelector('[data-place-path]')?.textContent).toContain('applied');
-    vi.unstubAllGlobals();
+    const body = dialog('lab').querySelector('.panel-body') as HTMLElement;
+    Object.defineProperties(body, {
+      clientHeight: { value: 600, configurable: true },
+      scrollHeight: { value: 1800, configurable: true },
+      scrollTop: { value: 1200, configurable: true },
+    });
+    body.dispatchEvent(new Event('scroll'));
+    // At the very bottom the last group is the place.
+    expect(dialog('lab').querySelector('[data-place-path]')?.textContent).toContain('credentials');
+    expect(document.querySelectorAll('.lab-group')[2]?.getAttribute('data-current')).toBe('true');
   });
 });
 
@@ -371,10 +363,15 @@ describe('swipe, keys and overscroll', () => {
     panels.open('lab');
     const body = dialog('lab').querySelector('.panel-body') as HTMLElement;
     const inner = dialog('lab').querySelector('.panel-in') as HTMLElement;
-    body.dispatchEvent(pointer('pointerdown', 0, 100));
-    body.dispatchEvent(pointer('pointermove', 0, 220));
+    const touch = (type: string, y: number): Event => {
+      const event = new Event(type, { bubbles: true });
+      Object.assign(event, { changedTouches: [{ clientY: y }] });
+      return event;
+    };
+    body.dispatchEvent(touch('touchstart', 100));
+    body.dispatchEvent(touch('touchmove', 220));
     expect(inner.style.transform).toBe('translateY(24px)');
-    body.dispatchEvent(pointer('pointerup', 0, 220));
+    body.dispatchEvent(touch('touchend', 220));
     expect(inner.style.transform).toBe('');
   });
 
@@ -383,8 +380,13 @@ describe('swipe, keys and overscroll', () => {
     panels.open('lab');
     const body = dialog('lab').querySelector('.panel-body') as HTMLElement;
     const inner = dialog('lab').querySelector('.panel-in') as HTMLElement;
-    body.dispatchEvent(pointer('pointerdown', 0, 100));
-    body.dispatchEvent(pointer('pointermove', 0, 220));
+    const touch = (type: string, y: number): Event => {
+      const event = new Event(type, { bubbles: true });
+      Object.assign(event, { changedTouches: [{ clientY: y }] });
+      return event;
+    };
+    body.dispatchEvent(touch('touchstart', 100));
+    body.dispatchEvent(touch('touchmove', 220));
     expect(inner.style.transform).toBe('');
   });
 });

@@ -304,8 +304,8 @@ function L(e) {
 	return {
 		b: new Float32Array(t),
 		g: new Int8Array(t),
-		streak: ie(e, K / n, ne / n),
-		burst: ie(e, q / n, re / n),
+		streak: re(e, K / n, ne / n),
+		burst: re(e, q / n, J / n),
 		rowHum: new Float32Array(e.rows),
 		patternKey: ""
 	};
@@ -336,8 +336,8 @@ function W(e) {
 function G(e, t) {
 	return e > 1.5 ? 3 : Math.min(2, (e < .3 ? 0 : e < .62 ? 1 : 2) + t);
 }
-var te = .08, K = .028, ne = 1.15, q = .8, re = .035;
-function ie(e, t, n) {
+var te = .08, K = .028, ne = 1.15, q = .8, J = .035;
+function re(e, t, n) {
 	let r = Math.floor((e.cols - 1) * t) + 3, i = Math.floor((e.rows - 1) * n) + 3, a = new Int32Array(e.cols), o = new Float32Array(e.cols), s = new Int32Array(e.rows), c = new Float32Array(e.rows);
 	for (let n = 0; n < e.cols; n += 1) {
 		let e = n * t;
@@ -359,16 +359,16 @@ function ie(e, t, n) {
 		fy: c
 	};
 }
-function ae(e, t, n) {
+function ie(e, t, n) {
 	let r = Math.floor(t), i = z(t - r);
 	for (let t = 0; t < e.h; t += 1) for (let a = 0; a < e.w; a += 1) e.v[t * e.w + a] = B(R(a, t + n, r), R(a, t + n, r + 1), i);
 }
-function J(e, t, n) {
+function ae(e, t, n) {
 	let r = e.x0[t] ?? 0, i = (e.y0[n] ?? 0) * e.w, a = e.fx[t] ?? 0, o = e.fy[n] ?? 0, s = e.v, c = (s[i + r] ?? 0) + ((s[i + r + 1] ?? 0) - (s[i + r] ?? 0)) * a, l = i + e.w + r;
 	return c + ((s[l] ?? 0) + ((s[l + 1] ?? 0) - (s[l] ?? 0)) * a - c) * o;
 }
 function Y(e, t, n, r) {
-	let i = R(t, n, r) ** 4, a = Math.max(0, J(e.streak, t, n) - .42) * 1.5, o = Math.max(0, J(e.burst, t, n) - .6) * 1.8;
+	let i = R(t, n, r) ** 4, a = Math.max(0, ae(e.streak, t, n) - .42) * 1.5, o = Math.max(0, ae(e.burst, t, n) - .6) * 1.8;
 	return i * .7 + a * .85 + o * .7 + (e.rowHum[n] ?? 0);
 }
 function X(e, t, n, r, i, a = -1) {
@@ -505,7 +505,7 @@ function tt(e, t, n) {
 		n.patternKey !== t && (de(e.channel, n, v), n.patternKey = t);
 	}
 	let y = 1 / v.res, b = v.unit;
-	ae(n.streak, f, 0), ae(n.burst, f * 1.7 + 9, 1e3);
+	ie(n.streak, f, 0), ie(n.burst, f * 1.7 + 9, 1e3);
 	for (let e = 0; e < l; e += 1) n.rowHum[e] = Math.max(0, Math.sin(e * .31 * y + f * 2.3) - .55) * .35;
 	let x = s ? Math.floor((c - s.w) / 2) : 0, S = s ? Math.floor((l - s.h) / 2) : 0, C = U(.5, .97, a);
 	for (let e = p; e < m; e += 1) {
@@ -1642,20 +1642,28 @@ function ss(e) {
 			v.panel === "lab" && k();
 		}
 	}
-	if (G[0] && (G[0].dataset.current = "true"), W && typeof IntersectionObserver == "function") {
-		let e = new IntersectionObserver((e) => {
-			for (let t of e) {
-				if (!t.isIntersecting) continue;
-				let e = b(".lab-h", t.target);
-				e?.id.startsWith("lab-") && te(e.id.slice(4));
-			}
-		}, {
+	G[0] && (G[0].dataset.current = "true");
+	function K() {
+		if (!W?.clientHeight) return;
+		let e = W.getBoundingClientRect().top, t = "built";
+		for (let n of G) {
+			let r = b(".lab-h", n);
+			r && n.getBoundingClientRect().top - e <= W.clientHeight * .4 && (t = r.id.slice(4));
+		}
+		if (W.scrollTop + W.clientHeight >= W.scrollHeight - 4) {
+			let e = G[G.length - 1], n = e ? b(".lab-h", e) : null;
+			n && (t = n.id.slice(4));
+		}
+		te(t);
+	}
+	if (W && S(W, "scroll", K, { passive: !0 }), W && typeof IntersectionObserver == "function") {
+		let e = new IntersectionObserver(K, {
 			root: W,
 			rootMargin: "-30% 0px -55% 0px"
 		});
 		for (let t of G) e.observe(t);
 	}
-	function K(e) {
+	function ne(e) {
 		if (!v.panel || v.panel === "index") return null;
 		if (v.panel === "projects" && v.packet) {
 			let t = a.indexOf(v.packet) + e, n = a[t];
@@ -1684,49 +1692,56 @@ function ss(e) {
 			if (t = null, !a || i.pointerType === "mouse" || v.panel !== n) return;
 			let o = i.clientX - a.x, s = i.clientY - a.y;
 			if (Math.abs(o) < 64 || Math.abs(o) < Math.abs(s) * 1.5 || performance.now() - a.at > 600) return;
-			let c = K(o < 0 ? 1 : -1);
+			let c = ne(o < 0 ? 1 : -1);
 			c && (R(), z(c, { opener: e }));
 		}), S(e, "pointercancel", () => {
 			t = null;
 		});
 		let a = b(".panel-body", r), o = b(".panel-in", r);
 		if (a && o && !e.reduceMotion) {
-			let e = null;
-			S(a, "pointerdown", (t) => {
-				let n = t;
-				if (n.pointerType === "mouse") return;
-				let r = a.scrollHeight - a.clientHeight;
+			let e = null, t = (t) => {
+				let n = a.scrollHeight - a.clientHeight;
 				e = a.scrollTop <= 0 ? {
-					y: n.clientY,
+					y: t,
 					edge: "top"
-				} : r > 0 && a.scrollTop >= r - 1 ? {
-					y: n.clientY,
+				} : n > 0 && a.scrollTop >= n - 1 ? {
+					y: t,
 					edge: "bottom"
 				} : null;
-			}), S(a, "pointermove", (t) => {
-				let n = t;
-				if (!e || n.pointerType === "mouse") return;
-				let r = n.clientY - e.y, i = e.edge === "top" ? r : -r;
-				if (i <= 0) {
+			}, n = (t) => {
+				if (!e) return;
+				let n = t - e.y, r = e.edge === "top" ? n : -n;
+				if (r <= 0) {
 					o.style.transform = "";
 					return;
 				}
-				let a = Math.sign(r) * Math.min(24, i * .35);
-				o.style.transition = "none", o.style.transform = `translateY(${a}px)`;
+				let i = Math.sign(n) * Math.min(24, r * .35);
+				o.style.transition = "none", o.style.transform = `translateY(${i}px)`;
+			};
+			S(a, "touchstart", (e) => t(e.changedTouches[0]?.clientY ?? 0), { passive: !0 }), S(a, "touchmove", (e) => n(e.changedTouches[0]?.clientY ?? 0), { passive: !0 }), S(a, "pointerdown", (e) => {
+				let n = e;
+				n.pointerType === "pen" && t(n.clientY);
+			}), S(a, "pointermove", (e) => {
+				let t = e;
+				t.pointerType === "pen" && n(t.clientY);
 			});
-			let t = () => {
+			let r = () => {
 				e && (e = null, o.style.transition = "transform 180ms ease-out", o.style.transform = "", window.setTimeout(() => {
 					o.style.transition = "";
 				}, 200));
 			};
-			S(a, "pointerup", t), S(a, "pointercancel", t);
+			S(a, "touchend", r), S(a, "touchcancel", r), S(a, "pointerup", (e) => {
+				e.pointerType === "pen" && r();
+			}), S(a, "pointercancel", (e) => {
+				e.pointerType === "pen" && r();
+			});
 		}
 		S(r, "keydown", (e) => {
 			let t = e;
 			if (t.key !== "ArrowLeft" && t.key !== "ArrowRight") return;
 			let r = t.target instanceof HTMLElement ? t.target : null;
 			if (r && (r.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(r.tagName)) || v.panel !== n) return;
-			let i = K(t.key === "ArrowRight" ? 1 : -1);
+			let i = ne(t.key === "ArrowRight" ? 1 : -1);
 			i && (t.preventDefault(), z(i, { opener: r }));
 		});
 	}
@@ -1743,9 +1758,9 @@ function ss(e) {
 			behavior: e.reduceMotion ? "auto" : "smooth"
 		}));
 	});
-	let ne = n ? b("[data-pk-back]", n) : null;
-	ne && S(ne, "click", () => z({ panel: "projects" }, {
-		opener: ne,
+	let q = n ? b("[data-pk-back]", n) : null;
+	q && S(q, "click", () => z({ panel: "projects" }, {
+		opener: q,
 		focus: !1
 	}));
 	for (let [n, r] of t) S(r, "close", () => {
@@ -1768,11 +1783,11 @@ function ss(e) {
 		let a = n.closest("[data-open-channel]"), o = a?.dataset.openChannel;
 		o && u(o) ? e.openChannel(o, a) : n.closest("[data-close]") && B();
 	});
-	function q() {
+	function J() {
 		let e = lo(location.hash);
 		e ? es(e, v) || z(e, { history: "none" }) : v.panel && z({ panel: null }, { history: "none" });
 	}
-	return S(window, "hashchange", q), S(window, "popstate", q), f(a[0]), k(), {
+	return S(window, "hashchange", J), S(window, "popstate", J), f(a[0]), k(), {
 		open: function(e, t, n = {}) {
 			z({
 				panel: e,
@@ -1790,7 +1805,7 @@ function ss(e) {
 			let e = t.get(v.panel);
 			e && (os(e), P(e));
 		},
-		syncFromHash: q
+		syncFromHash: J
 	};
 }
 // src/lib/glyphs.ts
@@ -2200,7 +2215,7 @@ function rl(n) {
 	function q(e, t) {
 		e && e.textContent !== t && (e.textContent = t);
 	}
-	function re(e, t) {
+	function J(e, t) {
 		if (!M || !P || !F || !R || !N) return;
 		let { grid: n } = N, r = tl(), i = e.reading.channel, a = `${i.id}|${r}|${n.cols}x${n.rows}`;
 		a !== z && (z = a, B = us(i.title[r], n.cols, n.rows, n.aspect, Math.round(sc * n.res)));
@@ -2219,7 +2234,7 @@ function rl(n) {
 			rows: [e.from, e.to]
 		}, F, R), P.drawRows(F, n, e.from, e.to);
 	}
-	function ie(t) {
+	function re(t) {
 		if (!N) return;
 		let n = tl(), r = el[n], { f: i, reading: a, tuned: o, locked: s } = t, c = a.channel, u = l[c.id][n];
 		q(y, p(i));
@@ -2237,18 +2252,18 @@ function rl(n) {
 		let M = o ? c.id : null;
 		M !== G && (G = M, X() || q(O, M ? r.found(nl(c.n), u) : r.lost));
 	}
-	function ae() {
+	function ie() {
 		H = !1, V &&= (ne(), !1);
 		let e = j.view;
-		re(e), ie(e);
+		J(e), re(e);
 	}
-	function J() {
-		H || (H = !0, requestAnimationFrame(ae));
+	function ae() {
+		H || (H = !0, requestAnimationFrame(ie));
 	}
 	function Y() {
-		U || (U = !0, J());
+		U || (U = !0, ae());
 	}
-	j.subscribe(() => J());
+	j.subscribe(() => ae());
 	let X = () => n.isBlocked();
 	function oe(e) {
 		let t = f.getBoundingClientRect();
@@ -2358,7 +2373,7 @@ function rl(n) {
 	});
 	E && S(E, "click", () => de(E));
 	let $ = () => {
-		V = !0, J();
+		V = !0, ae();
 	};
 	if (typeof ResizeObserver == "function") {
 		let e = new ResizeObserver($);
@@ -2372,7 +2387,7 @@ function rl(n) {
 	} else $();
 	return (n.reduceMotion || !M ? null : cn({
 		run: function() {
-			H || V || !N || (K += 1, re(j.view, rn(N.grid.rows, K)));
+			H || V || !N || (K += 1, J(j.view, rn(N.grid.rows, K)));
 		},
 		fps: uc,
 		duty: dc,
@@ -2384,7 +2399,7 @@ function rl(n) {
 		tunedChannel: () => j.view.tuned ? j.view.reading.channel.id : null,
 		announce: (e) => q(O, e),
 		refresh: () => {
-			z = "", W = "", G = null, J();
+			z = "", W = "", G = null, ae();
 		},
 		focus: () => f.focus({ preventScroll: !0 })
 	};

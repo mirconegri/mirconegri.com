@@ -763,17 +763,31 @@ export function initPanels(options: PanelsOptions): Panels {
     if (target.panel === 'lab') paintOrientation();
   }
   if (labGroups[0]) labGroups[0].dataset.current = 'true';
+  // One authority for "which group": the last heading past 40% of the scroller,
+  // or the last group at the very bottom, where its heading can go no further.
+  // The observer only wakes the computation; it never decides on its own, so a
+  // group still crossing the band cannot override the bottom rule.
+  function computeLabGroup(): void {
+    if (!labBody?.clientHeight) return;
+    const bodyTop = labBody.getBoundingClientRect().top;
+    let currentGroup = 'built';
+    for (const group of labGroups) {
+      const heading = select<HTMLElement>('.lab-h', group);
+      if (!heading) continue;
+      if (group.getBoundingClientRect().top - bodyTop <= labBody.clientHeight * 0.4) {
+        currentGroup = heading.id.slice(4);
+      }
+    }
+    if (labBody.scrollTop + labBody.clientHeight >= labBody.scrollHeight - 4) {
+      const last = labGroups[labGroups.length - 1];
+      const heading = last ? select<HTMLElement>('.lab-h', last) : null;
+      if (heading) currentGroup = heading.id.slice(4);
+    }
+    setLabGroup(currentGroup);
+  }
+  if (labBody) on(labBody, 'scroll', computeLabGroup, { passive: true });
   if (labBody && typeof IntersectionObserver === 'function') {
-    const spy = new IntersectionObserver(
-      (entries) => {
-        for (const entry of entries) {
-          if (!entry.isIntersecting) continue;
-          const heading = select<HTMLElement>('.lab-h', entry.target as HTMLElement);
-          if (heading?.id.startsWith('lab-')) setLabGroup(heading.id.slice(4));
-        }
-      },
-      { root: labBody, rootMargin: '-30% 0px -55% 0px' },
-    );
+    const spy = new IntersectionObserver(computeLabGroup, { root: labBody, rootMargin: '-30% 0px -55% 0px' });
     for (const group of labGroups) spy.observe(group);
   }
 
@@ -823,18 +837,15 @@ export function initPanels(options: PanelsOptions): Panels {
     const inner = select<HTMLElement>('.panel-in', dialog);
     if (body && inner && !options.reduceMotion) {
       let pull: { y: number; edge: 'top' | 'bottom' } | null = null;
-      on(body, 'pointerdown', (event) => {
-        const e = event as PointerEvent;
-        if (e.pointerType === 'mouse') return;
+      const pullStart = (clientY: number) => {
         const max = body.scrollHeight - body.clientHeight;
-        if (body.scrollTop <= 0) pull = { y: e.clientY, edge: 'top' };
-        else if (max > 0 && body.scrollTop >= max - 1) pull = { y: e.clientY, edge: 'bottom' };
+        if (body.scrollTop <= 0) pull = { y: clientY, edge: 'top' };
+        else if (max > 0 && body.scrollTop >= max - 1) pull = { y: clientY, edge: 'bottom' };
         else pull = null;
-      });
-      on(body, 'pointermove', (event) => {
-        const e = event as PointerEvent;
-        if (!pull || e.pointerType === 'mouse') return;
-        const dy = e.clientY - pull.y;
+      };
+      const pullMove = (clientY: number) => {
+        if (!pull) return;
+        const dy = clientY - pull.y;
         const outward = pull.edge === 'top' ? dy : -dy;
         if (outward <= 0) {
           inner.style.transform = '';
@@ -843,6 +854,20 @@ export function initPanels(options: PanelsOptions): Panels {
         const offset = Math.sign(dy) * Math.min(24, outward * 0.35);
         inner.style.transition = 'none';
         inner.style.transform = `translateY(${offset}px)`;
+      };
+      on(body, 'touchstart', (event) => pullStart((event as TouchEvent).changedTouches[0]?.clientY ?? 0), {
+        passive: true,
+      });
+      on(body, 'touchmove', (event) => pullMove((event as TouchEvent).changedTouches[0]?.clientY ?? 0), {
+        passive: true,
+      });
+      on(body, 'pointerdown', (event) => {
+        const e = event as PointerEvent;
+        if (e.pointerType === 'pen') pullStart(e.clientY);
+      });
+      on(body, 'pointermove', (event) => {
+        const e = event as PointerEvent;
+        if (e.pointerType === 'pen') pullMove(e.clientY);
       });
       const release = () => {
         if (!pull) return;
@@ -853,8 +878,16 @@ export function initPanels(options: PanelsOptions): Panels {
           inner.style.transition = '';
         }, 200);
       };
-      on(body, 'pointerup', release);
-      on(body, 'pointercancel', release);
+      on(body, 'touchend', release);
+      on(body, 'touchcancel', release);
+      // A touch gesture also fires pointercancel when the scroller takes over;
+      // only the pen's own end releases a pen pull.
+      on(body, 'pointerup', (event) => {
+        if ((event as PointerEvent).pointerType === 'pen') release();
+      });
+      on(body, 'pointercancel', (event) => {
+        if ((event as PointerEvent).pointerType === 'pen') release();
+      });
     }
 
     // Arrow keys move along the band from inside a panel, like the footer buttons do.
