@@ -400,3 +400,21 @@ describe('language refresh', () => {
     expect(document.title).toBe('TEPO — Progetti — Mirco Negri');
   });
 });
+
+describe('pages without panels', () => {
+  it('leaves the document title alone', () => {
+    document.body.innerHTML = '<h1>Privacy Policy</h1>';
+    document.title = 'Privacy Policy | Mirco Negri';
+    const panels = initPanels({
+      reduceMotion: false,
+      onOpened: () => {},
+      onClosed: () => {},
+      go: () => {},
+      openChannel: () => {},
+    });
+    panels.refresh();
+    panels.syncFromHash();
+    expect(document.title).toBe('Privacy Policy | Mirco Negri');
+    expect(panels.current()).toBeNull();
+  });
+});

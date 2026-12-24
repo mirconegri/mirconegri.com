@@ -217,6 +217,20 @@ export function initPanels(options: PanelsOptions): Panels {
 
   /* ---------------------------------------------------------- packets */
 
+  // The document pages load the same bundle for the language switch; with no
+  // panels on the page there is nothing to orient, and the title is theirs.
+  if (dialogs.size === 0) {
+    return {
+      open: () => {},
+      close: () => {},
+      current: () => null,
+      currentPlace: () => ({ panel: null }),
+      noteChannel: () => {},
+      refresh: () => {},
+      syncFromHash: () => {},
+    };
+  }
+
   const packetsRoot = select<HTMLElement>('[data-packets]');
   const packetItems = packetsRoot ? selectAll<HTMLButtonElement>('[data-pkt]', packetsRoot) : [];
   const packetBlocks = packetsRoot ? selectAll<HTMLElement>('[data-packet]', packetsRoot) : [];

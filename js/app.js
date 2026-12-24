@@ -1324,6 +1324,15 @@ function ss(e) {
 		let n = e.dataset.panel ?? "";
 		co(n) && t.set(n, e);
 	}
+	if (t.size === 0) return {
+		open: () => {},
+		close: () => {},
+		current: () => null,
+		currentPlace: () => ({ panel: null }),
+		noteChannel: () => {},
+		refresh: () => {},
+		syncFromHash: () => {}
+	};
 	let n = b("[data-packets]"), r = n ? x("[data-pkt]", n) : [], i = n ? x("[data-packet]", n) : [], a = i.map((e) => e.dataset.packet ?? "").filter(Boolean);
 	for (let e of x("[data-sig]")) e.textContent = ao(e.dataset.sig ?? "", 17, 7).join("\n");
 	let o = n ? b(".pk-items", n) : null, s = document.createElement("i");
