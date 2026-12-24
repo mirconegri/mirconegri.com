@@ -1,0 +1,6 @@
+# The bundle and stylesheets keep stable names, so browsers must revalidate
+# them on every visit or a deploy can pair new markup with stale code.
+/js/*
+  Cache-Control: public, max-age=0, must-revalidate
+/css/*
+  Cache-Control: public, max-age=0, must-revalidate
