@@ -43,6 +43,8 @@
   --tone-3: #ffb02e;
 
   --fast: 120ms;
+  --move: 240ms;
+  --ease: cubic-bezier(0.22, 0.61, 0.36, 1);
   --z-crt: 50;
   --z-skip: 60;
   --z-intro: 70;

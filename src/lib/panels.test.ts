@@ -173,7 +173,7 @@ describe('opening a panel', () => {
       (tickEl) => (tickEl as HTMLElement).dataset.state,
     );
     expect(ticks).toEqual(['done', 'done', 'current', 'todo', 'todo']);
-    expect(document.activeElement).toBe(dialog('lab').querySelector('[data-close]'));
+    expect(document.activeElement).toBe(dialog('lab').querySelector('.panel-title'));
   });
 
   it('announces the place once, inside the panel', () => {
@@ -289,7 +289,7 @@ describe('index marker and lab scrollspy', () => {
     panels.open('lab');
     const applied = document.querySelectorAll('.lab-group')[1] as HTMLElement;
     callback(
-      [{ isIntersecting: true, target: applied } as IntersectionObserverEntry],
+      [{ isIntersecting: true, target: applied } as unknown as IntersectionObserverEntry],
       {} as IntersectionObserver,
     );
     expect(dialog('lab').querySelector('[data-place-path]')?.textContent).toContain('applied');

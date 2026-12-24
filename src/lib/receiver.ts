@@ -143,6 +143,11 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
   const announceEl = select<HTMLElement>('[data-announce]');
 
   const presets = selectAll<HTMLButtonElement>('[data-preset]');
+  // The marker that travels under the tuned preset instead of jumping.
+  const presetMarker = document.createElement('i');
+  presetMarker.className = 'preset-marker';
+  presetMarker.setAttribute('aria-hidden', 'true');
+  presets[0]?.parentElement?.parentElement?.append(presetMarker);
   const tuner = new Tuner(options.start);
   const coarse = window.matchMedia('(pointer: coarse)').matches;
   const ctx = canvas.getContext('2d');
@@ -301,6 +306,14 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
     for (const preset of presets) {
       if (tuned && preset.dataset.preset === channel.id) preset.setAttribute('aria-current', 'true');
       else preset.removeAttribute('aria-current');
+    }
+    const currentPreset = tuned ? presets.find((preset) => preset.dataset.preset === channel.id) : undefined;
+    if (currentPreset) {
+      presetMarker.style.transform = `translateX(${currentPreset.offsetLeft}px)`;
+      presetMarker.style.width = `${currentPreset.offsetWidth}px`;
+      presetMarker.style.opacity = '1';
+    } else {
+      presetMarker.style.opacity = '0';
     }
 
     const nextHint = `${lang}|${interacted}`;

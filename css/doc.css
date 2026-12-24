@@ -10,6 +10,7 @@
 }
 
 .doc-brand {
+  view-transition-name: brand;
   padding: var(--u) 0;
   color: var(--ink);
   font-weight: 700;

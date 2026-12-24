@@ -669,7 +669,12 @@ export function initPanels(options: PanelsOptions): Panels {
         showChecksum(dialog);
         decodeTitle(dialog);
         if (move.focus !== false) {
-          select<HTMLElement>('[data-close]', dialog)?.focus({ preventScroll: true });
+          // Focus lands on the title: the place is read first, Tab reaches [close] next.
+          const title = select<HTMLElement>('.panel-title', dialog);
+          if (title) {
+            title.tabIndex = -1;
+            title.focus({ preventScroll: true });
+          }
         }
         const ui = chrome.get(next.panel);
         if (ui && next.panel !== 'index' && !swipeHintSeen() && window.matchMedia?.('(pointer: coarse)')?.matches) {
