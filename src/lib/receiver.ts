@@ -1,5 +1,5 @@
 import { type CellSize, type Painter, createPainter, measureChar } from './atlas';
-import { BAND, CHANNELS, SPAN, STEP, STEP_BIG, WHEEL, type ChannelId, channelById, formatPos, jump, posAtFraction } from './band';
+import { BAND, CHANNELS, CHANNEL_NAMES, SPAN, STEP, STEP_BIG, WHEEL, type ChannelId, channelById, formatPos, jump, posAtFraction } from './band';
 import { on, select, selectAll } from './dom';
 import { type Cells, type Grid, type Scratch, makeCells, makeScratch, renderField } from './field';
 import { type Mask, fitTitle } from './glyphs';
@@ -29,14 +29,6 @@ const JUMP_MS = 450;
 /** The lag: at most this many ticks a second, taking at most this share of the time. */
 const LAG_FPS = 9;
 const LAG_DUTY = 0.1;
-
-const NAMES: Record<ChannelId, Record<Lang, string>> = {
-  identity: { en: 'identity', it: 'identità' },
-  projects: { en: 'projects', it: 'progetti' },
-  lab: { en: 'lab', it: 'laboratorio' },
-  archive: { en: 'archive', it: 'archivio' },
-  contact: { en: 'contact', it: 'contatti' },
-};
 
 const COPY = {
   en: {
@@ -75,14 +67,19 @@ export interface ReceiverOptions {
   reduceMotion: boolean;
   /** True while a panel is open: the dial ignores input. */
   isBlocked: () => boolean;
-  onOpen: (id: ChannelId) => void;
-  onIndex: () => void;
+  onOpen: (id: ChannelId, opener?: HTMLElement | null) => void;
+  onIndex: (opener?: HTMLElement | null) => void;
 }
 
 export interface Receiver {
   tuner: Tuner;
   /** Slides to a signal through the static, then opens it. */
-  sweepAndOpen: (id: ChannelId) => void;
+  sweepAndOpen: (id: ChannelId, opener?: HTMLElement | null) => void;
+  /** Stops a sweep that has not opened its panel yet (Back, Esc, a newer move). */
+  cancelPending: () => void;
+  /** The channel the dial is tuned to, or null between signals. */
+  tunedChannel: () => ChannelId | null;
+  announce: (text: string) => void;
   /** Redraws what depends on the language. */
   refresh: () => void;
   focus: () => void;
@@ -276,7 +273,7 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
     const t = COPY[lang];
     const { f, reading, tuned, locked } = view;
     const channel = reading.channel;
-    const name = NAMES[channel.id][lang];
+    const name = CHANNEL_NAMES[channel.id][lang];
 
     setText(posEl, formatPos(f));
     const filled = Math.round(reading.strength * 10);
@@ -315,7 +312,9 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
     const now = tuned ? channel.id : null;
     if (now !== announced) {
       announced = now;
-      setText(announceEl, now ? t.found(pad(channel.n), name) : t.lost);
+      // While a panel is open the panel announces the place; the receiver stays quiet
+      // so the same move is never announced twice.
+      if (!blocked()) setText(announceEl, now ? t.found(pad(channel.n), name) : t.lost);
     }
   }
 
@@ -366,16 +365,25 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
     return target instanceof Node && (stage.contains(target) || dial.contains(target));
   }
 
-  function sweepAndOpen(id: ChannelId): void {
+  let pendingOpen = 0;
+  function sweepAndOpen(id: ChannelId, opener?: HTMLElement | null): void {
     const channel = channelById(id);
     if (!channel) return;
     markInteracted();
+    const token = ++pendingOpen;
     if (options.reduceMotion) {
       tuner.tuneTo(channel.pos);
-      options.onOpen(id);
+      options.onOpen(id, opener);
       return;
     }
-    tuner.sweepTo(channel.pos, SWEEP_MS, () => options.onOpen(id));
+    tuner.sweepTo(channel.pos, SWEEP_MS, () => {
+      if (token === pendingOpen) options.onOpen(id, opener);
+    });
+  }
+
+  function cancelPending(): void {
+    pendingOpen += 1;
+    tuner.cancelSweep();
   }
 
   function jumpTo(dir: 1 | -1): void {
@@ -385,9 +393,9 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
     tuner.sweepTo(next.pos, options.reduceMotion ? 0 : JUMP_MS);
   }
 
-  function openFound(): void {
+  function openFound(opener?: HTMLElement | null): void {
     const view = tuner.view;
-    if (view.tuned) options.onOpen(view.reading.channel.id);
+    if (view.tuned) options.onOpen(view.reading.channel.id, opener ?? dial);
   }
 
   // Mouse: hovering tunes, a click locks (and opens a found signal), a second click lets go.
@@ -408,7 +416,7 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
       tuner.set(posFromX(e.clientX));
     } else {
       tuner.setLocked(true);
-      openFound();
+      openFound(dial);
     }
   };
   on(stage, 'click', onClick);
@@ -439,7 +447,7 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
     const gesture = drag;
     drag = null;
     if (!gesture || blocked()) return;
-    if (gesture.moved < 10 && performance.now() - gesture.at < 500) openFound();
+    if (gesture.moved < 10 && performance.now() - gesture.at < 500) openFound(dial);
   };
   for (const target of [stage, dial]) {
     on(target, 'pointerdown', onDown);
@@ -495,19 +503,20 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
       case 'Enter':
         if (!onControl && tuner.view.tuned) {
           e.preventDefault();
-          openFound();
+          openFound(dial);
         }
         break;
       case 'Escape':
+        cancelPending();
         if (tuner.view.locked) tuner.setLocked(false);
         break;
       case 'i':
       case 'I':
-        options.onIndex();
+        options.onIndex(dial);
         break;
       default: {
         const channel = CHANNELS.find((c) => String(c.n) === e.key);
-        if (channel) sweepAndOpen(channel.id);
+        if (channel) sweepAndOpen(channel.id, dial);
       }
     }
   });
@@ -515,10 +524,10 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
   for (const preset of presets) {
     on(preset, 'click', () => {
       const id = preset.dataset.preset;
-      if (id && channelById(id)) sweepAndOpen(id as ChannelId);
+      if (id && channelById(id)) sweepAndOpen(id as ChannelId, preset);
     });
   }
-  if (openBtn) on(openBtn, 'click', openFound);
+  if (openBtn) on(openBtn, 'click', () => openFound(openBtn));
 
   /* ------------------------------------------------------------ layout */
 
@@ -552,6 +561,9 @@ export function mountReceiver(options: ReceiverOptions): Receiver | null {
   return {
     tuner,
     sweepAndOpen,
+    cancelPending,
+    tunedChannel: () => (tuner.view.tuned ? tuner.view.reading.channel.id : null),
+    announce: (text: string) => setText(announceEl, text),
     refresh: () => {
       titleKey = '';
       hintKey = '';

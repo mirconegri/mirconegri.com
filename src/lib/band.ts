@@ -45,6 +45,14 @@ export const CHANNELS: readonly Channel[] = [
   { id: 'contact', n: 5, pos: 5, title: { en: 'CONTACT', it: 'CONTATTI' } },
 ];
 
+export const CHANNEL_NAMES: Record<ChannelId, Record<Lang, string>> = {
+  identity: { en: 'identity', it: 'identità' },
+  projects: { en: 'projects', it: 'progetti' },
+  lab: { en: 'lab', it: 'laboratorio' },
+  archive: { en: 'archive', it: 'archivio' },
+  contact: { en: 'contact', it: 'contatti' },
+};
+
 export function isChannelId(value: unknown): value is ChannelId {
   return CHANNELS.some((channel) => channel.id === value);
 }

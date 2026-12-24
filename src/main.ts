@@ -1,5 +1,6 @@
 import { type ChannelId, channelById, isChannelId } from './lib/band';
 import { initContact } from './lib/contact';
+import { on, select } from './lib/dom';
 import { initLanguage } from './lib/i18n';
 import { type Intro, mountIntro } from './lib/intro';
 import { type Panels, initPanels, panelFromHash } from './lib/panels';
@@ -26,8 +27,11 @@ function boot(): void {
     start,
     reduceMotion,
     isBlocked: () => panels?.current() != null || intro?.active() === true,
-    onOpen: (id) => panels?.open(id),
-    onIndex: () => panels?.open('index'),
+    onOpen: (id, opener) => panels?.open(id, undefined, { opener }),
+    onIndex: (opener) => {
+      panels?.noteChannel(receiver?.tunedChannel() ?? null);
+      panels?.open('index', undefined, { opener });
+    },
   });
 
   panels = initPanels({
@@ -36,17 +40,35 @@ function boot(): void {
       // However a panel was reached (address, index, a button inside another), the dial follows it.
       if (id !== 'index' && receiver) receiver.tuner.tuneTo(channelById(id)?.pos ?? receiver.tuner.view.f);
     },
-    onClosed: () => receiver?.focus(),
-    go: (target) => {
+    onClosed: (_id, focusRestored) => {
+      if (!focusRestored) receiver?.focus();
+    },
+    go: (target, opener) => {
       const [id, sub] = target.split(':');
-      if (id && isChannelId(id)) panels?.open(id, sub);
+      if (id && isChannelId(id)) panels?.open(id, sub, { opener });
     },
-    openChannel: (id: ChannelId) => {
-      // From the index: leave the panel, then slide to the signal so the way there is seen.
-      panels?.close();
-      receiver?.sweepAndOpen(id);
+    openChannel: (id: ChannelId, opener) => {
+      // From the index: leave the panel without touching history, then slide to the
+      // signal so the way there is seen. Back returns to the index entry.
+      panels?.close({ history: 'none', focus: false });
+      receiver?.sweepAndOpen(id, opener);
     },
+    announce: (text) => receiver?.announce(text),
+    tunedChannel: () => receiver?.tunedChannel() ?? null,
   });
+
+  // The [index] chip and the skip link open the index as a place, not as a bare hash jump.
+  for (const link of [select<HTMLElement>('[data-open-index]'), select<HTMLElement>('.skip-link')]) {
+    if (!link) continue;
+    on(link, 'click', (event) => {
+      event.preventDefault();
+      panels?.noteChannel(receiver?.tunedChannel() ?? null);
+      panels?.open('index', undefined, { opener: link });
+    });
+  }
+
+  // Back or Forward during a sweep cancels the opening it was heading for.
+  on(window, 'popstate', () => receiver?.cancelPending());
 
   document.addEventListener('mn:languagechange', () => {
     receiver?.refresh();
