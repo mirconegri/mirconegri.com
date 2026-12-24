@@ -39,6 +39,17 @@ export function initContact(): void {
 
   const status = select<HTMLElement>('[data-contact-status]', form);
   const submit = select<HTMLButtonElement>('button[type="submit"]', form);
+  const message = select<HTMLTextAreaElement>('[name="message"]', form);
+
+  // A character count under the message, in reserved space so nothing shifts.
+  const count = document.createElement('p');
+  count.className = 'field-count';
+  count.setAttribute('aria-hidden', 'true');
+  message?.after(count);
+  const updateCount = (): void => {
+    if (message) count.textContent = `${message.value.length} / ${message.maxLength}`;
+  };
+  updateCount();
 
   const text = (key: StatusKey): string => {
     const suffix = document.documentElement.lang === 'it' ? 'It' : 'En';
@@ -84,7 +95,15 @@ export function initContact(): void {
   const touched = new Set<ContactField>();
   const syncTouched = (): void => {
     const { payload, consent } = readPayload();
-    syncInvalid(invalidFields(payload, consent).filter((field) => touched.has(field)));
+    const invalid = invalidFields(payload, consent);
+    syncInvalid(invalid.filter((field) => touched.has(field)));
+    // The row says ok or not as the visitor types, once the field has been touched.
+    for (const field of ['name', 'email', 'message'] as const) {
+      const row = fieldEl(field)?.closest('.field-row') as HTMLElement | null;
+      if (!row) continue;
+      if (!touched.has(field)) delete row.dataset.state;
+      else row.dataset.state = invalid.includes(field) ? 'invalid' : 'valid';
+    }
   };
 
   on(form, 'focusout', (event) => {
@@ -95,7 +114,25 @@ export function initContact(): void {
     }
   });
 
-  on(form, 'input', syncTouched);
+  on(form, 'input', (event) => {
+    // Typing in a field is touching it: validity shows live from the first
+    // character, while a still-empty field stays unmarked.
+    const target = event.target as HTMLInputElement | HTMLTextAreaElement;
+    const name = target.getAttribute?.('name');
+    if ((name === 'name' || name === 'email' || name === 'message') && target.value.length > 0) {
+      touched.add(name);
+    }
+    updateCount();
+    syncTouched();
+  });
+
+  on(form, 'reset', () => {
+    touched.clear();
+    window.setTimeout(() => {
+      updateCount();
+      syncTouched();
+    }, 0);
+  });
 
   on(form, 'submit', async (event) => {
     event.preventDefault();

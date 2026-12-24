@@ -833,8 +833,34 @@ textarea.field {
 }
 
 .status {
+  min-height: 1.6em;
   color: var(--mid);
   font-size: var(--fs-s);
+}
+
+.field-count {
+  min-height: 1.4em;
+  color: var(--mid);
+  font-size: var(--fs-xs);
+  text-align: right;
+}
+
+.field-row[data-state='valid'] label::after {
+  content: ' ok';
+  color: var(--sig);
+}
+
+.field-row[data-state='invalid'] label::after {
+  content: ' !';
+  color: var(--sig);
+}
+
+.field-row[data-state='valid'] .field {
+  border-color: var(--mid);
+}
+
+.field-row[data-state='invalid'] .field {
+  border-color: var(--sig);
 }
 
 .status[data-state='error']::before {

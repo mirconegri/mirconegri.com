@@ -131,12 +131,18 @@ function w(e, t) {
 function T() {
 	let e = b("[data-contact]");
 	if (!e) return;
-	let t = b("[data-contact-status]", e), n = b("button[type=\"submit\"]", e), r = (t) => {
+	let t = b("[data-contact-status]", e), n = b("button[type=\"submit\"]", e), r = b("[name=\"message\"]", e), i = document.createElement("p");
+	i.className = "field-count", i.setAttribute("aria-hidden", "true"), r?.after(i);
+	let a = () => {
+		r && (i.textContent = `${r.value.length} / ${r.maxLength}`);
+	};
+	a();
+	let o = (t) => {
 		let n = document.documentElement.lang === "it" ? "It" : "En", r = `msg${t.charAt(0).toUpperCase()}${t.slice(1)}${n}`;
 		return e.dataset[r] ?? "";
-	}, i = (e, n) => {
-		t && (t.textContent = r(e), n ? t.dataset.state = n : delete t.dataset.state);
-	}, a = (t) => b(`[name="${t}"]`, e), o = () => {
+	}, s = (e, n) => {
+		t && (t.textContent = o(e), n ? t.dataset.state = n : delete t.dataset.state);
+	}, c = (t) => b(`[name="${t}"]`, e), l = () => {
 		let t = new FormData(e);
 		return {
 			payload: {
@@ -146,39 +152,54 @@ function T() {
 			},
 			consent: b("input[name=\"privacy\"]", e)?.checked ?? !1
 		};
-	}, s = (e) => {
+	}, u = (e) => {
 		for (let t of [
 			"name",
 			"email",
 			"message",
 			"privacy"
 		]) {
-			let n = a(t);
+			let n = c(t);
 			n && (e.includes(t) ? n.setAttribute("aria-invalid", "true") : n.removeAttribute("aria-invalid"));
 		}
-	}, c = /* @__PURE__ */ new Set(), l = () => {
-		let { payload: e, consent: t } = o();
-		s(w(e, t).filter((e) => c.has(e)));
+	}, d = /* @__PURE__ */ new Set(), f = () => {
+		let { payload: e, consent: t } = l(), n = w(e, t);
+		u(n.filter((e) => d.has(e)));
+		for (let e of [
+			"name",
+			"email",
+			"message"
+		]) {
+			let t = c(e)?.closest(".field-row");
+			t && (d.has(e) ? t.dataset.state = n.includes(e) ? "invalid" : "valid" : delete t.dataset.state);
+		}
 	};
 	S(e, "focusout", (e) => {
 		let t = e.target.getAttribute?.("name");
-		(t === "name" || t === "email" || t === "message" || t === "privacy") && (c.add(t), l());
-	}), S(e, "input", l), S(e, "submit", async (t) => {
+		(t === "name" || t === "email" || t === "message" || t === "privacy") && (d.add(t), f());
+	}), S(e, "input", (e) => {
+		let t = e.target, n = t.getAttribute?.("name");
+		(n === "name" || n === "email" || n === "message") && t.value.length > 0 && d.add(n), a(), f();
+	}), S(e, "reset", () => {
+		d.clear(), window.setTimeout(() => {
+			a(), f();
+		}, 0);
+	}), S(e, "submit", async (t) => {
 		t.preventDefault();
 		let r = new FormData(e);
 		if (String(r.get("website") ?? "").length > 0) {
-			e.reset(), i("success", "success");
+			e.reset(), s("success", "success");
 			return;
 		}
-		let { payload: c, consent: l } = o(), u = function(e, t) {
+		let { payload: i, consent: a } = l(), o = function(e, t) {
 			let n = w(e, t);
 			return n.includes("name") || n.includes("message") ? "required" : n.includes("email") ? "email" : n.includes("privacy") ? "consent" : null;
-		}(c, l);
-		if (u) {
-			let e = w(c, l);
-			s(e), i(u, "error"), (e[0] ? a(e[0]) : null)?.focus();
+		}(i, a);
+		if (o) {
+			let e = w(i, a);
+			u(e), s(o, "error"), (e[0] ? c(e[0]) : null)?.focus();
 		} else {
-			s([]), n?.setAttribute("disabled", ""), i("sending", "");
+			u([]), n?.setAttribute("disabled", ""), s("sending", "");
 			try {
 				let t = await fetch(e.action, {
 					method: "POST",
@@ -187,7 +208,7 @@ function T() {
 						Accept: "application/json"
 					},
 					body: JSON.stringify({
-						...c,
+						...i,
 						privacy: "on",
 						website: ""
 					}),
@@ -196,9 +217,9 @@ function T() {
 				if (!t.ok) throw Error(`Contact backend responded with ${t.status}`);
 				let n = await t.json().catch(() => null);
 				if (typeof n == "object" && n && "ok" in n && n.ok !== !0) throw Error("Contact backend rejected the submission");
-				e.reset(), i("success", "success");
+				e.reset(), s("success", "success");
 			} catch (e) {
-				console.error("Contact form submission failed", e), i("error", "error");
+				console.error("Contact form submission failed", e), s("error", "error");
 			} finally {
 				n?.removeAttribute("disabled");
 			}
