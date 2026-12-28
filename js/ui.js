@@ -102,7 +102,7 @@ const copyToast = document.getElementById('copy-toast');
 
 if (copyBtn) {
   copyBtn.addEventListener('click', () => {
-    navigator.clipboard.writeText('mirconegri06@gmail.com').then(() => {
+    navigator.clipboard.writeText('contact@mirconegri.com').then(() => {
       // Testo bilingue in base allo stato attuale
       copyToast.textContent = currentLang === 'it' ? 'Copiato!' : 'Copied!';
       copyToast.classList.add('success');
@@ -114,7 +114,7 @@ if (copyBtn) {
       }, 2000);
     }).catch(() => {
       // Clipboard unavailable: show the address so it can be copied by hand.
-      copyToast.textContent = 'mirconegri06@gmail.com';
+      copyToast.textContent = 'contact@mirconegri.com';
     });
   });
 }
