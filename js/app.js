@@ -31278,9 +31278,9 @@ var wO = [
 		id: "cmd:email",
 		group: "Actions",
 		label: "Copy email address",
-		hint: "mirconegri06@gmail.com",
+		hint: "contact@mirconegri.com",
 		action: "email",
-		value: "mirconegri06@gmail.com"
+		value: "contact@mirconegri.com"
 	},
 	{
 		id: "cmd:cv",

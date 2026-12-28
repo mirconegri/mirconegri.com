@@ -81,7 +81,7 @@ export function collectEntries(root: ParentNode): PaletteEntry[] {
 const STATIC_ENTRIES: readonly PaletteEntry[] = [
   { id: 'cmd:theme', group: 'Actions', label: 'Toggle theme', hint: 'Dark / light', action: 'theme', value: '' },
   { id: 'cmd:lang', group: 'Actions', label: 'Switch language', hint: 'English / Italiano', action: 'language', value: '' },
-  { id: 'cmd:email', group: 'Actions', label: 'Copy email address', hint: 'mirconegri06@gmail.com', action: 'email', value: 'mirconegri06@gmail.com' },
+  { id: 'cmd:email', group: 'Actions', label: 'Copy email address', hint: 'contact@mirconegri.com', action: 'email', value: 'contact@mirconegri.com' },
   { id: 'cmd:cv', group: 'Actions', label: 'Download CV', hint: 'PDF', action: 'external', value: 'assets/CV_Mirco_Negri.pdf' },
 ];
 
