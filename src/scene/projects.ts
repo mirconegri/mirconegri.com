@@ -26,18 +26,25 @@ function fallbackTexture(p: Project) {
   c.width = 800; c.height = 500;
   const g = c.getContext("2d")!;
   const grad = g.createLinearGradient(0, 0, 800, 500);
-  grad.addColorStop(0, "#4a7057"); grad.addColorStop(1, "#2c4a38");
+  grad.addColorStop(0, "#22392c"); grad.addColorStop(1, "#16261d");
   g.fillStyle = grad; g.fillRect(0, 0, 800, 500);
-  g.strokeStyle = "rgba(240,230,205,0.35)"; g.lineWidth = 3;
-  g.strokeRect(28, 28, 744, 444);
-  g.fillStyle = "#f2ead2";
-  g.font = "700 58px Georgia, serif";
+  g.strokeStyle = "rgba(240,230,205,0.5)"; g.lineWidth = 4;
+  g.strokeRect(24, 24, 752, 452);
+  g.fillStyle = "#faf3dd";
   g.textAlign = "center";
+  // Fit the longest word inside the face: long one-word names shrink.
   const words = p.name.split(" ");
-  words.forEach((w, i) => g.fillText(w, 400, 215 + i * 66 - (words.length - 1) * 33));
-  g.font = "500 30px system-ui, sans-serif";
-  g.fillStyle = "#c9d8bd";
-  g.fillText(p.stack, 400, 215 + words.length * 66);
+  let size = 76;
+  g.font = `700 ${size}px Georgia, serif`;
+  while (size > 34 && words.some((w) => g.measureText(w).width > 690)) {
+    size -= 6;
+    g.font = `700 ${size}px Georgia, serif`;
+  }
+  const lineH = size * 1.18;
+  words.forEach((w, i) => g.fillText(w, 400, 235 + i * lineH - (words.length - 1) * lineH / 2));
+  g.font = "600 34px system-ui, sans-serif";
+  g.fillStyle = "#d7e6c4";
+  g.fillText(p.stack, 400, 235 + words.length * lineH - (words.length - 1) * lineH / 2 + 26);
   const tex = new THREE.CanvasTexture(c);
   tex.colorSpace = THREE.SRGBColorSpace;
   tex.anisotropy = 16;
@@ -103,7 +110,7 @@ export function buildProjects(): Zone & { screens: ScreenRef[] } {
     const radius = row === 0 ? 9.4 : 10.6;
     const x = Math.sin(angle) * radius;
     const z = -Math.cos(angle) * radius + 1.2;
-    const y = row === 0 ? 2.35 : 3.9;
+    const y = row === 0 ? 2.5 : 4.15;
     makeScreen(p, new THREE.Vector3(x, y, z), row === 0 ? 1.85 : 1.7, false);
   });
 

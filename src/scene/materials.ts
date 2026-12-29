@@ -80,7 +80,7 @@ function roughnessTex(size: number, base: number, vary: (x: number, y: number) =
 
 const woodHeight = (x: number, y: number) => fbm(x * 3, y * 40, 3) * 0.7 + Math.sin(y * 90 + fbm(x * 6, y * 6) * 8) * 0.15;
 const rockHeight = (x: number, y: number) => fbm(x * 9, y * 9, 5);
-const clothHeight = (x: number, y: number) => (Math.sin(x * 220) + Math.sin(y * 220)) * 0.08 + fbm(x * 14, y * 14) * 0.3;
+const clothHeight = (x: number, y: number) => (Math.sin(x * 90) + Math.sin(y * 90)) * 0.02 + fbm(x * 10, y * 10) * 0.35;
 
 export const MAT = {
   // Oak bench wood: grain normal map + matte roughness map, no plastic shine.
@@ -149,7 +149,7 @@ export const MAT = {
   // Tent canvas: woven normal map.
   tentCanvas: new THREE.MeshStandardMaterial({
     color: 0xc9a86a, roughness: 0.94, side: THREE.DoubleSide,
-    normalMap: normalFromHeight(256, clothHeight, 1.6),
+    normalMap: normalFromHeight(256, clothHeight, 0.7),
   }),
   glass: new THREE.MeshPhysicalMaterial({
     color: 0xcfe4e2, metalness: 0, roughness: 0.06, transparent: true, opacity: 0.22,

@@ -41,9 +41,16 @@ export function buildBench(): Zone {
   laptop.position.set(-0.18, 1.07, -0.05);
   laptop.rotation.y = 0.16;
   const base = box(0.62, 0.03, 0.42, MAT.darkMetal, 0, 0.015, 0);
+  // Keyboard deck + trackpad sitting on the base, clear of the desk top.
+  const deck = box(0.54, 0.006, 0.2, new THREE.MeshStandardMaterial({ color: 0x23272c, roughness: 0.6 }), 0, 0.033, -0.07);
+  const pad = box(0.2, 0.005, 0.12, new THREE.MeshStandardMaterial({ color: 0x3c4147, roughness: 0.4 }), 0, 0.032, 0.12);
+  laptop.add(deck, pad);
+  const hinge = cyl(0.016, 0.016, 0.5, MAT.metal, 0, 0.035, -0.205, 12);
+  hinge.rotation.z = Math.PI / 2;
+  laptop.add(hinge);
   const lid = new THREE.Group();
-  lid.position.set(0, 0.03, -0.21);
-  lid.rotation.x = -1.85;
+  lid.position.set(0, 0.035, -0.21);
+  lid.rotation.x = -0.16; // open, near vertical, slight recline away from the chair
   const lidBack = box(0.62, 0.42, 0.02, MAT.darkMetal, 0, 0.21, 0);
   const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.57, 0.37),
     new THREE.MeshBasicMaterial({ map: codeTex }));

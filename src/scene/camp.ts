@@ -8,33 +8,63 @@ export function buildCamp(): Zone {
   group.position.set(-6.4, 0, 5.2);
   const interactives: THREE.Object3D[] = [];
 
-  // Tent: two cloth-simulated canvas slopes pinned along the ridge.
+  // Tent: solid A-frame prism, canvas slopes meeting at the ridge, dark
+  // door opening with a cloth flap on the fire side.
   const tent = new THREE.Group();
   tent.rotation.y = 0.7;
-  const tentMat = sssMaterial(0xc9a86a, 0xffd9a0, {
+  const tentMat = sssMaterial(0xb99c68, 0xffd9a0, {
     roughness: 0.94, normalMap: MAT.tentCanvas.normalMap ?? undefined,
   });
-  const slopeL = new Cloth(1.9, 1.65, 12, 10, tentMat, (_ix, iy) => iy === 0 || iy === 10);
-  slopeL.mesh.position.set(0, 0.82, -0.42);
-  slopeL.mesh.rotation.x = 0.72;
-  const slopeR = new Cloth(1.9, 1.65, 12, 10, tentMat, (_ix, iy) => iy === 0 || iy === 10);
-  slopeR.mesh.position.set(0, 0.82, 0.42);
-  slopeR.mesh.rotation.x = -0.72;
-  tent.add(slopeL.mesh, slopeR.mesh);
-  // Back triangle + poles + guy ropes.
-  const backShape = new THREE.Shape([new THREE.Vector2(-0.95, 0), new THREE.Vector2(0.95, 0), new THREE.Vector2(0, 1.5)]);
-  const back = new THREE.Mesh(new THREE.ShapeGeometry(backShape), tentMat);
-  back.position.set(0, 0, -0.95);
-  back.rotation.y = Math.PI / 2;
+  for (const side of [-1, 1]) {
+    // Quad from ridge (0, 1.5) down to the eave (side*0.95, 0), length 2.
+    const geo = new THREE.BufferGeometry();
+    const verts = new Float32Array([
+      0, 1.5, -1,  side * 0.95, 0, -1,  side * 0.95, 0, 1,
+      0, 1.5, -1,  side * 0.95, 0, 1,  0, 1.5, 1,
+    ]);
+    geo.setAttribute("position", new THREE.BufferAttribute(verts, 3));
+    geo.setAttribute("uv", new THREE.BufferAttribute(new Float32Array(
+      [0, 1, 0, 0, 1, 0, 0, 1, 1, 0, 1, 1]), 2));
+    geo.computeVertexNormals();
+    const slope = new THREE.Mesh(geo, tentMat);
+    slope.castShadow = slope.receiveShadow = true;
+    tent.add(slope);
+  }
+  const triShape = new THREE.Shape([new THREE.Vector2(-0.95, 0), new THREE.Vector2(0.95, 0), new THREE.Vector2(0, 1.5)]);
+  const back = new THREE.Mesh(new THREE.ShapeGeometry(triShape), tentMat);
+  back.position.set(0, 0, -1.0);
   back.castShadow = true;
   tent.add(back);
-  for (const z of [-0.98, 0.98]) {
+  // Front gable with a triangular door cut out, dark inside, cloth flap.
+  const gableShape = new THREE.Shape([new THREE.Vector2(-0.95, 0), new THREE.Vector2(0.95, 0), new THREE.Vector2(0, 1.5)]);
+  const doorHole = new THREE.Path([new THREE.Vector2(-0.34, 0), new THREE.Vector2(0.34, 0), new THREE.Vector2(0, 1.05)]);
+  gableShape.holes.push(doorHole);
+  const gable = new THREE.Mesh(new THREE.ShapeGeometry(gableShape), tentMat);
+  gable.position.set(0, 0, 1.0);
+  gable.castShadow = true;
+  tent.add(gable);
+  const inside = new THREE.Mesh(new THREE.ShapeGeometry(new THREE.Shape(
+    [new THREE.Vector2(-0.34, 0), new THREE.Vector2(0.34, 0), new THREE.Vector2(0, 1.05)])),
+    new THREE.MeshStandardMaterial({ color: 0x2a2016, roughness: 1, side: THREE.DoubleSide }));
+  inside.position.set(0, 0, 0.86);
+  tent.add(inside);
+  const flap = new Cloth(0.62, 0.95, 8, 8, tentMat, (_ix, iy) => iy === 0);
+  flap.mesh.position.set(0.18, 0.62, 1.04);
+  tent.add(flap.mesh);
+  for (const z of [-1.02, 1.02]) {
     const pole = cyl(0.03, 0.035, 1.62, MAT.darkWood, 0, 0.81, z, 8);
     tent.add(pole);
   }
-  const ridge = cyl(0.025, 0.025, 2.15, MAT.darkWood, 0, 1.58, 0, 8);
+  const ridge = cyl(0.025, 0.025, 2.2, MAT.darkWood, 0, 1.54, 0, 8);
   ridge.rotation.x = Math.PI / 2;
   tent.add(ridge);
+  // Guy ropes from the eaves to ground pegs.
+  const ropeMat = new THREE.LineBasicMaterial({ color: 0xd8c9a8 });
+  for (const [sx, sz] of [[-1.5, -0.9], [-1.5, 0.9], [1.5, -0.9], [1.5, 0.9]] as const) {
+    const pts = [new THREE.Vector3(Math.sign(sx) * 0.92, 0.28, sz), new THREE.Vector3(sx, 0.02, sz * 1.25)];
+    tent.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), ropeMat));
+    tent.add(cyl(0.02, 0.03, 0.22, MAT.darkWood, sx, 0.08, sz * 1.25, 6));
+  }
   tent.position.set(-0.9, 0, -0.6);
   tent.userData.action = "identity";
   group.add(tent);
@@ -128,14 +158,15 @@ export function buildCamp(): Zone {
     c.width = 384; c.height = 72;
     const g = c.getContext("2d")!;
     g.fillStyle = "#8a5a33"; g.fillRect(0, 0, 384, 72);
-    g.fillStyle = "#f7efdb"; g.font = "600 38px Georgia, serif"; g.textAlign = "center";
-    g.fillText(text, 192, 50);
+    g.fillStyle = "#f7efdb"; g.font = "600 36px Georgia, serif"; g.textAlign = "left";
+    g.fillText(text, 26, 50);
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
-    const boardMesh = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.18, 0.04),
+    const boardMesh = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.19, 0.04),
       [MAT.oak, MAT.oak, MAT.oak, MAT.oak,
        new THREE.MeshStandardMaterial({ map: tex, roughness: 0.8 }), MAT.oak]);
-    boardMesh.position.y = y;
+    // Board hangs off the pole: inner edge at the post, text never cut by it.
+    boardMesh.position.set(Math.cos(ry) * 0.62, y, -Math.sin(ry) * 0.62);
     boardMesh.rotation.y = ry;
     boardMesh.castShadow = true;
     sign.add(boardMesh);
@@ -149,8 +180,7 @@ export function buildCamp(): Zone {
     focus: { pos: new THREE.Vector3(-1.8, 3.0, 9.6), target: new THREE.Vector3(-6.2, 1.1, 5.4) },
     update: (dt, t, day) => {
       // cloth simulation: tent slopes, neckerchief, pennant
-      slopeL.update(dt, t, 0.35);
-      slopeR.update(dt, t + 2, 0.35);
+      flap.update(dt, t, 0.5);
       scarf.update(dt, t, 1.15);
       pennant.update(dt, t + 1.3, 1.3);
       flames.forEach((f, i) => {

@@ -14,8 +14,18 @@ import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 // smeared the screen arc and cost more than it added (documented in README).
 export function buildPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.PerspectiveCamera) {
   const size = renderer.getDrawingBufferSize(new THREE.Vector2());
-  const target = new THREE.WebGLRenderTarget(size.x, size.y, { samples: 4, type: THREE.HalfFloatType }); // MSAA 4x
-  target.depthTexture = new THREE.DepthTexture(size.x, size.y);
+  // Capability tiers. Firefox-based browsers with resist-fingerprinting
+  // (LibreWolf) can mask or drop float render targets, and a multisampled
+  // half-float target with a depth texture renders black there instead of
+  // erroring. Reduced tier: byte target, no GTAO/SMAA/MSAA, gentler bloom.
+  const gl = renderer.getContext();
+  const floatRT = !!(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"));
+  const firefox = /Firefox\//.test(navigator.userAgent);
+  const full = floatRT && !firefox;
+  const target = full
+    ? new THREE.WebGLRenderTarget(size.x, size.y, { samples: 4, type: THREE.HalfFloatType })
+    : new THREE.WebGLRenderTarget(size.x, size.y);
+  if (full) target.depthTexture = new THREE.DepthTexture(size.x, size.y);
   const composer = new EffectComposer(renderer, target);
   composer.addPass(new RenderPass(scene, camera));
 
@@ -78,9 +88,9 @@ export function buildPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, cam
         gl_FragColor = vec4(col * ao, 1.0);
       }`,
   });
-  composer.addPass(gtao);
+  if (full) composer.addPass(gtao);
 
-  const bloom = new UnrealBloomPass(size, 0.65, 0.5, 1.35); // selective: HDR threshold above sunlit surfaces, only emissives bloom
+  const bloom = new UnrealBloomPass(size, 0.32, 0.32, full ? 1.6 : 0.85); // selective: HDR threshold above sunlit surfaces, only emissives bloom
   composer.addPass(bloom);
 
   const grade = new ShaderPass({
@@ -108,11 +118,12 @@ export function buildPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, cam
       }`,
   });
   composer.addPass(grade);
-  composer.addPass(new SMAAPass());
+  if (full) composer.addPass(new SMAAPass());
   composer.addPass(new OutputPass());
 
   return {
     composer,
+    mode: full ? "full" : "reduced", 
     setSize: (w: number, h: number) => {
       composer.setSize(w, h);
       (gtao.uniforms.uResolution!.value as THREE.Vector2).set(w, h);
@@ -120,7 +131,7 @@ export function buildPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, cam
     update: (t: number, day: number) => {
       grade.uniforms.uTime!.value = t;
       grade.uniforms.uNight!.value = Math.max(0, (day - 0.82) / 0.18);
-      bloom.strength = 0.42 + Math.max(0, day - 0.68) * 1.5;
+      bloom.strength = (full ? 0.26 : 0.18) + Math.max(0, day - 0.68) * (full ? 0.75 : 0.45);
     },
   };
 }
