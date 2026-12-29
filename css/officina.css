@@ -120,3 +120,5 @@ body {
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; }
 }
+
+body[data-night="1"] .brand h1, body[data-night="1"] .brand p { color: #eef2e4; text-shadow: 0 1px 8px rgba(10,18,30,0.8); }

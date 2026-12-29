@@ -52,7 +52,7 @@ export function buildWater(): Zone {
           return clamp(pow(abs(c), 7.0), 0.0, 1.6);
         }`)
       .replace("#include <opaque_fragment>", `
-        outgoingLight += vec3(0.75, 0.95, 1.0) * caustic(vWPos.xz * 1.6, uTime * 0.55) * 0.45; // water caustics
+        outgoingLight += vec3(0.75, 0.95, 1.0) * caustic(vWPos.xz * 1.6, uTime * 0.55) * 0.3; // water caustics
         #include <opaque_fragment>`);
   };
   for (const [x, z, s] of [[-0.7, 0.4, 0.55], [0.5, -0.6, 0.7], [0.9, 0.7, 0.42], [-0.2, -1.0, 0.5]] as const) {
@@ -68,7 +68,7 @@ export function buildWater(): Zone {
     clipBias: 0.003,
     textureWidth: 1024,
     textureHeight: 1024,
-    color: 0x9fc2cf,
+    color: 0x6f96a6,
   });
   reflector.rotation.x = -Math.PI / 2;
   reflector.position.y = 0.1;
@@ -125,7 +125,7 @@ export function buildWater(): Zone {
           float spec = pow(max(dot(reflect(-normalize(uSunDir), normalize(vNormalW)), viewDir), 0.0), 90.0);
           col += vec3(1.0, 0.92, 0.78) * spec * 0.9;
           col *= 1.0 - uNight * 0.62;
-          gl_FragColor = vec4(col, 0.74 + foam * 0.24);
+          gl_FragColor = vec4(col, 0.85 + foam * 0.14);
         }`,
     }));
   surface.rotation.x = -Math.PI / 2;

@@ -60,9 +60,9 @@ export function buildContact(): Zone {
     const mesh = new THREE.Mesh(planeGeo, planeMat);
     mesh.castShadow = true;
     const trailGeo = new THREE.BufferGeometry().setFromPoints(
-      Array.from({ length: 42 }, () => new THREE.Vector3()));
+      Array.from({ length: 18 }, () => new THREE.Vector3()));
     const trail = new THREE.Line(trailGeo, new THREE.LineBasicMaterial({
-      color: 0xf2ead2, transparent: true, opacity: 0.3,
+      color: 0xf2ead2, transparent: true, opacity: 0.18,
     }));
     group.add(mesh, trail);
     planes.push({ mesh, trail, history: [], phase: i * 1.7, radius: 1.55 + i * 0.42, height: 2.6 + i * 0.5 });
@@ -149,9 +149,9 @@ export function buildContact(): Zone {
         p.mesh.rotateY(-Math.PI / 2);
         p.mesh.rotateX(Math.sin(t * 1.3 + p.phase) * 0.35); // banking
         p.history.unshift(pos.clone());
-        if (p.history.length > 42) p.history.pop();
+        if (p.history.length > 18) p.history.pop();
         const attr = p.trail.geometry.attributes.position!;
-        for (let i = 0; i < 42; i++) {
+        for (let i = 0; i < 18; i++) {
           const h = p.history[Math.min(i, p.history.length - 1)] ?? pos;
           attr.setXYZ(i, h.x, h.y, h.z);
         }

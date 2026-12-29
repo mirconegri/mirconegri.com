@@ -95,9 +95,9 @@ export function buildParticles(): Zone {
   }));
   // Mist where the waterfall hits the basin.
   group.add(makeSystem(new THREE.Vector3(2.85, 0.35, 9.3), {
-    count: 320, color: 0xeaf4f2, size: 13, spread: [1.1, 0.35, 1.1],
+    count: 320, color: 0xeaf4f2, size: 8, spread: [1.1, 0.35, 1.1],
     rise: 1.15, drift: 0.4, twinkle: false,
-    opacity: () => 0.32 - Math.max(0, dayNow - 0.82) * 0.9,
+    opacity: () => 0.18 - Math.max(0, dayNow - 0.82) * 0.5,
   }));
   // Fireflies at night (emissive bloom).
   group.add(makeSystem(new THREE.Vector3(0, 1.1, 2), {

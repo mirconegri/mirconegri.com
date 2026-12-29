@@ -20,8 +20,9 @@ const stops = [
   { d: 0.3, top: 0x5f9fd6, hor: 0xdcecf2, sun: 0xfff1da, sunI: 3.4, hemiI: 0.85, fog: 0xd8e6ea, night: 0 },
   { d: 0.55, top: 0x4f96d8, hor: 0xe4f0f2, sun: 0xffffff, sunI: 3.8, hemiI: 0.95, fog: 0xdcebee, night: 0 },
   { d: 0.75, top: 0x5d7fb8, hor: 0xffb37a, sun: 0xff8f4d, sunI: 2.6, hemiI: 0.5, fog: 0xe8c4a8, night: 0.08 },
-  { d: 0.88, top: 0x2c3d63, hor: 0xc97a5e, sun: 0xff7a45, sunI: 0.5, hemiI: 0.28, fog: 0x8a7a80, night: 0.65 },
-  { d: 1.0, top: 0x0b1626, hor: 0x24344d, sun: 0xaFC4e8, sunI: 0.55, hemiI: 0.22, fog: 0x1a2739, night: 1 },
+  { d: 0.88, top: 0x2c3d63, hor: 0x9a6470, sun: 0xff7a45, sunI: 0.5, hemiI: 0.28, fog: 0x8a7a80, night: 0.65 },
+  { d: 0.94, top: 0x16263f, hor: 0x3d4a63, sun: 0xaFC4e8, sunI: 0.55, hemiI: 0.24, fog: 0x27344a, night: 0.9 },
+  { d: 1.0, top: 0x0b1626, hor: 0x1c2a42, sun: 0xaFC4e8, sunI: 0.55, hemiI: 0.22, fog: 0x1a2739, night: 1 },
 ];
 const cA = new THREE.Color(), cB = new THREE.Color();
 function mixStop(day: number, key: "top" | "hor" | "sun" | "fog", out: THREE.Color) {

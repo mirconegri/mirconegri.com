@@ -100,6 +100,7 @@ async function start() {
   const applyDay = (d: number) => {
     day = d;
     rig.setDay(d);
+    document.body.dataset.night = d > 0.85 ? '1' : '';
     waterUniforms.uSunDir.value.copy(rig.sun.position).normalize();
   };
   const syncSlider = wireSlider(day, applyDay);

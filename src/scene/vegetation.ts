@@ -62,7 +62,7 @@ export function buildVegetation(): Zone {
   const pineSpots: [number, number, number][] = [];
   const pineRing: [number, number][] = [
     [-9.6, -3.4], [-8.8, 1.8], [-10, 4.6], [9.8, -3.8], [9.2, 1.4], [10.1, 4.8],
-    [-4.4, -8.9], [4.6, -8.8], [-9.2, -7.6], [9.4, -7.4], [-7.8, 8.6], [8.1, 8.4],
+    [-4.4, -8.9], [4.6, -8.8], [-9.2, -7.6], [9.4, -7.4], [-8.6, 7.8], [9.4, 7.2],
   ];
   for (const [x, z] of pineRing) pineSpots.push([x, z, 0.85 + rand() * 0.7]);
   const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.09, 0.16, 1.4, 7),
