@@ -15185,7 +15185,7 @@ var c5 = (e, t) => i5(e * 3, t * 40, 3) * .7 + Math.sin(t * 90 + i5(e * 6, t * 6
 		color: 0xc9a86a,
 		roughness: .94,
 		side: 2,
-		normalMap: o5(256, (e, t) => (Math.sin(e * 220) + Math.sin(t * 220)) * .08 + i5(e * 14, t * 14) * .3, 1.6)
+		normalMap: o5(256, (e, t) => (Math.sin(e * 90) + Math.sin(t * 90)) * .02 + i5(e * 10, t * 10) * .35, .7)
 	}),
 	glass: new sl({
 		color: 0xcfe4e2,
@@ -48892,6 +48892,8 @@ function s9() {
 // src/ui/labels.ts
 var c9 = class {
 	screens;
+	ray = new bd();
+	occluders = [];
 	els = /* @__PURE__ */ new Map();
 	hovered = null;
 	focused = null;
@@ -48903,6 +48905,9 @@ var c9 = class {
 			e.className = "screen-label", e.textContent = n.project.name, e.style.opacity = n.main ? "1" : "0", t.appendChild(e), this.els.set(n.project.id, e);
 		}
 	}
+	setOccluders(e) {
+		this.occluders = e;
+	}
 	setHovered(e) {
 		this.hovered = e;
 	}
@@ -48913,7 +48918,14 @@ var c9 = class {
 		let t = new z();
 		for (let n of this.screens) {
 			let r = this.els.get(n.project.id);
-			n.main || this.hovered === n.project.id || this.focused === n.project.id ? (t.copy(n.labelAnchor).project(e), t.z > 1 ? r.style.opacity = "0" : (r.style.opacity = "1", r.style.left = `${(t.x * .5 + .5) * innerWidth}px`, r.style.top = `${(-t.y * .5 + .5) * innerHeight}px`)) : r.style.opacity = "0";
+			if (!(n.main || this.hovered === n.project.id || this.focused === n.project.id) || (t.copy(n.labelAnchor).project(e), t.z > 1)) {
+				r.style.opacity = "0";
+				continue;
+			}
+			let i = n.labelAnchor.clone().sub(e.position), a = i.length();
+			this.ray.set(e.position, i.normalize()), this.ray.far = a - .6;
+			let o = this.occluders.length > 0 && this.ray.intersectObjects(this.occluders, !0).length > 0;
+			r.style.opacity = o ? "0.18" : "1", r.style.left = `${(t.x * .5 + .5) * innerWidth}px`, r.style.top = `${(-t.y * .5 + .5) * innerHeight}px`;
 		}
 	}
 };
@@ -48925,7 +48937,7 @@ function l9(e) {
 async function u9() {
 	try {
 		let e = navigator.gpu;
-		return e ? !!await e.requestAdapter() : !1;
+		return e ? !!await Promise.race([e.requestAdapter(), new Promise((e) => setTimeout(() => e(null), 800))]) : !1;
 	} catch {
 		return !1;
 	}
@@ -48936,9 +48948,20 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 	"lab",
 	"archive",
 	"contact",
-	"index"
+	"index",
+	"map",
+	"changelog"
 ];
-(async function() {
+function m9(e) {
+	let t = document.getElementById("webgl-fallback");
+	if (!t) return;
+	t.hidden = !1;
+	let n = document.getElementById("webgl-fallback-detail");
+	n && (n.textContent = e);
+}
+document.getElementById("scene")?.addEventListener("webglcontextlost", (e) => {
+	e.preventDefault(), m9("The 3D context was lost. Reload the page; if it keeps happening, try another browser.");
+}), async function() {
 	let e = await u9(), t = document.getElementById("scene"), n = new w_({
 		canvas: t,
 		antialias: !0,
@@ -48948,7 +48971,7 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 	let r = new tn(), i = new Cu(46, innerWidth / innerHeight, .1, 500);
 	i.position.copy(d9).multiplyScalar(1.65).add(new z(0, 5, 0));
 	let a = new c1(i, t);
-	a.target.copy(f9), a.enableDamping = !0, a.dampingFactor = .06, a.minDistance = 3.2, a.maxDistance = 34, a.maxPolarAngle = Math.PI * .52, a.minPolarAngle = Math.PI * .14, a.enablePan = !1;
+	a.target.copy(f9), a.enableDamping = !0, a.dampingFactor = .06, a.minDistance = 3.2, a.maxDistance = 34, a.maxPolarAngle = Math.PI * .52, a.minPolarAngle = Math.PI * .05, a.enablePan = !1;
 	let o = function(e, t) {
 		w5.init();
 		let n = new q(), r = new du(0xbcd9ee, 6126154, .85);
@@ -48998,11 +49021,13 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 				let t = document.createElement("canvas");
 				t.width = 800, t.height = 500;
 				let n = t.getContext("2d"), r = n.createLinearGradient(0, 0, 800, 500);
-				r.addColorStop(0, "#4a7057"), r.addColorStop(1, "#2c4a38"), n.fillStyle = r, n.fillRect(0, 0, 800, 500), n.strokeStyle = "rgba(240,230,205,0.35)", n.lineWidth = 3, n.strokeRect(28, 28, 744, 444), n.fillStyle = "#f2ead2", n.font = "700 58px Georgia, serif", n.textAlign = "center";
-				let i = e.name.split(" ");
-				i.forEach((e, t) => n.fillText(e, 400, 215 + t * 66 - (i.length - 1) * 33)), n.font = "500 30px system-ui, sans-serif", n.fillStyle = "#c9d8bd", n.fillText(e.stack, 400, 215 + i.length * 66);
-				let a = new uo(t);
-				return a.colorSpace = p, a.anisotropy = 16, a;
+				r.addColorStop(0, "#22392c"), r.addColorStop(1, "#16261d"), n.fillStyle = r, n.fillRect(0, 0, 800, 500), n.strokeStyle = "rgba(240,230,205,0.5)", n.lineWidth = 4, n.strokeRect(24, 24, 752, 452), n.fillStyle = "#faf3dd", n.textAlign = "center";
+				let i = e.name.split(" "), a = 76;
+				for (n.font = `700 ${a}px Georgia, serif`; a > 34 && i.some((e) => n.measureText(e).width > 690);) a -= 6, n.font = `700 ${a}px Georgia, serif`;
+				let o = a * 1.18;
+				i.forEach((e, t) => n.fillText(e, 400, 235 + t * o - (i.length - 1) * o / 2)), n.font = "600 34px system-ui, sans-serif", n.fillStyle = "#d7e6c4", n.fillText(e.stack, 400, 235 + i.length * o - (i.length - 1) * o / 2 + 26);
+				let s = new uo(t);
+				return s.colorSpace = p, s.anisotropy = 16, s;
 			}(i) }), f = new Y(new xc(o, c), d);
 			f.position.z = .055, r.load(`public/textures/projects/${i.id}.jpg`, (e) => {
 				e.colorSpace = p, e.anisotropy = 16, d.map = e, d.needsUpdate = !0;
@@ -49042,7 +49067,7 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 			i(e, new z(n, r, a), 2.9, !0);
 		}), i7.filter((e) => !a7.includes(e.id)).forEach((e, t) => {
 			let n = t < 7 ? 0 : 1, r = n === 0 ? t : t - 7, a = n === 0 ? 7 : 6, o = L.lerp(-1.02, 1.02, r / (a - 1)), s = n === 0 ? 9.4 : 10.6, c = Math.sin(o) * s, l = -Math.cos(o) * s + 1.2;
-			i(e, new z(c, n === 0 ? 2.35 : 3.9, l), n === 0 ? 1.85 : 1.7, !1);
+			i(e, new z(c, n === 0 ? 2.5 : 4.15, l), n === 0 ? 1.85 : 1.7, !1);
 		}), t.sort((e, t) => i7.indexOf(e.project) - i7.indexOf(t.project)), {
 			group: e,
 			interactives: n,
@@ -49121,9 +49146,9 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 					s.push([e + (n - e) * o + Math.sin(o * Math.PI) * (l() - .5) * .7, t + (r - t) * o + (l() - .5) * .24]);
 				}
 			}
-			let u = new fa(o, $.stone, s.length), d = new xe(), f = new te(), p = new U();
-			return s.forEach(([e, t], n) => {
-				p.set((l() - .5) * .06, l() * Math.PI, (l() - .5) * .06), f.setFromEuler(p);
+			let u = new fa(o, $.stone, s.length), d = new xe(), f = new te(), m = new U();
+			s.forEach(([e, t], n) => {
+				m.set((l() - .5) * .06, l() * Math.PI, (l() - .5) * .06), f.setFromEuler(m);
 				let r = .8 + l() * .55;
 				d.compose(new z(e, .045, t), f, new z(r, 1, r * (.75 + l() * .4))), u.setMatrixAt(n, d);
 			}), u.receiveShadow = u.castShadow = !0, e.add(u), [
@@ -49181,8 +49206,69 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 					phase: a * 1.37,
 					amp: .22 + a % 3 * .08
 				});
-			}), e.add(g5(2.6, 0, 1.6)), {
+			}), e.add(g5(2.6, 0, 1.6));
+			let h = new q();
+			h.position.set(3.1, 0, 4.9), h.rotation.y = -.5;
+			let g = document.createElement("canvas");
+			g.width = 512, g.height = 384;
+			let _ = g.getContext("2d");
+			_.fillStyle = "#efe3c2", _.fillRect(0, 0, 512, 384), _.strokeStyle = "#8a5a33", _.lineWidth = 6, _.strokeRect(14, 14, 484, 356), _.fillStyle = "#7fae5c", _.beginPath(), _.ellipse(256, 200, 185, 128, 0, 0, Math.PI * 2), _.fill(), _.strokeStyle = "#5d8a46", _.lineWidth = 3, _.stroke(), _.strokeStyle = "#b9a888", _.lineWidth = 9, _.setLineDash([16, 12]), _.beginPath(), _.moveTo(256, 320), _.quadraticCurveTo(220, 230, 256, 185), _.quadraticCurveTo(300, 140, 370, 120), _.stroke(), _.setLineDash([]);
+			let v = [
+				[
+					"Identity",
+					128,
+					268
+				],
+				[
+					"Projects",
+					256,
+					92
+				],
+				[
+					"Lab",
+					118,
+					150
+				],
+				[
+					"Archive",
+					392,
+					205
+				],
+				[
+					"Contact",
+					330,
+					292
+				],
+				[
+					"Bench",
+					256,
+					200
+				]
+			];
+			_.font = "600 25px Georgia, serif", _.textAlign = "center";
+			for (let [e, t, n] of v) _.fillStyle = "#b4552d", _.beginPath(), _.arc(t, n - 8, 8, 0, Math.PI * 2), _.fill(), _.fillStyle = "#33452f", _.fillText(e, t, n + 24);
+			_.fillStyle = "#33452f", _.font = "700 30px Georgia, serif", _.fillText("The island", 256, 52);
+			let y = new uo(g);
+			y.colorSpace = p, y.anisotropy = 16;
+			let b = new Y(new ho(1.25, .95, .05), [
+				$.oak,
+				$.oak,
+				$.oak,
+				$.oak,
+				new X({
+					map: y,
+					roughness: .85
+				}),
+				$.oak
+			]);
+			b.position.y = 1.12, b.rotation.x = -.16, b.castShadow = !0, h.add(b);
+			for (let e of [-.5, .5]) {
+				let t = new Y(new _o(.035, .045, 1.25, 8), $.darkWood);
+				t.position.set(e, .6, -.06), t.castShadow = !0, h.add(t);
+			}
+			return h.userData.action = "map", e.add(h), {
 				group: e,
+				interactives: [h],
 				update: (t, n) => {
 					e.position.y = Math.sin(n * .16) * .32, e.rotation.z = Math.sin(n * .11) * .006, e.rotation.x = Math.cos(n * .09) * .005;
 					for (let e of y5) e.obj.position.y = e.y + Math.sin(n * .24 + e.phase) * e.amp, e.obj.rotation.z = Math.sin(n * .18 + e.phase) * .02;
@@ -49279,15 +49365,15 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 		vegetation: (
 		// src/scene/vegetation.ts
 		function() {
-			let e = new q(), t = n5(1234), n = new yt(), r = (e, t) => Math.hypot(e, t - 1.6) > 2.4 && Math.hypot(e + 6.6, t + 1.6) > 3.1 && Math.hypot(e - 6.6, t + 1.6) > 3 && Math.hypot(e + 6.4, t - 5.2) > 2.6 && Math.hypot(e - 6.2, t - 5) > 2.4 && t > -5.2, i = new vo(.03, .3, 4);
-			i.translate(0, .15, 0);
-			let a = f5(u5(5143864, 0x9fd06a), 0xc4e08a), o = new fa(i, a, 5200), s = 0, c = 0;
-			for (; s < 5200 && c++ < 4e4;) {
-				let e = t() * Math.PI * 2, i = Math.sqrt(t()) * 10.6, a = Math.cos(e) * i, c = Math.sin(e) * i;
+			let e = new q(), t = n5(1234), n = new yt(), r = (e, t) => Math.hypot(e, t - 1.6) > 2.4 && Math.hypot(e + 6.6, t + 1.6) > 3.1 && Math.hypot(e - 6.6, t + 1.6) > 3 && Math.hypot(e + 6.4, t - 5.2) > 2.6 && Math.hypot(e - 6.2, t - 5) > 2.4 && t > -5.2, i = new vo(.022, .2, 4);
+			i.translate(0, .1, 0);
+			let a = f5(u5(5143864, 0x9fd06a), 0xc4e08a), o = new fa(i, a, 3200), s = 0, c = 0;
+			for (; s < 3200 && c++ < 4e4;) {
+				let e = t() * Math.PI * 2, i = Math.sqrt(t()) * 9.9, a = Math.cos(e) * i, c = Math.sin(e) * i;
 				if (!r(a, c)) continue;
 				n.position.set(a, 0, c), n.rotation.set((t() - .5) * .5, t() * Math.PI, (t() - .5) * .5);
-				let l = .7 + t() * 1.15;
-				n.scale.set(l, l * (.8 + t() * .9), l), n.updateMatrix(), o.setMatrixAt(s, n.matrix), o.setColorAt(s, new J().setHSL(.29 + t() * .05, .48, .2 + t() * .13)), s++;
+				let l = .65 + t() * .8;
+				n.scale.set(l, l * (.7 + t() * .6), l), n.updateMatrix(), o.setMatrixAt(s, n.matrix), o.setColorAt(s, new J().setHSL(.29 + t() * .05, .48, .2 + t() * .13)), s++;
 			}
 			o.count = s, e.add(o);
 			let l = [
@@ -49296,48 +49382,60 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 				0xd96a8a,
 				0xf5f0e0,
 				0x9a7fd4
-			], u = new fa(new Cc(.055, 8, 6), new X({ roughness: .7 }), 420), d = new fa(new _o(.012, .016, .34, 5), new X({
-				color: 4156206,
+			], u = new fa(new Cc(.042, 8, 6), new X({ roughness: .7 }), 240), d = new fa(new _o(.016, .02, 1, 5), new X({
+				color: 3365162,
 				roughness: .9
-			}), 420);
-			for (c = s = 0; s < 420 && c++ < 8e3;) {
-				let e = t() * Math.PI * 2, i = 2 + Math.sqrt(t()) * 8.4, a = Math.cos(e) * i, o = Math.sin(e) * i;
+			}), 240);
+			for (c = s = 0; s < 240 && c++ < 8e3;) {
+				let e = t() * Math.PI * 2, i = 2 + Math.sqrt(t()) * 7.6, a = Math.cos(e) * i, o = Math.sin(e) * i;
 				if (!r(a, o)) continue;
-				let c = .26 + t() * .2;
-				n.rotation.set((t() - .5) * .3, 0, (t() - .5) * .3), n.scale.setScalar(1), n.position.set(a, c / 2, o), n.updateMatrix(), d.setMatrixAt(s, n.matrix), n.position.set(a, c + .04, o), n.updateMatrix(), u.setMatrixAt(s, n.matrix), u.setColorAt(s, new J(l[s % l.length])), s++;
+				let c = .2 + t() * .14;
+				n.rotation.set(0, 0, 0), n.scale.set(1, c, 1), n.position.set(a, c / 2, o), n.updateMatrix(), d.setMatrixAt(s, n.matrix), n.scale.set(1, .72, 1), n.position.set(a, c + .015, o), n.updateMatrix(), u.setMatrixAt(s, n.matrix), u.setColorAt(s, new J(l[s % l.length])), s++;
 			}
 			u.count = d.count = s, e.add(u, d);
 			let f = [];
 			for (let [e, n] of [
-				[-9.6, -3.4],
-				[-8.8, 1.8],
-				[-10, 4.6],
-				[9.8, -3.8],
-				[9.2, 1.4],
-				[10.1, 4.8],
-				[-4.4, -8.9],
-				[4.6, -8.8],
-				[-9.2, -7.6],
-				[9.4, -7.4],
-				[-8.6, 7.8],
-				[9.4, 7.2]
+				[-8.7, -3.1],
+				[-8.2, 1.6],
+				[-8.9, 3.9],
+				[8.8, -3.4],
+				[8.5, 1.2],
+				[8.9, 4.1],
+				[-4, -8.4],
+				[4.2, -8.3],
+				[-8.3, -6.6],
+				[8.5, -6.4],
+				[-7.6, 6.4],
+				[8, 6]
 			]) f.push([
 				e,
 				n,
-				.85 + t() * .7
+				.6 + t() * .42
 			]);
 			let p = new fa(new _o(.09, .16, 1.4, 7), new X({
 				color: 6111272,
 				roughness: .95
-			}), f.length), m = f5(u5(6130276, 7319122), 0xffb37a), h = new fa(new vo(1, 1.7, 9), m, f.length * 3);
-			f.forEach(([e, r, i], a) => {
-				n.rotation.set(0, t() * Math.PI, 0), n.position.set(e, .7 * i, r), n.scale.set(i, i, i), n.updateMatrix(), p.setMatrixAt(a, n.matrix);
-				for (let o = 0; o < 3; o++) {
-					let s = (1.25 - o * .32) * i;
-					n.position.set(e, (1.55 + o * .78) * i, r), n.scale.set(s, i * (1.05 - o * .12), s), n.updateMatrix(), h.setMatrixAt(a * 3 + o, n.matrix), h.setColorAt(a * 3 + o, new J().setHSL(.36, .42, .27 + t() * .08));
+			}), f.length), m = f5(u5(6130276, 7319122), 0xffb37a), h = new vo(1, 1.55, 11, 4);
+			{
+				let e = h.attributes.position;
+				for (let n = 0; n < e.count; n++) {
+					let r = e.getX(n), i = e.getY(n), a = e.getZ(n);
+					if (Math.hypot(r, a) > .01) {
+						let o = 1 + Math.sin(Math.atan2(a, r) * 5 + i * 4.2) * .13 + (t() - .5) * .08;
+						e.setX(n, r * o), e.setZ(n, a * o);
+					}
 				}
-			}), p.castShadow = h.castShadow = !0, h.receiveShadow = !0, e.add(p, h);
-			let g = new fa(new bo(.3, 0), new X({
+				h.computeVertexNormals();
+			}
+			let g = new fa(h, m, f.length * 4);
+			f.forEach(([e, r, i], a) => {
+				n.rotation.set(0, t() * Math.PI, 0), n.position.set(e, .62 * i - .12, r), n.scale.set(i, i, i), n.updateMatrix(), p.setMatrixAt(a, n.matrix);
+				for (let o = 0; o < 4; o++) {
+					let s = (1.02 - o * .21) * i;
+					n.position.set(e, (1.28 + o * .56) * i, r), n.scale.set(s, i * (.95 - o * .1), s), n.updateMatrix(), g.setMatrixAt(a * 4 + o, n.matrix), g.setColorAt(a * 4 + o, new J().setHSL(.36, .42, .27 + t() * .08));
+				}
+			}), p.castShadow = g.castShadow = !0, g.receiveShadow = !0, e.add(p, g);
+			let _ = new fa(new bo(.3, 0), new X({
 				color: 9078654,
 				roughness: .95,
 				flatShading: !0
@@ -49346,50 +49444,50 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 				let r = t() * Math.PI * 2, i = 3 + Math.sqrt(t()) * 7.6;
 				n.position.set(Math.cos(r) * i, .08, Math.sin(r) * i), n.rotation.set(t() * 3, t() * 3, t() * 3);
 				let a = .35 + t() * 1.3;
-				n.scale.set(a, a * .7, a), n.updateMatrix(), g.setMatrixAt(e, n.matrix);
+				n.scale.set(a, a * .7, a), n.updateMatrix(), _.setMatrixAt(e, n.matrix);
 			}
-			g.castShadow = g.receiveShadow = !0, e.add(g);
-			let _ = new X({
+			_.castShadow = _.receiveShadow = !0, e.add(_);
+			let v = new X({
 				color: 0xffd9a0,
 				emissive: 0xffb45e,
-				emissiveIntensity: 2.6,
+				emissiveIntensity: 1.6,
 				roughness: .4
-			}), v = new di({ color: 2894888 }), y = (t, r, i, a) => {
+			}), y = new di({ color: 2894888 }), b = (t, r, i, a) => {
 				let o = [];
 				for (let e = 0; e <= 24; e++) {
 					let n = e / 24, a = t.clone().lerp(r, n);
 					a.y -= Math.sin(n * Math.PI) * i, o.push(a);
 				}
-				e.add(new eo(new Er().setFromPoints(o), v));
-				let s = new fa(new Cc(.055, 10, 8), _, a);
+				e.add(new eo(new Er().setFromPoints(o), y));
+				let s = new fa(new Cc(.055, 10, 8), v, a);
 				for (let e = 0; e < a; e++) {
 					let o = (e + .5) / a, c = t.clone().lerp(r, o);
 					c.y -= Math.sin(o * Math.PI) * i + .09, n.position.copy(c), n.rotation.set(0, 0, 0), n.scale.setScalar(1), n.updateMatrix(), s.setMatrixAt(e, n.matrix);
 				}
 				e.add(s);
 			};
-			y(new z(-8.8, 3.4, 1.8), new z(9.2, 3.6, 1.4), .85, 26), y(new z(-9.6, 3.8, -3.4), new z(-6.4, 3.1, 5.2), .6, 14), y(new z(9.8, 3.9, -3.8), new z(6.2, 3, 5), .6, 14);
-			let b = new vo(.07, .34, 5);
-			b.rotateX(Math.PI / 2);
-			let x = new fa(b, new X({
+			b(new z(-8.2, 2.6, 1.6), new z(8.5, 2.7, 1.2), .85, 26), b(new z(-8.7, 2.9, -3.1), new z(-6.4, 2.6, 5.2), .6, 14), b(new z(8.8, 3, -3.4), new z(6.2, 2.5, 5), .6, 14);
+			let x = new vo(.07, .34, 5);
+			x.rotateX(Math.PI / 2);
+			let S = new fa(x, new X({
 				color: 5925496,
 				roughness: .8
-			}), 22), S = Array.from({ length: 22 }, (e, t) => ({
+			}), 22), C = Array.from({ length: 22 }, (e, t) => ({
 				p: new z(Math.cos(t) * 13, 8.5 + t % 5 * .8, Math.sin(t * 1.3) * 13),
 				v: new z(-Math.sin(t), 0, Math.cos(t)).multiplyScalar(2.4)
 			}));
-			return e.add(x), {
+			return e.add(S), {
 				group: e,
 				update: (e, t, r) => {
-					a.emissive.setHex(2768150), a.emissiveIntensity = Math.exp(-(((r - .76) * 8) ** 2)) * .5, _.emissiveIntensity = .7 + Math.max(0, r - .68) * 9 + (r > .88 ? 1.6 : 0);
+					a.emissive.setHex(2768150), a.emissiveIntensity = Math.exp(-(((r - .76) * 8) ** 2)) * .5, v.emissiveIntensity = .55 + Math.max(0, r - .68) * 4.2 + (r > .88 ? .5 : 0);
 					let i = Math.min(e, .05);
-					for (let e of S) {
+					for (let e of C) {
 						let n = new z(0, 9.5 + Math.sin(t * .3) * 1.2, 0).clone().sub(e.p), r = new z(-e.p.z, 0, e.p.x).normalize().multiplyScalar(2.6);
 						e.v.lerp(r.add(n.multiplyScalar(.06)), i * .7), e.v.y += Math.sin(t * 2 + e.p.x) * i * .6, e.p.addScaledVector(e.v, i);
 					}
-					S.forEach((e, r) => {
-						n.position.copy(e.p), n.lookAt(e.p.clone().add(e.v)), n.scale.set(1, .55 + Math.sin(t * 9 + r * 1.7) * .35, 1), n.updateMatrix(), x.setMatrixAt(r, n.matrix);
-					}), x.instanceMatrix.needsUpdate = !0, x.visible = r < .9;
+					C.forEach((e, r) => {
+						n.position.copy(e.p), n.lookAt(e.p.clone().add(e.v)), n.scale.set(1, .55 + Math.sin(t * 9 + r * 1.7) * .35, 1), n.updateMatrix(), S.setMatrixAt(r, n.matrix);
+					}), S.instanceMatrix.needsUpdate = !0, S.visible = r < .9;
 				}
 			};
 		})(),
@@ -49411,64 +49509,74 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 			i.colorSpace = p, i.anisotropy = 16;
 			let a = new q();
 			a.position.set(-.18, 1.07, -.05), a.rotation.y = .16;
-			let o = p5(.62, .03, .42, $.darkMetal, 0, .015, 0), s = new q();
-			s.position.set(0, .03, -.21), s.rotation.x = -1.85;
-			let c = p5(.62, .42, .02, $.darkMetal, 0, .21, 0), l = new Y(new xc(.57, .37), new di({ map: i }));
-			l.position.set(0, .21, .012), s.add(c, l), a.add(o, s), a.userData.action = "projects", e.add(a), t.push(a);
+			let o = p5(.62, .03, .42, $.darkMetal, 0, .015, 0), s = p5(.54, .006, .2, new X({
+				color: 2303788,
+				roughness: .6
+			}), 0, .033, -.07), c = p5(.2, .005, .12, new X({
+				color: 3948871,
+				roughness: .4
+			}), 0, .032, .12);
+			a.add(s, c);
+			let l = m5(.016, .016, .5, $.metal, 0, .035, -.205, 12);
+			l.rotation.z = Math.PI / 2, a.add(l);
 			let u = new q();
-			u.position.set(-.92, 1.07, -.28), u.add(m5(.11, .13, .03, $.darkMetal, 0, .015, 0));
-			let d = m5(.018, .018, .62, $.metal, .1, .3, 0);
-			d.rotation.z = -.34, u.add(d);
-			let f = new Y(new vo(.14, .2, 24, 1, !0), new X({
+			u.position.set(0, .035, -.21), u.rotation.x = -.16;
+			let d = p5(.62, .42, .02, $.darkMetal, 0, .21, 0), f = new Y(new xc(.57, .37), new di({ map: i }));
+			f.position.set(0, .21, .012), u.add(d, f), a.add(o, u), a.userData.action = "projects", e.add(a), t.push(a);
+			let m = new q();
+			m.position.set(-.92, 1.07, -.28), m.add(m5(.11, .13, .03, $.darkMetal, 0, .015, 0));
+			let h = m5(.018, .018, .62, $.metal, .1, .3, 0);
+			h.rotation.z = -.34, m.add(h);
+			let g = new Y(new vo(.14, .2, 24, 1, !0), new X({
 				color: 3038522,
 				roughness: .45,
 				metalness: .35,
 				side: 2
 			}));
-			f.position.set(.22, .62, 0), f.rotation.z = .5, f.castShadow = !0;
-			let m = new X({
+			g.position.set(.22, .62, 0), g.rotation.z = .5, g.castShadow = !0;
+			let _ = new X({
 				color: 0xffe2b0,
 				emissive: 0xffc478,
 				emissiveIntensity: 3.4,
 				roughness: .3
-			}), h = new Y(new Cc(.045, 14, 10), m);
-			h.position.set(.26, .56, 0), u.add(f, h), e.add(u);
-			let g = m5(.05, .042, .11, new X({
+			}), v = new Y(new Cc(.045, 14, 10), _);
+			v.position.set(.26, .56, 0), m.add(g, v), e.add(m);
+			let y = m5(.05, .042, .11, new X({
 				color: 0xb4552d,
 				roughness: .35
-			}), .34, 1.12, .18), _ = m5(.045, .045, .005, new X({
+			}), .34, 1.12, .18), b = m5(.045, .045, .005, new X({
 				color: 3810325,
 				roughness: .15
-			}), .34, 1.172, .18), v = new Y(new wc(.035, .008, 8, 18), g.material);
-			v.position.set(.395, 1.12, .18), e.add(g, _, v);
-			let y = p5(.3, .025, .42, $.paper, .62, 1.08, .05);
-			y.rotation.y = -.3;
-			let b = m5(.008, .008, .18, new X({
+			}), .34, 1.172, .18), x = new Y(new wc(.035, .008, 8, 18), y.material);
+			x.position.set(.395, 1.12, .18), e.add(y, b, x);
+			let S = p5(.3, .025, .42, $.paper, .62, 1.08, .05);
+			S.rotation.y = -.3;
+			let C = m5(.008, .008, .18, new X({
 				color: 0xf2c14e,
 				roughness: .6
 			}), .5, 1.1, .22, 6);
-			b.rotation.z = Math.PI / 2, b.rotation.y = .5, e.add(y, b);
-			let x = m5(.07, .055, .11, $.terracotta, -.62, 1.12, .24);
-			e.add(x);
-			let S = u5(4160058, 9424482);
+			C.rotation.z = Math.PI / 2, C.rotation.y = .5, e.add(S, C);
+			let w = m5(.07, .055, .11, $.terracotta, -.62, 1.12, .24);
+			e.add(w);
+			let T = u5(4160058, 9424482);
 			for (let t = 0; t < 9; t++) {
-				let n = new Y(new vo(.028, .24, 5), S), r = t / 9 * Math.PI * 2;
+				let n = new Y(new vo(.028, .24, 5), T), r = t / 9 * Math.PI * 2;
 				n.position.set(-.62 + Math.cos(r) * .035, 1.28, .24 + Math.sin(r) * .035), n.rotation.set(Math.sin(r) * .55, 0, Math.cos(r) * .55), n.castShadow = !0, e.add(n);
 			}
-			let C = new q();
-			C.position.set(-.1, 0, .95), C.rotation.y = Math.PI + .22, C.add(p5(.48, .05, .46, $.oak, 0, .52, 0));
+			let E = new q();
+			E.position.set(-.1, 0, .95), E.rotation.y = Math.PI + .22, E.add(p5(.48, .05, .46, $.oak, 0, .52, 0));
 			for (let [e, t] of [
 				[-.2, -.19],
 				[.2, -.19],
 				[-.2, .19],
 				[.2, .19]
-			]) C.add(p5(.045, .52, .045, $.darkWood, e, .26, t));
-			C.add(p5(.045, .62, .045, $.darkWood, -.2, .85, -.2)), C.add(p5(.045, .62, .045, $.darkWood, .2, .85, -.2)), C.add(p5(.46, .09, .04, $.oak, 0, 1.12, -.2)), C.add(p5(.46, .07, .04, $.oak, 0, .88, -.2));
-			let w = new _5(.44, .66, 10, 12, u5(5333102, 9414069, { roughness: .95 }), (e, t) => t === 0);
-			w.mesh.position.set(0, .84, -.26), C.add(w.mesh), e.add(C), e.add(g5(.55, -.1, .95));
-			let T = new q();
-			T.position.set(1.55, 0, .1), T.rotation.y = -.35, T.add(p5(.62, 1.5, .5, $.darkMetal, 0, .75, 0));
-			let E = [], D = [
+			]) E.add(p5(.045, .52, .045, $.darkWood, e, .26, t));
+			E.add(p5(.045, .62, .045, $.darkWood, -.2, .85, -.2)), E.add(p5(.045, .62, .045, $.darkWood, .2, .85, -.2)), E.add(p5(.46, .09, .04, $.oak, 0, 1.12, -.2)), E.add(p5(.46, .07, .04, $.oak, 0, .88, -.2));
+			let D = new _5(.44, .66, 10, 12, u5(5333102, 9414069, { roughness: .95 }), (e, t) => t === 0);
+			D.mesh.position.set(0, .84, -.26), E.add(D.mesh), e.add(E), e.add(g5(.55, -.1, .95));
+			let O = new q();
+			O.position.set(1.55, 0, .1), O.rotation.y = -.35, O.add(p5(.62, 1.5, .5, $.darkMetal, 0, .75, 0));
+			let k = [], A = [
 				6480010,
 				0xffc14e,
 				6211814,
@@ -49476,7 +49584,7 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 				0xe66a5e
 			];
 			for (let e = 0; e < 5; e++) {
-				T.add(p5(.54, .2, .03, new X({
+				O.add(p5(.54, .2, .03, new X({
 					color: 2895926,
 					roughness: .5,
 					metalness: .6
@@ -49484,17 +49592,17 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 				for (let t = 0; t < 6; t++) {
 					let n = new X({
 						color: 1118481,
-						emissive: D[(e + t) % D.length],
+						emissive: A[(e + t) % A.length],
 						emissiveIntensity: 2,
 						roughness: .4
 					});
-					E.push(n);
+					k.push(n);
 					let r = new Y(new Cc(.013, 8, 6), n);
-					r.position.set(-.2 + t * .08, .28 + e * .27, .285), T.add(r);
+					r.position.set(-.2 + t * .08, .28 + e * .27, .285), O.add(r);
 				}
 			}
-			T.userData.action = "lab", e.add(T), t.push(T), e.add(g5(.6, 1.55, .1));
-			let O = 0, k = 0, A = () => {
+			O.userData.action = "lab", e.add(O), t.push(O), e.add(g5(.6, 1.55, .1));
+			let j = 0, M = 0, N = () => {
 				let e = r.getContext("2d");
 				e.fillStyle = "#1d2620", e.fillRect(0, 0, 512, 320), e.fillStyle = "#2e3d33", e.fillRect(0, 0, 512, 30);
 				for (let [t, n] of [
@@ -49504,12 +49612,12 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 				].entries()) e.fillStyle = n, e.beginPath(), e.arc(18 + t * 22, 15, 6, 0, 7), e.fill();
 				e.font = "15px ui-monospace, monospace";
 				for (let t = 0; t < 13; t++) {
-					let n = r7[(t + O) % r7.length];
-					e.fillStyle = "#5d7a68", e.fillText(String(t + O + 1).padStart(2, " "), 12, 58 + t * 20), e.fillStyle = t % 3 == 0 ? "#a8d8a0" : "#d8e6d2", e.fillText(n, 48, 58 + t * 20);
+					let n = r7[(t + j) % r7.length];
+					e.fillStyle = "#5d7a68", e.fillText(String(t + j + 1).padStart(2, " "), 12, 58 + t * 20), e.fillStyle = t % 3 == 0 ? "#a8d8a0" : "#d8e6d2", e.fillText(n, 48, 58 + t * 20);
 				}
-				e.fillStyle = "#f2c14e", e.fillRect(48 + k % 1 * 300, 284, 8, 15), i.needsUpdate = !0;
+				e.fillStyle = "#f2c14e", e.fillRect(48 + M % 1 * 300, 284, 8, 15), i.needsUpdate = !0;
 			};
-			return A(), {
+			return N(), {
 				group: e,
 				interactives: t,
 				focus: {
@@ -49517,9 +49625,9 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 					target: new z(0, 1.3, 1.4)
 				},
 				update: (e, t, n) => {
-					(k += e) > .9 && (k = 0, O++, A()), E.forEach((e, r) => {
+					(M += e) > .9 && (M = 0, j++, N()), k.forEach((e, r) => {
 						e.emissiveIntensity = (Math.sin(t * (2 + r % 5) + r * 2.4) > .1 ? 2.6 : .25) * (.7 + n * .3);
-					}), m.emissiveIntensity = 1.6 + Math.max(0, n - .6) * 5, w.update(e, t, .55);
+					}), _.emissiveIntensity = 1.6 + Math.max(0, n - .6) * 5, D.update(e, t, .55);
 				}
 			};
 		}(),
@@ -49715,7 +49823,7 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 			c.rotation.set(-Math.PI / 2, 0, -.16), c.position.x = .36, c.scale.x = -1, s.castShadow = c.castShadow = !0, r.add(p5(1.56, .06, 1.02, new X({
 				color: 7224110,
 				roughness: .7
-			}), 0, -.05, 0)), r.add(s, c), r.userData.action = "archive", e.add(r), t.push(r);
+			}), 0, -.05, 0)), r.add(s, c), r.userData.action = "changelog", e.add(r), t.push(r);
 			let l = new q();
 			l.position.set(1.85, 0, .9), l.add(m5(.16, .2, .05, $.darkMetal, 0, .025, 0)), l.add(m5(.025, .025, 1.9, $.metal, 0, .95, 0));
 			let u = new X({
@@ -49770,43 +49878,113 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 			e.position.set(-6.4, 0, 5.2);
 			let t = [], n = new q();
 			n.rotation.y = .7;
-			let r = u5(0xc9a86a, 0xffd9a0, {
+			let r = u5(0xb99c68, 0xffd9a0, {
 				roughness: .94,
 				normalMap: $.tentCanvas.normalMap ?? void 0
-			}), i = new _5(1.9, 1.65, 12, 10, r, (e, t) => t === 0 || t === 10);
-			i.mesh.position.set(0, .82, -.42), i.mesh.rotation.x = .72;
-			let a = new _5(1.9, 1.65, 12, 10, r, (e, t) => t === 0 || t === 10);
-			a.mesh.position.set(0, .82, .42), a.mesh.rotation.x = -.72, n.add(i.mesh, a.mesh);
-			let o = new Y(new Sc(new _s([
+			});
+			for (let e of [-1, 1]) {
+				let t = new Er(), i = new Float32Array([
+					0,
+					1.5,
+					-1,
+					e * .95,
+					0,
+					-1,
+					e * .95,
+					0,
+					1,
+					0,
+					1.5,
+					-1,
+					e * .95,
+					0,
+					1,
+					0,
+					1.5,
+					1
+				]);
+				t.setAttribute("position", new lr(i, 3)), t.setAttribute("uv", new lr(new Float32Array([
+					0,
+					1,
+					0,
+					0,
+					1,
+					0,
+					0,
+					1,
+					1,
+					0,
+					1,
+					1
+				]), 2)), t.computeVertexNormals();
+				let a = new Y(t, r);
+				a.castShadow = a.receiveShadow = !0, n.add(a);
+			}
+			let i = new Y(new Sc(new _s([
 				new R(-.95, 0),
 				new R(.95, 0),
 				new R(0, 1.5)
 			])), r);
-			o.position.set(0, 0, -.95), o.rotation.y = Math.PI / 2, o.castShadow = !0, n.add(o);
-			for (let e of [-.98, .98]) {
+			i.position.set(0, 0, -1), i.castShadow = !0, n.add(i);
+			let a = new _s([
+				new R(-.95, 0),
+				new R(.95, 0),
+				new R(0, 1.5)
+			]), o = new gs([
+				new R(-.34, 0),
+				new R(.34, 0),
+				new R(0, 1.05)
+			]);
+			a.holes.push(o);
+			let s = new Y(new Sc(a), r);
+			s.position.set(0, 0, 1), s.castShadow = !0, n.add(s);
+			let c = new Y(new Sc(new _s([
+				new R(-.34, 0),
+				new R(.34, 0),
+				new R(0, 1.05)
+			])), new X({
+				color: 2760726,
+				roughness: 1,
+				side: 2
+			}));
+			c.position.set(0, 0, .86), n.add(c);
+			let l = new _5(.62, .95, 8, 8, r, (e, t) => t === 0);
+			l.mesh.position.set(.18, .62, 1.04), n.add(l.mesh);
+			for (let e of [-1.02, 1.02]) {
 				let t = m5(.03, .035, 1.62, $.darkWood, 0, .81, e, 8);
 				n.add(t);
 			}
-			let s = m5(.025, .025, 2.15, $.darkWood, 0, 1.58, 0, 8);
-			s.rotation.x = Math.PI / 2, n.add(s), n.position.set(-.9, 0, -.6), n.userData.action = "identity", e.add(n), t.push(n);
-			let c = new q();
-			c.position.set(1.2, 0, 1.2);
+			let u = m5(.025, .025, 2.2, $.darkWood, 0, 1.54, 0, 8);
+			u.rotation.x = Math.PI / 2, n.add(u);
+			let d = new ya({ color: 0xd8c9a8 });
+			for (let [e, t] of [
+				[-1.5, -.9],
+				[-1.5, .9],
+				[1.5, -.9],
+				[1.5, .9]
+			]) {
+				let r = [new z(Math.sign(e) * .92, .28, t), new z(e, .02, t * 1.25)];
+				n.add(new eo(new Er().setFromPoints(r), d)), n.add(m5(.02, .03, .22, $.darkWood, e, .08, t * 1.25, 6));
+			}
+			n.position.set(-.9, 0, -.6), n.userData.action = "identity", e.add(n), t.push(n);
+			let f = new q();
+			f.position.set(1.2, 0, 1.2);
 			for (let e = 0; e < 11; e++) {
 				let t = e / 11 * Math.PI * 2, n = new Y(new bo(.14, 0), $.stone);
-				n.position.set(Math.cos(t) * .52, .09, Math.sin(t) * .52), n.rotation.set(t, t * 2, 0), n.castShadow = n.receiveShadow = !0, c.add(n);
+				n.position.set(Math.cos(t) * .52, .09, Math.sin(t) * .52), n.rotation.set(t, t * 2, 0), n.castShadow = n.receiveShadow = !0, f.add(n);
 			}
-			let l = new X({
+			let m = new X({
 				color: 3808269,
 				emissive: 0xff6a26,
 				emissiveIntensity: 1.8,
 				roughness: .9
-			}), u = m5(.34, .4, .1, l, 0, .05, 0, 18);
-			c.add(u);
+			}), h = m5(.34, .4, .1, m, 0, .05, 0, 18);
+			f.add(h);
 			for (let e = 0; e < 5; e++) {
 				let t = m5(.05, .06, .72, $.darkWood, Math.cos(e * 2.4) * .14, .16, Math.sin(e * 2.4) * .14, 8);
-				t.rotation.set(Math.sin(e * 2.4) * .9, 0, Math.cos(e * 2.4) * .9), c.add(t);
+				t.rotation.set(Math.sin(e * 2.4) * .9, 0, Math.cos(e * 2.4) * .9), f.add(t);
 			}
-			let d = [
+			let g = [
 				0xff7a2e,
 				0xffa63d,
 				0xffd23d
@@ -49816,10 +49994,10 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 				opacity: .82,
 				blending: 2,
 				depthWrite: !1
-			})), f = [];
-			d.forEach((e, t) => {
+			})), _ = [];
+			g.forEach((e, t) => {
 				let n = new Y(new vo(.26 - t * .06, .85 - t * .14, 10), e);
-				n.position.y = .5 - t * .04, c.add(n), f.push(n);
+				n.position.y = .5 - t * .04, f.add(n), _.push(n);
 			});
 			for (let [e, t, n] of [
 				[
@@ -49839,37 +50017,37 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 				]
 			]) {
 				let r = m5(.17, .19, 1.5, $.oak, e, .19, t, 12);
-				r.rotation.z = Math.PI / 2, r.rotation.y = n, c.add(r);
+				r.rotation.z = Math.PI / 2, r.rotation.y = n, f.add(r);
 			}
-			c.userData.action = "identity", e.add(c), t.push(c);
-			let m = new q();
-			m.position.set(.35, 0, -.5), m.rotation.y = -.5;
-			let h = p5(.46, .68, .3, new X({
+			f.userData.action = "identity", e.add(f), t.push(f);
+			let v = new q();
+			v.position.set(.35, 0, -.5), v.rotation.y = -.5;
+			let y = p5(.46, .68, .3, new X({
 				color: 4876097,
 				roughness: .9
 			}), 0, .36, 0);
-			m.add(h), m.add(p5(.38, .3, .1, new X({
+			v.add(y), v.add(p5(.38, .3, .1, new X({
 				color: 3953973,
 				roughness: .9
-			}), 0, .3, .19)), m.add(p5(.48, .14, .32, new X({
+			}), 0, .3, .19)), v.add(p5(.48, .14, .32, new X({
 				color: 9067059,
 				roughness: .85
 			}), 0, .74, 0));
-			let g = m5(.09, .09, .52, new X({
+			let b = m5(.09, .09, .52, new X({
 				color: 0xb4552d,
 				roughness: .85
 			}), 0, .9, 0, 14);
-			g.rotation.z = Math.PI / 2, m.add(g), e.add(m);
-			let _ = new q();
-			_.position.set(1.9, 0, -1.15), _.add(m5(.035, .05, 2.7, $.darkWood, 0, 1.35, 0, 10));
-			let v = new Y(new Cc(.07, 12, 10), $.metal);
-			v.position.y = 2.76, v.castShadow = !0, _.add(v);
-			let y = new _5(.78, .62, 12, 9, u5(3042118, 8376458, { roughness: .9 }), (e, t) => t === 0 && e <= 2);
-			y.mesh.position.set(.42, 2.28, 0), _.add(y.mesh);
-			let b = new _5(.55, .3, 10, 5, u5(0xf2c14e, 0xffe2a0, { roughness: .9 }), (e, t) => e === 0);
-			b.mesh.position.set(.3, 1.95, 0), _.add(b.mesh), _.userData.action = "identity", e.add(_), t.push(_);
+			b.rotation.z = Math.PI / 2, v.add(b), e.add(v);
 			let x = new q();
-			x.position.set(2.5, 0, .9), x.add(m5(.05, .065, 2, $.darkWood, 0, 1, 0, 10));
+			x.position.set(1.9, 0, -1.15), x.add(m5(.035, .05, 2.7, $.darkWood, 0, 1.35, 0, 10));
+			let S = new Y(new Cc(.07, 12, 10), $.metal);
+			S.position.y = 2.76, S.castShadow = !0, x.add(S);
+			let C = new _5(.78, .62, 12, 9, u5(3042118, 8376458, { roughness: .9 }), (e, t) => t === 0 && e <= 2);
+			C.mesh.position.set(.42, 2.28, 0), x.add(C.mesh);
+			let w = new _5(.55, .3, 10, 5, u5(0xf2c14e, 0xffe2a0, { roughness: .9 }), (e, t) => e === 0);
+			w.mesh.position.set(.3, 1.95, 0), x.add(w.mesh), x.userData.action = "identity", e.add(x), t.push(x);
+			let T = new q();
+			T.position.set(2.5, 0, .9), T.add(m5(.05, .065, 2, $.darkWood, 0, 1, 0, 10));
 			for (let [e, t, n] of [
 				[
 					"Trento",
@@ -49890,10 +50068,10 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 				let r = document.createElement("canvas");
 				r.width = 384, r.height = 72;
 				let i = r.getContext("2d");
-				i.fillStyle = "#8a5a33", i.fillRect(0, 0, 384, 72), i.fillStyle = "#f7efdb", i.font = "600 38px Georgia, serif", i.textAlign = "center", i.fillText(e, 192, 50);
+				i.fillStyle = "#8a5a33", i.fillRect(0, 0, 384, 72), i.fillStyle = "#f7efdb", i.font = "600 36px Georgia, serif", i.textAlign = "left", i.fillText(e, 26, 50);
 				let a = new uo(r);
 				a.colorSpace = p;
-				let o = new Y(new ho(.95, .18, .04), [
+				let o = new Y(new ho(1.18, .19, .04), [
 					$.oak,
 					$.oak,
 					$.oak,
@@ -49904,9 +50082,9 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 					}),
 					$.oak
 				]);
-				o.position.y = t, o.rotation.y = n, o.castShadow = !0, x.add(o);
+				o.position.set(Math.cos(n) * .62, t, -Math.sin(n) * .62), o.rotation.y = n, o.castShadow = !0, T.add(o);
 			}
-			return e.add(x), e.add(g5(1.7, -.9, -.6)), e.add(g5(.95, 1.2, 1.2)), {
+			return e.add(T), e.add(g5(1.7, -.9, -.6)), e.add(g5(.95, 1.2, 1.2)), {
 				group: e,
 				interactives: t,
 				focus: {
@@ -49914,10 +50092,10 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 					target: new z(-6.2, 1.1, 5.4)
 				},
 				update: (e, t, n) => {
-					i.update(e, t, .35), a.update(e, t + 2, .35), y.update(e, t, 1.15), b.update(e, t + 1.3, 1.3), f.forEach((e, r) => {
+					l.update(e, t, .5), C.update(e, t, 1.15), w.update(e, t + 1.3, 1.3), _.forEach((e, r) => {
 						let i = 1 + Math.sin(t * (7 + r * 2.3) + r * 2) * .16;
 						e.scale.set(i, 1 + Math.sin(t * 9 + r * 3.1) * .22, i), e.rotation.y = t * (1.4 + r * .5), e.material.opacity = .55 + Math.max(0, n - .55) * .7;
-					}), l.emissiveIntensity = 1.2 + Math.sin(t * 3.2) * .5 + Math.max(0, n - .7) * 1.6;
+					}), m.emissiveIntensity = 1.2 + Math.sin(t * 3.2) * .5 + Math.max(0, n - .7) * 1.6;
 				}
 			};
 		})(),
@@ -50254,17 +50432,17 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 	let u = (
 	// src/scene/post.ts
 	function(e, t, n) {
-		let r = e.getDrawingBufferSize(new R()), i = new ve(r.x, r.y, {
+		let r = e.getDrawingBufferSize(new R()), i = e.getContext(), a = !!(i.getExtension("EXT_color_buffer_float") || i.getExtension("EXT_color_buffer_half_float")), o = /Firefox\//.test(navigator.userAgent), c = a && !o, l = c ? new ve(r.x, r.y, {
 			samples: 4,
 			type: s
-		});
-		i.depthTexture = new fo(r.x, r.y);
-		let a = new y7(e, i);
-		a.addPass(new b7(t, n));
-		let o = new g7({
+		}) : new ve(r.x, r.y);
+		c && (l.depthTexture = new fo(r.x, r.y));
+		let u = new y7(e, l);
+		u.addPass(new b7(t, n));
+		let d = new g7({
 			uniforms: {
 				tDiffuse: { value: null },
-				tDepth: { value: i.depthTexture },
+				tDepth: { value: l.depthTexture },
 				uProjInv: { value: n.projectionMatrixInverse },
 				uResolution: { value: r.clone() },
 				uRadius: { value: .85 },
@@ -50273,10 +50451,10 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 			vertexShader: "varying vec2 vUv; void main(){ vUv = uv;\n      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
 			fragmentShader: "\n      uniform sampler2D tDiffuse, tDepth;\n      uniform mat4 uProjInv; uniform vec2 uResolution;\n      uniform float uRadius, uStrength;\n      varying vec2 vUv;\n      vec3 viewPos(vec2 uv) {\n        float d = texture2D(tDepth, uv).x;\n        vec4 clip = vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0);\n        vec4 view = uProjInv * clip;\n        return view.xyz / view.w;\n      }\n      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }\n      void main() {\n        vec3 col = texture2D(tDiffuse, vUv).rgb;\n        float depth = texture2D(tDepth, vUv).x;\n        if (depth >= 0.9999) { gl_FragColor = vec4(col, 1.0); return; } // sky\n        vec3 pos = viewPos(vUv);\n        vec3 normal = normalize(cross(dFdx(pos), dFdy(pos)));\n        if (normal.z < 0.0) normal = -normal;\n        float rot = hash(vUv * uResolution) * 6.28318;\n        float occlusion = 0.0;\n        float samples = 0.0;\n        // horizon search: 8 directions, 4 steps each (GTAO pattern)\n        for (int dirI = 0; dirI < 8; dirI++) {\n          float ang = rot + float(dirI) * 0.785398;\n          vec2 dir = vec2(cos(ang), sin(ang));\n          float horizon = -1.0;\n          for (int stepI = 1; stepI <= 4; stepI++) {\n            float frac = float(stepI) / 4.0;\n            vec2 suv = vUv + dir * (uRadius * frac) * vec2(1.0 / uResolution.y * 60.0) / max(-pos.z, 1.0);\n            vec3 spos = viewPos(suv);\n            vec3 delta = spos - pos;\n            float dist = length(delta);\n            if (dist < 0.001 || dist > uRadius * 2.2) continue;\n            float cosH = dot(normal, delta / dist);\n            horizon = max(horizon, cosH - frac * 0.22); // thickness falloff\n            samples += 1.0;\n          }\n          occlusion += clamp(horizon, 0.0, 1.0);\n        }\n        float ao = 1.0 - clamp(occlusion / 8.0, 0.0, 1.0) * uStrength;\n        gl_FragColor = vec4(col * ao, 1.0);\n      }"
 		});
-		a.addPass(o);
-		let c = new S7(r, .65, .5, 1.35);
-		a.addPass(c);
-		let l = new g7({
+		c && u.addPass(d);
+		let f = new S7(r, .32, .32, c ? 1.6 : .85);
+		u.addPass(f);
+		let p = new g7({
 			uniforms: {
 				tDiffuse: { value: null },
 				uTime: { value: 0 },
@@ -50285,16 +50463,19 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 			vertexShader: "varying vec2 vUv; void main(){ vUv = uv;\n      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
 			fragmentShader: "\n      uniform sampler2D tDiffuse; uniform float uTime, uNight;\n      varying vec2 vUv;\n      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }\n      void main() {\n        vec2 d = vUv - 0.5;\n        float r2 = dot(d, d);\n        // slight chromatic aberration toward the edges\n        float ca = r2 * 0.006;\n        vec3 col;\n        col.r = texture2D(tDiffuse, vUv + d * ca).r;\n        col.g = texture2D(tDiffuse, vUv).g;\n        col.b = texture2D(tDiffuse, vUv - d * ca).b;\n        // vignette\n        col *= 1.0 - smoothstep(0.32, 0.95, r2 * 1.9) * (0.34 + uNight * 0.18);\n        // film grain\n        col += (hash(vUv * vec2(1920.0, 1080.0) + fract(uTime) * 7.0) - 0.5) * 0.028;\n        gl_FragColor = vec4(col, 1.0);\n      }"
 		});
-		return a.addPass(l), a.addPass(new E7()), a.addPass(new t9()), {
-			composer: a,
+		return u.addPass(p), c && u.addPass(new E7()), u.addPass(new t9()), {
+			composer: u,
+			mode: c ? "full" : "reduced",
 			setSize: (e, t) => {
-				a.setSize(e, t), o.uniforms.uResolution.value.set(e, t);
+				u.setSize(e, t), d.uniforms.uResolution.value.set(e, t);
 			},
 			update: (e, t) => {
-				l.uniforms.uTime.value = e, l.uniforms.uNight.value = Math.max(0, (t - .82) / .18), c.strength = .42 + Math.max(0, t - .68) * 1.5;
+				p.uniforms.uTime.value = e, p.uniforms.uNight.value = Math.max(0, (t - .82) / .18), f.strength = (c ? .26 : .18) + Math.max(0, t - .68) * (c ? .75 : .45);
 			}
 		};
-	})(n, r, i), d = new c9(c.screens), f = new URLSearchParams(location.search), m = f.get("t"), h = .3;
+	})(n, r, i), d = new c9(c.screens);
+	d.setOccluders([l.vegetation.group, l.lab.group]);
+	let f = new URLSearchParams(location.search), m = f.get("t"), h = .3;
 	m === "sunset" ? h = .76 : m === "night" ? h = .97 : m === "morning" ? h = .3 : m && !Number.isNaN(Number(m)) && (h = L.clamp(Number(m), 0, 1));
 	let g = (e) => {
 		h = e, o.setDay(e), document.body.dataset.night = e > .85 ? "1" : "", c7.uSunDir.value.copy(o.sun.position).normalize();
@@ -50340,7 +50521,8 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 		lab: l.lab,
 		archive: l.archive,
 		contact: l.contact,
-		index: l.projects
+		index: l.projects,
+		changelog: l.archive
 	}, b = null, x = null, S = () => {
 		document.querySelectorAll("#main-nav a").forEach((e) => {
 			e.getAttribute("href")?.slice(1) === x ? e.setAttribute("aria-current", "page") : e.removeAttribute("aria-current");
@@ -50348,7 +50530,7 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 	}, C = (e = !0) => {
 		b = null, x = null, d.setFocused(null), a9(), S(), v(d9, f9, 1.7), e && location.hash && history.pushState(null, "", location.pathname + location.search);
 	}, w = (e) => {
-		x = e, b = null, d.setFocused(null), function(e) {
+		if (x = e, b = null, d.setFocused(null), function(e) {
 			switch (e) {
 				case "identity":
 					i9("\n        <h2>Identity</h2>\n        <p class=\"stack\">Trento · Castelmassa</p>\n        <p>Second-year BSc Computer Science student at the University of Trento.\n        Scout leader with AGESCI and a volunteer rescuer. I like tools that run\n        on hardware I own: a home server, a phone, a wooden cube.</p>\n        <ul>\n          <li>Computer Science, University of Trento (second year)</li>\n          <li>Scout leader, AGESCI</li>\n          <li>Volunteer rescuer</li>\n        </ul>");
@@ -50365,6 +50547,12 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 				case "contact":
 					i9("\n        <h2>Contact</h2>\n        <p class=\"stack\">Write to me</p>\n        <p>\n          <a href=\"mailto:contact@mirconegri.com\">contact@mirconegri.com</a><br>\n          <a href=\"mailto:collab@mirconegri.com\">collab@mirconegri.com</a> ·\n          <a href=\"mailto:cv@mirconegri.com\">cv@mirconegri.com</a> ·\n          <a href=\"mailto:info@mirconegri.com\">info@mirconegri.com</a>\n        </p>\n        <p>\n          <a href=\"https://github.com/mirconegri\" target=\"_blank\" rel=\"noopener\">GitHub</a> ·\n          <a href=\"https://www.linkedin.com/in/mirco-negri-263810225\" target=\"_blank\" rel=\"noopener\">LinkedIn</a> ·\n          <a href=\"https://t.me/mirco_ne\" target=\"_blank\" rel=\"noopener\">Telegram</a>\n        </p>\n        <form id=\"contact-form\" novalidate>\n          <label>Name\n            <input type=\"text\" name=\"name\" required minlength=\"2\" maxlength=\"100\" autocomplete=\"name\">\n          </label>\n          <label>Email\n            <input type=\"email\" name=\"email\" required maxlength=\"254\" autocomplete=\"email\">\n          </label>\n          <label>Message\n            <textarea name=\"message\" required minlength=\"10\" maxlength=\"2000\" rows=\"5\"></textarea>\n          </label>\n          <label class=\"hp\" aria-hidden=\"true\">Website\n            <input type=\"text\" name=\"website\" tabindex=\"-1\" autocomplete=\"off\">\n          </label>\n          <label class=\"privacy\">\n            <input type=\"checkbox\" name=\"privacy\" required>\n            <span>I have read the <a href=\"privacy.html\" target=\"_blank\" rel=\"noopener\">privacy policy</a> and agree to be contacted back.</span>\n          </label>\n          <button type=\"submit\">Send message</button>\n          <p id=\"form-status\" role=\"status\" aria-live=\"polite\"></p>\n        </form>"), s9();
 					break;
+				case "map":
+					i9("\n        <h2>Map</h2>\n        <p class=\"stack\">The island from above</p>\n        <p>Every zone is a place on the island. Pick one and the camera flies there.</p>\n        <ul class=\"project-index\">\n          <li><a href=\"#identity\">Identity<span>scout camp</span></a></li>\n          <li><a href=\"#projects\">Projects<span>sixteen screens</span></a></li>\n          <li><a href=\"#lab\">Lab<span>greenhouse dome</span></a></li>\n          <li><a href=\"#archive\">Archive<span>giant books</span></a></li>\n          <li><a href=\"#contact\">Contact<span>mailbox and telescope</span></a></li>\n          <li><a href=\"#changelog\">Changelog<span>workshop register</span></a></li>\n        </ul>");
+					break;
+				case "changelog":
+					i9("\n        <h2>Changelog</h2>\n        <p class=\"stack\">Workshop register · site versions</p>\n        <ul>\n          <li><strong>Floating workshop</strong> — 29 December 2026, this island.\n            <a href=\"https://github.com/mirconegri/mirconegri.com/tree/floating-workshop-3d\" target=\"_blank\" rel=\"noopener\">branch floating-workshop-3d</a></li>\n          <li><strong>Signal Room</strong> — December 2026, the live site today: five channels, ASCII packets.\n            <a href=\"https://github.com/mirconegri/mirconegri.com/tree/ascii-rebuild\" target=\"_blank\" rel=\"noopener\">branch ascii-rebuild</a></li>\n          <li><strong>First version</strong> — the original site, preserved as it was.\n            <a href=\"https://github.com/mirconegri/mirconegri.com/tree/first-version\" target=\"_blank\" rel=\"noopener\">branch first-version</a></li>\n        </ul>\n        <p><small>Every version stays on its own branch; nothing is overwritten.</small></p>");
+					break;
 				case "index": i9(`
         <h2>Index</h2>
         <p class="stack">All sixteen projects</p>
@@ -50372,7 +50560,10 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
           ${i7.map((e) => `<li><a href="#projects/${e.id}">${o9(e.name)}<span>${o9(e.stack)}</span></a></li>`).join("")}
         </ul>`);
 			}
-		}(e), S();
+		}(e), S(), e === "map") {
+			v(new z(0, 27, 7.5), new z(0, 0, .4), 2.1);
+			return;
+		}
 		let t = y[e];
 		t?.focus && v(t.focus.pos, t.focus.target);
 	}, T = (e) => {
@@ -50449,7 +50640,7 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 	}), matchMedia("(prefers-reduced-motion: reduce)").matches || f.has("still") ? (i.position.copy(d9), E()) : (v(d9, f9, 3), setTimeout(E, 3200)), f.has("still") && (i.position.copy(d9), a.target.copy(f9));
 	let M = performance.now(), N = M, P = 0, F = 0, I = 0, ee = {
 		webgpuAvailable: e,
-		renderer: "WebGL2 (WebGPU probed, post chain is WebGL)",
+		renderer: `WebGL2, post ${u.mode}`,
 		fps: 0,
 		calls: 0,
 		triangles: 0
@@ -50462,4 +50653,6 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 		for (let e of Object.values(l)) e.update?.(t, r, h);
 		o.zone.update?.(t, r, h), a.update(), d.update(i), u.update(r, h), n.info.autoReset = !1, n.info.reset(), u.composer.render(), ee.fps = I, ee.calls = n.info.render.calls, ee.triangles = n.info.render.triangles;
 	});
-})();
+}().catch((e) => {
+	console.error(e), m9("WebGL could not start in this browser, so the 3D island cannot render. The sections and projects below still work.");
+});

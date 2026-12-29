@@ -72,7 +72,7 @@ export function buildArchive(): Zone {
   pageL.castShadow = pageR.castShadow = true;
   openBook.add(box(1.56, 0.06, 1.02, new THREE.MeshStandardMaterial({ color: 0x6e3b2e, roughness: 0.7 }), 0, -0.05, 0));
   openBook.add(pageL, pageR);
-  openBook.userData.action = "archive";
+  openBook.userData.action = "changelog"; // the open register book
   group.add(openBook);
   interactives.push(openBook);
 

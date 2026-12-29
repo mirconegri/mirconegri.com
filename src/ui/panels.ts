@@ -127,6 +127,34 @@ export function sectionPanel(section: string) {
         </form>`);
       wireContactForm();
       break;
+    case "map":
+      showPanel(`
+        <h2>Map</h2>
+        <p class="stack">The island from above</p>
+        <p>Every zone is a place on the island. Pick one and the camera flies there.</p>
+        <ul class="project-index">
+          <li><a href="#identity">Identity<span>scout camp</span></a></li>
+          <li><a href="#projects">Projects<span>sixteen screens</span></a></li>
+          <li><a href="#lab">Lab<span>greenhouse dome</span></a></li>
+          <li><a href="#archive">Archive<span>giant books</span></a></li>
+          <li><a href="#contact">Contact<span>mailbox and telescope</span></a></li>
+          <li><a href="#changelog">Changelog<span>workshop register</span></a></li>
+        </ul>`);
+      break;
+    case "changelog":
+      showPanel(`
+        <h2>Changelog</h2>
+        <p class="stack">Workshop register · site versions</p>
+        <ul>
+          <li><strong>Floating workshop</strong> — 29 December 2026, this island.
+            <a href="https://github.com/mirconegri/mirconegri.com/tree/floating-workshop-3d" target="_blank" rel="noopener">branch floating-workshop-3d</a></li>
+          <li><strong>Signal Room</strong> — December 2026, the live site today: five channels, ASCII packets.
+            <a href="https://github.com/mirconegri/mirconegri.com/tree/ascii-rebuild" target="_blank" rel="noopener">branch ascii-rebuild</a></li>
+          <li><strong>First version</strong> — the original site, preserved as it was.
+            <a href="https://github.com/mirconegri/mirconegri.com/tree/first-version" target="_blank" rel="noopener">branch first-version</a></li>
+        </ul>
+        <p><small>Every version stays on its own branch; nothing is overwritten.</small></p>`);
+      break;
     case "index":
       showPanel(`
         <h2>Index</h2>

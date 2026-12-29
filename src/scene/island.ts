@@ -117,8 +117,57 @@ export function buildIsland(): Zone {
   });
 
   group.add(contactDisc(2.6, 0, 1.6)); // bench contact AO
+
+  // Cartographic map board by the path: click flies top-down (#map).
+  const mapBoard = new THREE.Group();
+  mapBoard.position.set(3.1, 0, 4.9);
+  mapBoard.rotation.y = -0.5;
+  const mc = document.createElement("canvas");
+  mc.width = 512; mc.height = 384;
+  const mg = mc.getContext("2d")!;
+  mg.fillStyle = "#efe3c2"; mg.fillRect(0, 0, 512, 384);
+  mg.strokeStyle = "#8a5a33"; mg.lineWidth = 6; mg.strokeRect(14, 14, 484, 356);
+  mg.fillStyle = "#7fae5c";
+  mg.beginPath(); mg.ellipse(256, 200, 185, 128, 0, 0, Math.PI * 2); mg.fill();
+  mg.strokeStyle = "#5d8a46"; mg.lineWidth = 3; mg.stroke();
+  mg.strokeStyle = "#b9a888"; mg.lineWidth = 9; mg.setLineDash([16, 12]);
+  mg.beginPath(); mg.moveTo(256, 320); mg.quadraticCurveTo(220, 230, 256, 185);
+  mg.quadraticCurveTo(300, 140, 370, 120); mg.stroke(); mg.setLineDash([]);
+  const zones: [string, number, number][] = [
+    ["Identity", 128, 268], ["Projects", 256, 92], ["Lab", 118, 150],
+    ["Archive", 392, 205], ["Contact", 330, 292], ["Bench", 256, 200],
+  ];
+  mg.font = "600 25px Georgia, serif"; mg.textAlign = "center";
+  for (const [label, x, y] of zones) {
+    mg.fillStyle = "#b4552d";
+    mg.beginPath(); mg.arc(x, y - 8, 8, 0, Math.PI * 2); mg.fill();
+    mg.fillStyle = "#33452f";
+    mg.fillText(label, x, y + 24);
+  }
+  mg.fillStyle = "#33452f"; mg.font = "700 30px Georgia, serif";
+  mg.fillText("The island", 256, 52);
+  const mapTex = new THREE.CanvasTexture(mc);
+  mapTex.colorSpace = THREE.SRGBColorSpace;
+  mapTex.anisotropy = 16;
+  const board = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.95, 0.05),
+    [MAT.oak, MAT.oak, MAT.oak, MAT.oak,
+     new THREE.MeshStandardMaterial({ map: mapTex, roughness: 0.85 }), MAT.oak]);
+  board.position.y = 1.12;
+  board.rotation.x = -0.16;
+  board.castShadow = true;
+  mapBoard.add(board);
+  for (const x of [-0.5, 0.5]) {
+    const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.045, 1.25, 8), MAT.darkWood);
+    leg.position.set(x, 0.6, -0.06);
+    leg.castShadow = true;
+    mapBoard.add(leg);
+  }
+  mapBoard.userData.action = "map";
+  group.add(mapBoard);
+
   return {
     group,
+    interactives: [mapBoard],
     update: (_dt, t) => {
       // buoyancy: island rides slow air currents
       group.position.y = Math.sin(t * 0.16) * 0.32;

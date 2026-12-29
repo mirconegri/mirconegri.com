@@ -28,7 +28,12 @@ async function probeWebGPU(): Promise<boolean> {
   try {
     const gpu = (navigator as Navigator & { gpu?: { requestAdapter(): Promise<unknown> } }).gpu;
     if (!gpu) return false;
-    const adapter = await gpu.requestAdapter();
+    // Never let a hanging adapter probe block startup (seen on hardened
+    // Firefox builds): 800 ms budget, then render WebGL2 anyway.
+    const adapter = await Promise.race([
+      gpu.requestAdapter(),
+      new Promise<null>((r) => setTimeout(() => r(null), 800)),
+    ]);
     return !!adapter;
   } catch {
     return false;
@@ -37,7 +42,7 @@ async function probeWebGPU(): Promise<boolean> {
 
 const HOME_POS = new THREE.Vector3(11.2, 7.0, 16.8);
 const HOME_TARGET = new THREE.Vector3(0, 1.9, -0.6);
-const SECTIONS = ["identity", "projects", "lab", "archive", "contact", "index"] as const;
+const SECTIONS = ["identity", "projects", "lab", "archive", "contact", "index", "map", "changelog"] as const;
 
 async function start() {
   const webgpuAvailable = await probeWebGPU();
@@ -62,7 +67,7 @@ async function start() {
   controls.minDistance = 3.2;
   controls.maxDistance = 34;
   controls.maxPolarAngle = Math.PI * 0.52;
-  controls.minPolarAngle = Math.PI * 0.14;
+  controls.minPolarAngle = Math.PI * 0.05; // allows the top-down map view
   controls.enablePan = false;
 
   const rig = buildLights(scene, renderer);
@@ -88,6 +93,7 @@ async function start() {
   scene.add(islandGroup);
   const post = buildPost(renderer, scene, camera);
   const labels = new Labels(projects.screens);
+  labels.setOccluders([zones.vegetation!.group, zones.lab!.group]);
 
   // Time of day: ?t=morning|sunset|night or ?t=0..1, else morning.
   const params = new URLSearchParams(location.search);
@@ -129,6 +135,7 @@ async function start() {
   const zoneFocus: Record<string, Zone> = {
     identity: zones.camp!, projects: zones.projects!, lab: zones.lab!,
     archive: zones.archive!, contact: zones.contact!, index: zones.projects!,
+    changelog: zones.archive!,
   };
   let currentProject: string | null = null;
   let currentSection: string | null = null;
@@ -157,6 +164,10 @@ async function start() {
     labels.setFocused(null);
     sectionPanel(section);
     markNav();
+    if (section === "map") { // top-down cartographic view of the island
+      flyTo(new THREE.Vector3(0, 27, 7.5), new THREE.Vector3(0, 0, 0.4), 2.1);
+      return;
+    }
     const zone = zoneFocus[section];
     if (zone?.focus) flyTo(zone.focus.pos, zone.focus.target);
   };
@@ -265,7 +276,7 @@ async function start() {
   const startMs = performance.now();
   let lastMs = startMs;
   let fpsFrames = 0, fpsTime = 0, fps = 0;
-  const info = { webgpuAvailable, renderer: "WebGL2 (WebGPU probed, post chain is WebGL)", fps: 0, calls: 0, triangles: 0 };
+  const info = { webgpuAvailable, renderer: `WebGL2, post ${post.mode}`, fps: 0, calls: 0, triangles: 0 };
   (window as unknown as { __officina: typeof info }).__officina = info;
 
   renderer.setAnimationLoop(() => {
@@ -290,4 +301,20 @@ async function start() {
   });
 }
 
-void start();
+// Never a black screen: startup failure or a lost context shows a clear
+// message with working links instead of an empty canvas.
+function showFallback(reason: string) {
+  const el = document.getElementById("webgl-fallback");
+  if (!el) return;
+  el.hidden = false;
+  const detail = document.getElementById("webgl-fallback-detail");
+  if (detail) detail.textContent = reason;
+}
+document.getElementById("scene")?.addEventListener("webglcontextlost", (e) => {
+  e.preventDefault();
+  showFallback("The 3D context was lost. Reload the page; if it keeps happening, try another browser.");
+});
+start().catch((err) => {
+  console.error(err);
+  showFallback("WebGL could not start in this browser, so the 3D island cannot render. The sections and projects below still work.");
+});
