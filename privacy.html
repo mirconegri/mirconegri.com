@@ -48,7 +48,7 @@
   <header class="doc-head">
     <p class="doc-kicker" data-en="Legal" data-it="Note legali">Legal</p>
     <h1 class="doc-title">Privacy Policy</h1>
-    <p class="doc-date" data-en="Last updated: December 2026" data-it="Ultimo aggiornamento: dicembre 2026">Last updated: December 2026</p>
+    <p class="doc-date" data-en="Last updated: 30 December 2026" data-it="Ultimo aggiornamento: 30 dicembre 2026">Last updated: 30 December 2026</p>
   </header>
 
   <div class="doc-body">
@@ -79,9 +79,9 @@
     </p>
 
     <h2 data-it="3. Modulo di Contatto (Server Personale)" data-en="3. Contact Form (Self-Hosted Server)">3. Contact Form (Self-Hosted Server)</h2>
-    <p data-it="Il sito è un contenitore statico e non possiede un database proprietario. Il modulo di contatto non usa più servizi di terze parti: i dati vengono trasmessi al mio server personale e conservati lì, senza essere condivisi con altri servizi."
-       data-en="The site is a static container and does not have a proprietary database. The contact form no longer uses third-party services: data is sent to my personal server and stored there, without being shared with other services.">
-      The site is a static container and does not have a proprietary database. The contact form no longer uses third-party services: data is sent to my personal server and stored there, without being shared with other services.
+    <p data-it="Il sito è statico. Il modulo di contatto invia i dati a un backend self-hosted (my-form) che gira su Homedroid, il mio server personale: i messaggi sono salvati lì, non su un servizio SaaS. Per i messaggi genuini ricevo anche una notifica su Telegram con nome, email e testo, così posso rispondere dal telefono; i messaggi classificati come spam sono salvati e marcati, senza notifica."
+       data-en="The site is static. The contact form sends data to a self-hosted backend (my-form) running on Homedroid, my personal server: messages are stored there, not on a SaaS service. For genuine messages I also receive a Telegram notification with name, email and text, so I can reply from my phone; messages scored as spam are saved and marked, with no notification.">
+      The site is static. The contact form sends data to a self-hosted backend (my-form) running on Homedroid, my personal server: messages are stored there, not on a SaaS service. For genuine messages I also receive a Telegram notification with name, email and text, so I can reply from my phone; messages scored as spam are saved and marked, with no notification.
     </p>
     <p data-it="Quando clicchi su &quot;Invia&quot;, i dati che hai inserito vengono inviati al mio server personale, che li conserva solo per il tempo necessario a gestire la conversazione."
        data-en="When you click &quot;Send&quot;, the data you entered is sent to my personal server, which keeps it only as long as needed to handle the conversation.">
@@ -89,9 +89,9 @@
     </p>
 
     <h2 data-it="4. Conservazione dei Dati" data-en="4. Data retention">4. Data retention</h2>
-    <p data-it="I messaggi ricevuti (e i dati in essi contenuti) restano nella mia casella di posta personale per il tempo necessario a gestire la conversazione o ad adempiere a eventuali obblighi di legge. Esaurita la finalità del contatto, le email non più rilevanti vengono eliminate."
-       data-en="Received messages (and the data they contain) stay in my personal inbox for as long as needed to handle the conversation or meet legal obligations. Once the purpose of the contact is over, emails that are no longer relevant are deleted.">
-      Received messages (and the data they contain) stay in my personal inbox for as long as needed to handle the conversation or meet legal obligations. Once the purpose of the contact is over, emails that are no longer relevant are deleted.
+    <p data-it="I messaggi ricevuti restano salvati su Homedroid per il tempo necessario a gestire la conversazione o ad adempiere a eventuali obblighi di legge; la notifica Telegram resta nella mia chat privata con il bot. Esaurita la finalità, i messaggi non più rilevanti vengono eliminati. Puoi chiedere in qualsiasi momento la cancellazione dei tuoi dati scrivendo a contact@mirconegri.com: cancello il messaggio salvato e la relativa notifica."
+       data-en="Received messages stay stored on Homedroid for as long as needed to handle the conversation or meet legal obligations; the Telegram notification stays in my private chat with the bot. Once the purpose is over, messages that are no longer relevant are deleted. You can ask for deletion of your data at any time by writing to contact@mirconegri.com: I delete the stored message and its notification.">
+      Received messages stay stored on Homedroid for as long as needed to handle the conversation or meet legal obligations; the Telegram notification stays in my private chat with the bot. Once the purpose is over, messages that are no longer relevant are deleted. You can ask for deletion of your data at any time by writing to contact@mirconegri.com: I delete the stored message and its notification.
     </p>
 
     <h2 data-it="5. I tuoi Diritti (GDPR)" data-en="5. Your rights (GDPR)">5. Your rights (GDPR)</h2>
@@ -126,11 +126,20 @@
        data-en="The site is hosted and delivered via <strong>Cloudflare</strong>, which provides hosting, CDN, and attack protection services, technically processing your IP address solely to deliver the site securely and reliably. For more information, see <a class='link' href='https://www.cloudflare.com/privacypolicy/' target='_blank' rel='noopener'>Cloudflare's Privacy Policy</a>.">
       The site is hosted and delivered via <strong>Cloudflare</strong>, which provides hosting, CDN, and attack protection services, technically processing your IP address solely to deliver the site securely and reliably. For more information, see <a class="link" href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">Cloudflare's Privacy Policy</a>.
     </p>
+    <h2 data-it="7. Terze parti coinvolte (elenco completo)" data-en="7. Third parties involved (complete list)">7. Third parties involved (complete list)</h2>
+    <p data-it="Ogni servizio esterno che tocca dati di chi visita o scrive, aggiornato a ogni nuova integrazione:" data-en="Every external service that touches data of visitors or senders, updated at every new integration:">Every external service that touches data of visitors or senders, updated at every new integration:</p>
+    <ul class="doc-list">
+      <li data-it="<strong>Homedroid</strong> (server personale di Mirco Negri): riceve e conserva i messaggi del modulo di contatto. Non è una terza parte." data-en="<strong>Homedroid</strong> (Mirco Negri's personal server): receives and stores contact-form messages. Not a third party."><strong>Homedroid</strong> (Mirco Negri's personal server): receives and stores contact-form messages. Not a third party.</li>
+      <li data-it="<strong>Telegram</strong>: riceve la notifica dei messaggi genuini (nome, email, testo) nella chat privata del bot. Non riceve dati di chi visita soltanto il sito." data-en="<strong>Telegram</strong>: receives the notification of genuine messages (name, email, text) in the bot's private chat. It receives no data from people who only visit the site."><strong>Telegram</strong>: receives the notification of genuine messages (name, email, text) in the bot's private chat. It receives no data from people who only visit the site.</li>
+      <li data-it="<strong>Cloudflare</strong>: hosting, CDN, tunnel verso Homedroid e instradamento email; elabora tecnicamente l'indirizzo IP per erogare il sito e proteggerlo." data-en="<strong>Cloudflare</strong>: hosting, CDN, tunnel to Homedroid and email routing; technically processes the IP address to deliver and protect the site."><strong>Cloudflare</strong>: hosting, CDN, tunnel to Homedroid and email routing; technically processes the IP address to deliver and protect the site.</li>
+      <li data-it="<strong>Nessun analytics, nessun tracker, nessun font o embed di terzi</strong> su mirconegri.com: carattere e codice sono ospitati sul dominio. I siti vetrina dei singoli progetti dichiarano le proprie terze parti nel footer di ciascun sito." data-en="<strong>No analytics, no trackers, no third-party fonts or embeds</strong> on mirconegri.com: typeface and code are hosted on the domain. Each project showcase site declares its own third parties in its footer."><strong>No analytics, no trackers, no third-party fonts or embeds</strong> on mirconegri.com: typeface and code are hosted on the domain. Each project showcase site declares its own third parties in its footer.</li>
+    </ul>
   </div>
 </main>
 
 <footer class="doc-foot">
   <p>&copy; 2026 Mirco Negri</p>
+  <a class="link" href="accessibility.html" data-en="accessibility" data-it="accessibilità">accessibility</a>
   <a class="link" href="index.html#room" data-en="back to the site" data-it="torna al sito">back to the site</a>
 </footer>
 
