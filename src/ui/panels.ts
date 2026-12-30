@@ -102,7 +102,7 @@ export function sectionPanel(section: string) {
         </p>
         <p>
           <a href="https://github.com/mirconegri" target="_blank" rel="noopener">GitHub</a> ·
-          <a href="https://www.linkedin.com/in/mirco-negri-263810225" target="_blank" rel="noopener">LinkedIn</a> ·
+          <a href="https://www.linkedin.com/in/mirconegri" target="_blank" rel="noopener">LinkedIn</a> ·
           <a href="https://t.me/mirco_ne" target="_blank" rel="noopener">Telegram</a>
         </p>
         <form id="contact-form" novalidate>

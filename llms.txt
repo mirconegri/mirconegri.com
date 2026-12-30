@@ -1,0 +1,36 @@
+# Mirco Negri
+
+> Mirco Negri is a second-year BSc Computer Science student at the University of Trento, in Trento, Italy. He builds small tools that run on his own hardware: Android apps, Telegram bots, desktop utilities and self-hosted web services. mirconegri.com presents his projects as a floating workshop island in 3D; each project also has its own site and open-source repository.
+
+## Pages
+
+- [Home](https://mirconegri.com/): identity, projects, lab, archive and contact form.
+- [Privacy policy](https://mirconegri.com/privacy.html): contact-form data, retention, deletion and third parties.
+- [LifeOS privacy policy](https://mirconegri.com/lifeos-privacy.html): what the LifeOS Android app stores on-device.
+- [Accessibility](https://mirconegri.com/accessibility.html): accessibility commitment, known limits, barrier reporting.
+- [CV (PDF)](https://mirconegri.com/assets/CV_Mirco_Negri.pdf)
+
+## Projects
+
+- [LifeOS](https://lifeosapp.mirconegri.com): Offline Android app for exams, money, tasks and notes. Stack: React Native, Expo. Source: https://github.com/mirconegri/LifeOsApp
+- [TEPO](https://t-e-p-o.github.io/challenge-video/): Picks energy-saving works within a budget, for the Comune di Trento. Team project for Software Engineering. Stack: Java, React. Source: https://github.com/T-E-P-O/
+- [my-form](https://my-form.mirconegri.com): A self-hosted contact-form backend: anti-spam scoring and a Telegram inbox you can answer from your phone. It runs this site's contact form. Stack: Node.js, Docker. Source: https://github.com/mirconegri/my-form
+- [Receipt Scanner](https://receipt-scanner.mirconegri.com): Reads paper receipts on the phone with on-device OCR. No cloud, no account. Stack: React Native, ML Kit. Source: https://github.com/mirconegri/receipt-scanner
+- [DesktopQualityInspector](https://desktopqualityinspector.mirconegri.com): Watches a camera feed and boxes a mechanical part when it changes state, like an open or closed lever. Stack: Python, YOLO, OpenCV. Source: https://github.com/mirconegri/DesktopQualityInspector
+- [LaundryBot](https://laundrybot.mirconegri.com): Telegram bot to book the laundry machines in a student residence. Stack: Python. Source: https://github.com/mirconegri/LaundryBot
+- [PomodoroGravityCube](https://pomodorogravitycube.mirconegri.com): Pomodoro timer in a wooden cube. Flip it onto a face to start 5, 15, 25 or 45 minutes. Stack: C++, Arduino. Source: https://github.com/mirconegri/PomodoroGravityCube
+- [OpenRouter Widget](https://openrouter-widget.mirconegri.com): Model prices and usage on the Android home screen. Stack: Kotlin. Source: https://github.com/mirconegri/openrouter-widget
+- [Quant-Tech-Rotator](https://quant-tech-rotator.mirconegri.com): Monthly momentum strategy on 10 US tech stocks, run on Alpaca paper trading. Stack: Python. Source: https://github.com/mirconegri/Quant-Tech-Rotator
+- [CarnivalVisualEffects](https://carnivalvisualeffects.mirconegri.com): Visuals in the browser that react to music. Made for a dorm Carnival DJ set. Stack: JavaScript, Canvas. Source: https://github.com/mirconegri/CarnivalVisualEffects
+- [ScoutMealPlanner](https://scoutmealplanner.mirconegri.com): Plans a camp menu and the shopping list. Stack: Python. Source: https://github.com/mirconegri/ScoutMealPlanner
+- [MovieRecommender](https://movierecommender.mirconegri.com): Desktop app that recommends films from TMDb data. Stack: Python, Tkinter. Source: https://github.com/mirconegri/MovieRecommender
+- [PdfMerger](https://pdfmerger.mirconegri.com): Merges the PDFs in a folder into one file, sorted by name or date. Stack: C++, Ghostscript. Source: https://github.com/mirconegri/PdfMerger
+- [QrGenerator](https://qrgenerator.mirconegri.com): Makes QR codes from the terminal. Stack: Python. Source: https://github.com/mirconegri/QrGenerator
+- [University](https://university.mirconegri.com): Notes and projects from my courses, mostly in LaTeX. Stack: LaTeX. Source: https://github.com/mirconegri/University
+- [mirconegri.com](https://mirconegri.com): This website: a floating workshop island in 3D, with every project as a screen in the scene. Stack: TypeScript, Three.js. Source: https://github.com/mirconegri/mirconegri.com
+
+## Contact
+
+- Email: info@mirconegri.com
+- GitHub: https://github.com/mirconegri
+- LinkedIn: https://www.linkedin.com/in/mirconegri
