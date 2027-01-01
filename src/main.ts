@@ -14,6 +14,7 @@ import { buildContact } from "./scene/contact";
 import { buildWater, waterUniforms } from "./scene/water";
 import { buildParticles } from "./scene/particles";
 import { buildPost } from "./scene/post";
+import { prepareBatch } from "./scene/batch";
 import type { Zone } from "./scene/materials";
 import { hidePanel, projectPanel, sectionPanel } from "./ui/panels";
 import { Labels } from "./ui/labels";
@@ -52,6 +53,7 @@ async function start() {
   renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.5 : 2));
   renderer.setSize(innerWidth, innerHeight);
   renderer.shadowMap.enabled = true;
+  renderer.shadowMap.autoUpdate = false; // refreshed every third frame in the loop
   renderer.shadowMap.type = THREE.PCFShadowMap; // soft shadows (PCFSoft removed in three r188; radius set on the sun)
   renderer.toneMapping = THREE.ACESFilmicToneMapping; // ACES filmic
   renderer.toneMappingExposure = 1.0;
@@ -282,8 +284,11 @@ async function start() {
 
   const startMs = performance.now();
   let lastMs = startMs;
-  let fpsFrames = 0, fpsTime = 0, fps = 0;
-  const info = { webgpuAvailable, renderer: `WebGL2, post ${post.mode}`, fps: 0, calls: 0, triangles: 0 };
+  let fpsFrames = 0, fpsTime = 0, fps = 0, frame = 0;
+  const info = { webgpuAvailable, renderer: `WebGL2, post ${post.mode}`, fps: 0, calls: 0, triangles: 0, batch: "pending" };
+  // Static batching once animated objects have revealed themselves by moving.
+  const runBatch = prepareBatch(zones, islandGroup);
+  setTimeout(() => { info.batch = runBatch(); }, 1400);
   (window as unknown as { __officina: typeof info }).__officina = info;
 
   renderer.setAnimationLoop(() => {
@@ -298,6 +303,9 @@ async function start() {
     controls.update();
     labels.update(camera);
     post.update(t, day);
+    // Sun/fire positions and the island bob move slowly; shadow maps at a
+    // third of the frame rate are indistinguishable and save two passes.
+    if (frame++ % 3 === 0) renderer.shadowMap.needsUpdate = true;
     renderer.info.autoReset = false;
     renderer.info.reset();
     post.composer.render();

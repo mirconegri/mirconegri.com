@@ -70,6 +70,14 @@ export function buildWater(): Zone {
     textureHeight: 1024,
     color: 0x6f96a6,
   });
+  // Planar reflection at a third of the frame rate: the basin is small and
+  // the surface shader animates over it, so nobody sees the cadence, but
+  // the reflection pass re-renders the whole scene.
+  const renderReflection = reflector.onBeforeRender.bind(reflector);
+  let reflectionTick = 1; // offset from the shadow refresh frame
+  reflector.onBeforeRender = (...args: Parameters<typeof renderReflection>) => {
+    if (reflectionTick++ % 3 === 0) renderReflection(...args);
+  };
   reflector.rotation.x = -Math.PI / 2;
   reflector.position.y = 0.1;
   basin.add(reflector);

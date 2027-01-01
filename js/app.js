@@ -15205,12 +15205,13 @@ function u5(e, t, n = {}) {
 		side: 2,
 		...n
 	});
-	return r.onBeforeCompile = (e) => {
+	return r.userData.sssGlow = t, r.onBeforeCompile = (e) => {
 		e.uniforms.uSssColor = { value: new J(t) }, e.fragmentShader = e.fragmentShader.replace("#include <common>", "#include <common>\nuniform vec3 uSssColor;").replace("#include <opaque_fragment>", "\n        // wrap/backlight SSS approximation\n        vec3 V = normalize(vViewPosition);\n        float back = pow(clamp(dot(normalize(normal), -V) * 0.5 + 0.5, 0.0, 1.0), 2.0);\n        outgoingLight += uSssColor * back * 0.35;\n        #include <opaque_fragment>");
 	}, r;
 }
 var d5 = { value: 0 };
 function f5(e, t = 0xffb37a) {
+	e.userData.rim = t;
 	let n = e.onBeforeCompile;
 	return e.onBeforeCompile = (e, r) => {
 		n?.(e, r), e.uniforms.uRim = d5, e.uniforms.uRimColor = { value: new J(t) }, e.fragmentShader = e.fragmentShader.replace("#include <common>", "#include <common>\nuniform float uRim; uniform vec3 uRimColor;").replace("#include <opaque_fragment>", "\n        float fres = pow(1.0 - clamp(dot(normalize(normal), normalize(vViewPosition)), 0.0, 1.0), 3.0);\n        outgoingLight += uRimColor * fres * uRim;\n        #include <opaque_fragment>");
@@ -48841,22 +48842,171 @@ t9 = class extends f7 {
 	dispose() {
 		this.material.dispose(), this._fsQuad.dispose();
 	}
-}, 
-// src/ui/panels.ts
-n9 = () => document.getElementById("panel"), r9 = () => document.getElementById("panel-body");
+};
+// node_modules/three/examples/jsm/utils/BufferGeometryUtils.js
+function n9(e, t = !1) {
+	let n = e[0].index !== null, r = new Set(Object.keys(e[0].attributes)), i = new Set(Object.keys(e[0].morphAttributes)), a = {}, o = {}, s = e[0].morphTargetsRelative, c = new Er();
+	c.morphTargetsRelative = s;
+	let l = 0;
+	for (let u = 0; u < e.length; ++u) {
+		let d = e[u], f = 0, p = 0;
+		if (n !== (d.index !== null)) return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + u + ". All geometries must have compatible attributes; make sure index attribute exists among all geometries, or in none of them."), null;
+		for (let e in d.attributes) {
+			if (!r.has(e)) return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + u + ". All geometries must have compatible attributes; make sure \"" + e + "\" attribute exists among all geometries, or in none of them."), null;
+			a[e] === void 0 && (a[e] = []), a[e].push(d.attributes[e]), f++;
+		}
+		if (f !== r.size) return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + u + ". Make sure all geometries have the same number of attributes."), null;
+		if (s !== d.morphTargetsRelative) return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + u + ". .morphTargetsRelative must be consistent throughout all geometries."), null;
+		for (let t in d.morphAttributes) {
+			if (!i.has(t)) return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + u + ".  .morphAttributes must be consistent throughout all geometries."), null;
+			if (d.morphAttributes[t].length !== e[0].morphAttributes[t].length) return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + u + ". All geometries must have the same number of morph targets for the \"" + t + "\" morph attribute."), null;
+			o[t] === void 0 && (o[t] = []), o[t].push(d.morphAttributes[t]), p++;
+		}
+		if (p !== i.size) return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + u + ". Make sure all geometries have the same number of morph attributes."), null;
+		if (t) {
+			let e;
+			if (n) e = d.index.count;
+			else if (d.attributes.position !== void 0) e = d.attributes.position.count;
+			else return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed with geometry at index " + u + ". The geometry must have either an index or a position attribute"), null;
+			c.addGroup(l, e, u), l += e;
+		}
+	}
+	if (n) {
+		let t = 0, n = [];
+		for (let r = 0; r < e.length; ++r) {
+			let i = e[r].index;
+			for (let e = 0; e < i.count; ++e) n.push(i.getX(e) + t);
+			t += e[r].attributes.position.count;
+		}
+		c.setIndex(n);
+	}
+	for (let e in a) {
+		let t = r9(a[e]);
+		if (!t) return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the " + e + " attribute."), null;
+		c.setAttribute(e, t);
+	}
+	for (let e in o) {
+		let t = o[e][0].length;
+		if (t !== 0) {
+			c.morphAttributes = c.morphAttributes || {}, c.morphAttributes[e] = [];
+			for (let n = 0; n < t; ++n) {
+				let t = [];
+				for (let r = 0; r < o[e].length; ++r) t.push(o[e][r][n]);
+				let r = r9(t);
+				if (!r) return console.error("THREE.BufferGeometryUtils: .mergeGeometries() failed while trying to merge the " + e + " morphAttribute."), null;
+				c.morphAttributes[e].push(r);
+			}
+		}
+	}
+	return c;
+}
+function r9(e) {
+	let t, n, r, i = -1, a = 0;
+	for (let s = 0; s < e.length; ++s) {
+		let c = e[s];
+		if (t === void 0 && (t = c.array.constructor), t !== c.array.constructor) return console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.array must be of consistent array types across matching attributes."), null;
+		if (n === void 0 && (n = c.itemSize), n !== c.itemSize) return console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.itemSize must be consistent across matching attributes."), null;
+		if (r === void 0 && (r = c.normalized), r !== c.normalized) return console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.normalized must be consistent across matching attributes."), null;
+		let l = c.isInterleavedBufferAttribute ? o : c.gpuType;
+		if (i === -1 && (i = l), i !== l) return console.error("THREE.BufferGeometryUtils: .mergeAttributes() failed. BufferAttribute.gpuType must be consistent across matching attributes."), null;
+		a += c.count * n;
+	}
+	let s = new t(a), c = new lr(s, n, r), l = 0;
+	for (let t = 0; t < e.length; ++t) {
+		let r = e[t];
+		if (r.isInterleavedBufferAttribute) {
+			let e = l / n;
+			for (let t = 0, i = r.count; t < i; t++) for (let i = 0; i < n; i++) {
+				let n = r.getComponent(t, i);
+				c.setComponent(t + e, i, n);
+			}
+		} else s.set(r.array, l);
+		l += r.count * n;
+	}
+	return i !== void 0 && (c.gpuType = i), c;
+}
+new Int32Array((/* @__PURE__ */ new Float64Array(1)).buffer);
+// src/scene/batch.ts
 function i9(e) {
-	r9().innerHTML = e, n9().hidden = !1;
+	let t = e.geometry.attributes.position;
+	if (!t) return 0;
+	let n = 0, r = Math.max(1, Math.floor(t.count / 24));
+	for (let e = 0; e < t.count; e += r) n += t.getX(e) + t.getY(e) * 1.7 + t.getZ(e) * 2.3;
+	return n;
 }
-function a9() {
-	n9().hidden = !0, r9().innerHTML = "";
+function a9(e, t) {
+	return e.updateWorldMatrix(!0, !1), t.updateWorldMatrix(!0, !1), new xe().copy(e.matrixWorld).invert().multiply(t.matrixWorld);
 }
-var o9 = (e) => e.replace(/[&<>"]/g, (e) => ({
+function o9(e, t) {
+	let n = e.parent;
+	for (; n;) {
+		if (n.userData.projectId || n.userData.action) return n;
+		n = n.parent;
+	}
+	return t;
+}
+function s9(e) {
+	if (e.isShaderMaterial) return null;
+	if (e.onBeforeCompile.toString().length > 40) return e.userData.sssGlow === void 0 ? `mat:${e.uuid}` : `sss:${e.userData.sssGlow}:${e.roughness}:${e.side}:${e.userData.rim ?? ""}`;
+	if (e.emissive && e.emissive.getHex() !== 0) return null;
+	let t = !!(e.map || e.normalMap || e.roughnessMap);
+	if (e.transparent) return e.type === "MeshBasicMaterial" && e.map && !e.depthWrite ? `disc:${e.map.uuid}` : null;
+	if (t) return `mat:${e.uuid}`;
+	if (e.type === "MeshStandardMaterial" || e.type === "MeshBasicMaterial") {
+		let t = Math.round((e.roughness ?? 1) * 4) / 4, n = (e.metalness ?? 0) < .3 ? 0 : (e.metalness ?? 0) > .6 ? .85 : e.metalness;
+		return [
+			"plain",
+			e.type,
+			t,
+			n,
+			+!!e.flatShading,
+			e.side,
+			e.opacity
+		].join(":");
+	}
+	return null;
+}
+function c9(e, t, n) {
+	let r = e.geometry.clone();
+	r.applyMatrix4(t), r.index && (r = r.toNonIndexed());
+	for (let e of Object.keys(r.attributes)) [
+		"position",
+		"normal",
+		"uv",
+		"color"
+	].includes(e) || r.deleteAttribute(e);
+	let i = r.attributes.position.count;
+	r.attributes.normal || r.computeVertexNormals(), r.attributes.uv || r.setAttribute("uv", new lr(new Float32Array(i * 2), 2));
+	let a = e.material;
+	if (n || a.vertexColors) {
+		let e = new Float32Array(i * 3), t = n && a.color ? a.color : new J(1, 1, 1), o = r.attributes.color;
+		for (let n = 0; n < i; n++) e[n * 3] = t.r * (o ? o.getX(n) : 1), e[n * 3 + 1] = t.g * (o ? o.getY(n) : 1), e[n * 3 + 2] = t.b * (o ? o.getZ(n) : 1);
+		r.setAttribute("color", new lr(e, 3));
+	} else r.attributes.color && r.deleteAttribute("color");
+	if (t.determinant() < 0) for (let e of Object.keys(r.attributes)) {
+		let t = r.attributes[e], n = t.itemSize;
+		for (let e = 0; e < i; e += 3) for (let r = 0; r < n; r++) {
+			let i = (e + 1) * n + r, a = (e + 2) * n + r, o = t.array[i];
+			t.array[i] = t.array[a], t.array[a] = o;
+		}
+	}
+	return r;
+}
+// src/ui/panels.ts
+var l9 = () => document.getElementById("panel"), u9 = () => document.getElementById("panel-body");
+function d9(e) {
+	u9().innerHTML = e, l9().hidden = !1;
+}
+function f9() {
+	l9().hidden = !0, u9().innerHTML = "";
+}
+var p9 = (e) => e.replace(/[&<>"]/g, (e) => ({
 	"&": "&amp;",
 	"<": "&lt;",
 	">": "&gt;",
 	"\"": "&quot;"
 })[e]);
-function s9() {
+function m9() {
 	let e = document.getElementById("contact-form");
 	e && e.addEventListener("submit", async (t) => {
 		t.preventDefault();
@@ -48890,7 +49040,7 @@ function s9() {
 	});
 }
 // src/ui/labels.ts
-var c9 = class {
+var h9 = class {
 	screens;
 	ray = new bd();
 	occluders = [];
@@ -48930,11 +49080,11 @@ var c9 = class {
 	}
 };
 // src/ui/slider.ts
-function l9(e) {
+function g9(e) {
 	return e < .12 ? "sunrise" : e < .42 ? "morning" : e < .62 ? "midday" : e < .72 ? "afternoon" : e < .82 ? "sunset" : e < .92 ? "dusk" : "night";
 }
 // src/main.ts
-async function u9() {
+async function _9() {
 	try {
 		let e = navigator.gpu;
 		return e ? !!await Promise.race([e.requestAdapter(), new Promise((e) => setTimeout(() => e(null), 800))]) : !1;
@@ -48942,7 +49092,7 @@ async function u9() {
 		return !1;
 	}
 }
-var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
+var v9 = new z(11.2, 7, 16.8), y9 = new z(0, 1.9, -.6), b9 = [
 	"identity",
 	"projects",
 	"lab",
@@ -48952,7 +49102,7 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 	"map",
 	"changelog"
 ];
-function m9(e) {
+function x9(e) {
 	let t = document.getElementById("webgl-fallback");
 	if (!t) return;
 	for (let e of [
@@ -48970,18 +49120,18 @@ function m9(e) {
 	n && (n.textContent = e);
 }
 document.getElementById("scene")?.addEventListener("webglcontextlost", (e) => {
-	e.preventDefault(), m9("The 3D context was lost. Reload the page; if it keeps happening, try another browser.");
+	e.preventDefault(), x9("The 3D context was lost. Reload the page; if it keeps happening, try another browser.");
 }), async function() {
-	let e = await u9(), t = document.getElementById("scene"), n = new w_({
+	let e = await _9(), t = document.getElementById("scene"), n = new w_({
 		canvas: t,
 		antialias: !0,
 		powerPreference: "high-performance"
 	}), r = matchMedia("(pointer: coarse)").matches || innerWidth < 760;
-	n.setPixelRatio(Math.min(devicePixelRatio, r ? 1.5 : 2)), n.setSize(innerWidth, innerHeight), n.shadowMap.enabled = !0, n.shadowMap.type = 1, n.toneMapping = 4, n.toneMappingExposure = 1, n.outputColorSpace = p;
+	n.setPixelRatio(Math.min(devicePixelRatio, r ? 1.5 : 2)), n.setSize(innerWidth, innerHeight), n.shadowMap.enabled = !0, n.shadowMap.autoUpdate = !1, n.shadowMap.type = 1, n.toneMapping = 4, n.toneMappingExposure = 1, n.outputColorSpace = p;
 	let i = new tn(), a = new Cu(46, innerWidth / innerHeight, .1, 500);
-	a.position.copy(d9).multiplyScalar(1.65).add(new z(0, 5, 0));
+	a.position.copy(v9).multiplyScalar(1.65).add(new z(0, 5, 0));
 	let o = new c1(a, t);
-	o.target.copy(f9), o.enableDamping = !0, o.dampingFactor = .06, o.minDistance = 3.2, o.maxDistance = 34, o.maxPolarAngle = Math.PI * .52, o.minPolarAngle = Math.PI * .05, o.enablePan = !1;
+	o.target.copy(y9), o.enableDamping = !0, o.dampingFactor = .06, o.minDistance = 3.2, o.maxDistance = 34, o.maxPolarAngle = Math.PI * .52, o.minPolarAngle = Math.PI * .05, o.enablePan = !1;
 	let c = function(e, t) {
 		w5.init();
 		let n = new q(), r = new du(0xbcd9ee, 6126154, .85);
@@ -50313,19 +50463,21 @@ document.getElementById("scene")?.addEventListener("webglcontextlost", (e) => {
 				textureWidth: 1024,
 				textureHeight: 1024,
 				color: 7313062
-			});
-			i.rotation.x = -Math.PI / 2, i.position.y = .1, n.add(i);
-			let a = new Y(new go(1.52, 64), new al({
+			}), a = i.onBeforeRender.bind(i), o = 1;
+			i.onBeforeRender = (...e) => {
+				o++ % 3 == 0 && a(...e);
+			}, i.rotation.x = -Math.PI / 2, i.position.y = .1, n.add(i);
+			let s = new Y(new go(1.52, 64), new al({
 				transparent: !0,
 				depthWrite: !1,
 				uniforms: c7,
 				vertexShader: "\n        uniform float uTime;\n        varying vec3 vPos; varying float vFoam; varying vec3 vNormalW; varying vec3 vWorld;\n        // Gerstner wave sum (3 waves) with analytic jacobian for foam\n        vec3 gerstner(vec2 p, vec2 dir, float steep, float len, float speed, inout float jac) {\n          float k = 6.28318 / len;\n          float f = k * (dot(dir, p) - speed * uTime);\n          float a = steep / k;\n          jac += steep * k * a * sin(f) * 0.5;\n          return vec3(dir.x * a * cos(f), a * sin(f), dir.y * a * cos(f));\n        }\n        void main() {\n          vec3 pos = position;\n          float jac = 0.0;\n          pos += gerstner(pos.xy, normalize(vec2(1.0, 0.35)), 0.16, 1.15, 0.55, jac);\n          pos += gerstner(pos.xy, normalize(vec2(-0.6, 1.0)), 0.11, 0.62, 0.8, jac);\n          pos += gerstner(pos.xy, normalize(vec2(0.2, -1.0)), 0.07, 0.34, 1.15, jac);\n          vFoam = clamp(jac * 2.4 - 0.32, 0.0, 1.0); // jacobian foam on compressing crests\n          vPos = pos;\n          vNormalW = normalize(normalMatrix * vec3(jac * 0.6, 1.0, jac * 0.4));\n          vWorld = (modelMatrix * vec4(pos, 1.0)).xyz;\n          gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);\n        }",
 				fragmentShader: "\n        uniform float uTime, uNight; uniform vec3 uSunDir;\n        varying vec3 vPos; varying float vFoam; varying vec3 vNormalW; varying vec3 vWorld;\n        float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }\n        float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);\n          return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }\n        void main() {\n          float r = length(vPos.xy) / 1.52;\n          // depth absorption: centre deep teal, edges pale\n          vec3 shallow = vec3(0.62, 0.82, 0.84);\n          vec3 deep = vec3(0.05, 0.32, 0.42);\n          vec3 col = mix(deep, shallow, pow(r, 1.6));\n          // impact foam ring where the waterfall lands (offset toward the fall)\n          float impact = smoothstep(0.55, 0.0, length(vPos.xy - vec2(-0.55, 0.75)));\n          float foamN = noise(vPos.xy * 14.0 + uTime * 1.4) * noise(vPos.xy * 26.0 - uTime * 2.1);\n          float foam = clamp(vFoam + impact * smoothstep(0.18, 0.5, foamN + impact * 0.35), 0.0, 1.0);\n          col = mix(col, vec3(0.97, 0.99, 0.98), foam * 0.9);\n          // sun glint\n          vec3 viewDir = normalize(cameraPosition - vWorld);\n          float spec = pow(max(dot(reflect(-normalize(uSunDir), normalize(vNormalW)), viewDir), 0.0), 90.0);\n          col += vec3(1.0, 0.92, 0.78) * spec * 0.9;\n          col *= 1.0 - uNight * 0.62;\n          gl_FragColor = vec4(col, 0.85 + foam * 0.14);\n        }"
 			}));
-			a.rotation.x = -Math.PI / 2, a.position.y = .16, a.renderOrder = 4, n.add(a), e.add(n), e.add(g5(1.9, t.x, t.z));
-			let o = new Y(new bo(.85, 1), $.stone);
-			o.position.set(2.55, 1.62, 9.75), o.scale.set(.92, .58, .8), o.castShadow = o.receiveShadow = !0, e.add(o);
-			let s = new Y(new xc(.72, 1.95, 1, 24), new al({
+			s.rotation.x = -Math.PI / 2, s.position.y = .16, s.renderOrder = 4, n.add(s), e.add(n), e.add(g5(1.9, t.x, t.z));
+			let c = new Y(new bo(.85, 1), $.stone);
+			c.position.set(2.55, 1.62, 9.75), c.scale.set(.92, .58, .8), c.castShadow = c.receiveShadow = !0, e.add(c);
+			let l = new Y(new xc(.72, 1.95, 1, 24), new al({
 				transparent: !0,
 				depthWrite: !1,
 				side: 2,
@@ -50333,15 +50485,15 @@ document.getElementById("scene")?.addEventListener("webglcontextlost", (e) => {
 				vertexShader: "varying vec2 vUv; void main(){ vUv = uv;\n        vec3 p = position; p.z += sin(uv.y * 3.14159) * 0.22;\n        gl_Position = projectionMatrix * modelViewMatrix * vec4(p, 1.0); }",
 				fragmentShader: "\n        uniform float uTime, uNight; varying vec2 vUv;\n        float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }\n        float noise(vec2 p){ vec2 i=floor(p), f=fract(p); f=f*f*(3.0-2.0*f);\n          return mix(mix(hash(i),hash(i+vec2(1,0)),f.x), mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x), f.y); }\n        void main(){\n          float streaks = noise(vec2(vUv.x * 22.0, vUv.y * 3.0 + uTime * 2.6));\n          float body = noise(vec2(vUv.x * 7.0, vUv.y * 2.0 + uTime * 1.7));\n          float edge = smoothstep(0.0, 0.22, vUv.x) * smoothstep(1.0, 0.78, vUv.x);\n          float alpha = edge * (0.34 + streaks * 0.4 + body * 0.3);\n          vec3 col = mix(vec3(0.55, 0.78, 0.85), vec3(0.97, 0.99, 0.98), streaks);\n          col *= 1.0 - uNight * 0.6;\n          gl_FragColor = vec4(col, alpha);\n        }"
 			}));
-			s.position.set(2.85, 1.05, 9.35), s.rotation.y = .5, s.renderOrder = 5, e.add(s);
-			let c = new Y(new xc(.5, 2.4), new X({
+			l.position.set(2.85, 1.05, 9.35), l.rotation.y = .5, l.renderOrder = 5, e.add(l);
+			let u = new Y(new xc(.5, 2.4), new X({
 				color: 5083043,
 				roughness: .12,
 				metalness: .1,
 				transparent: !0,
 				opacity: .85
 			}));
-			return c.rotation.x = -Math.PI / 2, c.rotation.z = .5, c.position.set(4.6, .05, 9.9), c.receiveShadow = !0, e.add(c), {
+			return u.rotation.x = -Math.PI / 2, u.rotation.z = .5, u.position.set(4.6, .05, 9.9), u.receiveShadow = !0, e.add(u), {
 				group: e,
 				update: (e, t, n) => {
 					c7.uTime.value = t, c7.uNight.value = Math.max(0, (n - .82) / .18);
@@ -50483,7 +50635,7 @@ document.getElementById("scene")?.addEventListener("webglcontextlost", (e) => {
 				m.uniforms.uTime.value = e, m.uniforms.uNight.value = Math.max(0, (t - .82) / .18), p.strength = (l ? .26 : .18) + Math.max(0, t - .68) * (l ? .75 : .45);
 			}
 		};
-	})(n, i, a), f = new c9(l.screens);
+	})(n, i, a), f = new h9(l.screens);
 	f.setOccluders([u.vegetation.group, u.lab.group]);
 	let m = new URLSearchParams(location.search), h = m.get("t"), g = .3;
 	h === "sunset" ? g = .76 : h === "night" ? g = .97 : h === "morning" ? g = .3 : h && !Number.isNaN(Number(h)) && (g = L.clamp(Number(h), 0, 1));
@@ -50492,11 +50644,11 @@ document.getElementById("scene")?.addEventListener("webglcontextlost", (e) => {
 	};
 	(function(e, t) {
 		let n = document.getElementById("time-slider"), r = document.getElementById("time-label");
-		return n.value = String(Math.round(e * 1e3)), r.textContent = l9(e), n.addEventListener("input", () => {
+		return n.value = String(Math.round(e * 1e3)), r.textContent = g9(e), n.addEventListener("input", () => {
 			let e = Number(n.value) / 1e3;
-			r.textContent = l9(e), t(e);
+			r.textContent = g9(e), t(e);
 		}), (e) => {
-			n.value = String(Math.round(e * 1e3)), r.textContent = l9(e);
+			n.value = String(Math.round(e * 1e3)), r.textContent = g9(e);
 		};
 	})(g, _), _(g);
 	let v = !1, y = matchMedia("(prefers-reduced-motion: reduce)").matches, b = (e, t, n = 1.9) => {
@@ -50542,36 +50694,36 @@ document.getElementById("scene")?.addEventListener("webglcontextlost", (e) => {
 			e.getAttribute("href")?.slice(1) === C ? e.setAttribute("aria-current", "page") : e.removeAttribute("aria-current");
 		});
 	}, T = (e = !0) => {
-		S = null, C = null, f.setFocused(null), a9(), w(), b(d9, f9, 1.7), e && location.hash && history.pushState(null, "", location.pathname + location.search);
+		S = null, C = null, f.setFocused(null), f9(), w(), b(v9, y9, 1.7), e && location.hash && history.pushState(null, "", location.pathname + location.search);
 	}, E = (e) => {
 		if (C = e, S = null, f.setFocused(null), function(e) {
 			switch (e) {
 				case "identity":
-					i9("\n        <h2>Identity</h2>\n        <p class=\"stack\">Trento · Castelmassa</p>\n        <p>Second-year BSc Computer Science student at the University of Trento.\n        Scout leader with AGESCI and a volunteer rescuer. I like tools that run\n        on hardware I own: a home server, a phone, a wooden cube.</p>\n        <ul>\n          <li>Computer Science, University of Trento (second year)</li>\n          <li>Scout leader, AGESCI</li>\n          <li>Volunteer rescuer</li>\n        </ul>");
+					d9("\n        <h2>Identity</h2>\n        <p class=\"stack\">Trento · Castelmassa</p>\n        <p>Second-year BSc Computer Science student at the University of Trento.\n        Scout leader with AGESCI and a volunteer rescuer. I like tools that run\n        on hardware I own: a home server, a phone, a wooden cube.</p>\n        <ul>\n          <li>Computer Science, University of Trento (second year)</li>\n          <li>Scout leader, AGESCI</li>\n          <li>Volunteer rescuer</li>\n        </ul>");
 					break;
 				case "projects":
-					i9("\n        <h2>Projects</h2>\n        <p class=\"stack\">Sixteen screens on the island</p>\n        <p>Click a screen in the scene, or pick from the index. The three large\n        screens behind the bench are LifeOS, TEPO and my-form.</p>\n        <div class=\"panel-links\"><a href=\"#index\">Open the index</a></div>");
+					d9("\n        <h2>Projects</h2>\n        <p class=\"stack\">Sixteen screens on the island</p>\n        <p>Click a screen in the scene, or pick from the index. The three large\n        screens behind the bench are LifeOS, TEPO and my-form.</p>\n        <div class=\"panel-links\"><a href=\"#index\">Open the index</a></div>");
 					break;
 				case "lab":
-					i9("\n        <h2>Lab</h2>\n        <p class=\"stack\">Built · Applied · Credentials</p>\n        <h3>Built</h3>\n        <ul>\n          <li>Self-hosted services on a home server (Homedroid), exposed through a tunnel</li>\n          <li>Contact-form backend with anti-spam scoring and a Telegram inbox</li>\n          <li>Android apps with Expo and Kotlin; Python tools for the terminal and desktop</li>\n        </ul>\n        <h3>Applied</h3>\n        <ul>\n          <li>Energy-efficiency planning for Trento municipal buildings (TEPO)</li>\n          <li>On-device OCR and object detection</li>\n          <li>Websites for small businesses</li>\n        </ul>\n        <h3>Credentials</h3>\n        <ul>\n          <li>AI certificates: Salesforce, Google, Microsoft, OpenAI, HubSpot, Anthropic, IBM</li>\n          <li>Cambridge English certificate</li>\n        </ul>");
+					d9("\n        <h2>Lab</h2>\n        <p class=\"stack\">Built · Applied · Credentials</p>\n        <h3>Built</h3>\n        <ul>\n          <li>Self-hosted services on a home server (Homedroid), exposed through a tunnel</li>\n          <li>Contact-form backend with anti-spam scoring and a Telegram inbox</li>\n          <li>Android apps with Expo and Kotlin; Python tools for the terminal and desktop</li>\n        </ul>\n        <h3>Applied</h3>\n        <ul>\n          <li>Energy-efficiency planning for Trento municipal buildings (TEPO)</li>\n          <li>On-device OCR and object detection</li>\n          <li>Websites for small businesses</li>\n        </ul>\n        <h3>Credentials</h3>\n        <ul>\n          <li>AI certificates: Salesforce, Google, Microsoft, OpenAI, HubSpot, Anthropic, IBM</li>\n          <li>Cambridge English certificate</li>\n        </ul>");
 					break;
 				case "archive":
-					i9("\n        <h2>Archive</h2>\n        <p class=\"stack\">CV · Volunteering · Records</p>\n        <ul>\n          <li><a href=\"assets/CV_Mirco_Negri.pdf\">CV (PDF)</a></li>\n          <li>Course notes and projects: <a href=\"https://university.mirconegri.com\" target=\"_blank\" rel=\"noopener\">University</a></li>\n          <li>Scout leadership and volunteer rescue, AGESCI</li>\n        </ul>\n        <div class=\"panel-links\">\n          <a href=\"assets/CV_Mirco_Negri.pdf\">Download CV</a>\n          <a class=\"secondary\" href=\"https://github.com/mirconegri\" target=\"_blank\" rel=\"noopener\">GitHub</a>\n        </div>");
+					d9("\n        <h2>Archive</h2>\n        <p class=\"stack\">CV · Volunteering · Records</p>\n        <ul>\n          <li><a href=\"assets/CV_Mirco_Negri.pdf\">CV (PDF)</a></li>\n          <li>Course notes and projects: <a href=\"https://university.mirconegri.com\" target=\"_blank\" rel=\"noopener\">University</a></li>\n          <li>Scout leadership and volunteer rescue, AGESCI</li>\n        </ul>\n        <div class=\"panel-links\">\n          <a href=\"assets/CV_Mirco_Negri.pdf\">Download CV</a>\n          <a class=\"secondary\" href=\"https://github.com/mirconegri\" target=\"_blank\" rel=\"noopener\">GitHub</a>\n        </div>");
 					break;
 				case "contact":
-					i9("\n        <h2>Contact</h2>\n        <p class=\"stack\">Write to me</p>\n        <p>\n          <a href=\"mailto:contact@mirconegri.com\">contact@mirconegri.com</a><br>\n          <a href=\"mailto:collab@mirconegri.com\">collab@mirconegri.com</a> ·\n          <a href=\"mailto:cv@mirconegri.com\">cv@mirconegri.com</a> ·\n          <a href=\"mailto:info@mirconegri.com\">info@mirconegri.com</a>\n        </p>\n        <p>\n          <a href=\"https://github.com/mirconegri\" target=\"_blank\" rel=\"noopener\">GitHub</a> ·\n          <a href=\"https://www.linkedin.com/in/mirconegri\" target=\"_blank\" rel=\"noopener\">LinkedIn</a> ·\n          <a href=\"https://t.me/mirco_ne\" target=\"_blank\" rel=\"noopener\">Telegram</a>\n        </p>\n        <form id=\"contact-form\" novalidate>\n          <label>Name\n            <input type=\"text\" name=\"name\" required minlength=\"2\" maxlength=\"100\" autocomplete=\"name\">\n          </label>\n          <label>Email\n            <input type=\"email\" name=\"email\" required maxlength=\"254\" autocomplete=\"email\">\n          </label>\n          <label>Message\n            <textarea name=\"message\" required minlength=\"10\" maxlength=\"2000\" rows=\"5\"></textarea>\n          </label>\n          <label class=\"hp\" aria-hidden=\"true\">Website\n            <input type=\"text\" name=\"website\" tabindex=\"-1\" autocomplete=\"off\">\n          </label>\n          <label class=\"privacy\">\n            <input type=\"checkbox\" name=\"privacy\" required>\n            <span>I have read the <a href=\"privacy.html\" target=\"_blank\" rel=\"noopener\">privacy policy</a> and agree to be contacted back.</span>\n          </label>\n          <button type=\"submit\">Send message</button>\n          <p id=\"form-status\" role=\"status\" aria-live=\"polite\"></p>\n        </form>"), s9();
+					d9("\n        <h2>Contact</h2>\n        <p class=\"stack\">Write to me</p>\n        <p>\n          <a href=\"mailto:contact@mirconegri.com\">contact@mirconegri.com</a><br>\n          <a href=\"mailto:collab@mirconegri.com\">collab@mirconegri.com</a> ·\n          <a href=\"mailto:cv@mirconegri.com\">cv@mirconegri.com</a> ·\n          <a href=\"mailto:info@mirconegri.com\">info@mirconegri.com</a>\n        </p>\n        <p>\n          <a href=\"https://github.com/mirconegri\" target=\"_blank\" rel=\"noopener\">GitHub</a> ·\n          <a href=\"https://www.linkedin.com/in/mirconegri\" target=\"_blank\" rel=\"noopener\">LinkedIn</a> ·\n          <a href=\"https://t.me/mirco_ne\" target=\"_blank\" rel=\"noopener\">Telegram</a>\n        </p>\n        <form id=\"contact-form\" novalidate>\n          <label>Name\n            <input type=\"text\" name=\"name\" required minlength=\"2\" maxlength=\"100\" autocomplete=\"name\">\n          </label>\n          <label>Email\n            <input type=\"email\" name=\"email\" required maxlength=\"254\" autocomplete=\"email\">\n          </label>\n          <label>Message\n            <textarea name=\"message\" required minlength=\"10\" maxlength=\"2000\" rows=\"5\"></textarea>\n          </label>\n          <label class=\"hp\" aria-hidden=\"true\">Website\n            <input type=\"text\" name=\"website\" tabindex=\"-1\" autocomplete=\"off\">\n          </label>\n          <label class=\"privacy\">\n            <input type=\"checkbox\" name=\"privacy\" required>\n            <span>I have read the <a href=\"privacy.html\" target=\"_blank\" rel=\"noopener\">privacy policy</a> and agree to be contacted back.</span>\n          </label>\n          <button type=\"submit\">Send message</button>\n          <p id=\"form-status\" role=\"status\" aria-live=\"polite\"></p>\n        </form>"), m9();
 					break;
 				case "map":
-					i9("\n        <h2>Map</h2>\n        <p class=\"stack\">The island from above</p>\n        <p>Every zone is a place on the island. Pick one and the camera flies there.</p>\n        <ul class=\"project-index\">\n          <li><a href=\"#identity\">Identity<span>scout camp</span></a></li>\n          <li><a href=\"#projects\">Projects<span>sixteen screens</span></a></li>\n          <li><a href=\"#lab\">Lab<span>greenhouse dome</span></a></li>\n          <li><a href=\"#archive\">Archive<span>giant books</span></a></li>\n          <li><a href=\"#contact\">Contact<span>mailbox and telescope</span></a></li>\n          <li><a href=\"#changelog\">Changelog<span>workshop register</span></a></li>\n        </ul>");
+					d9("\n        <h2>Map</h2>\n        <p class=\"stack\">The island from above</p>\n        <p>Every zone is a place on the island. Pick one and the camera flies there.</p>\n        <ul class=\"project-index\">\n          <li><a href=\"#identity\">Identity<span>scout camp</span></a></li>\n          <li><a href=\"#projects\">Projects<span>sixteen screens</span></a></li>\n          <li><a href=\"#lab\">Lab<span>greenhouse dome</span></a></li>\n          <li><a href=\"#archive\">Archive<span>giant books</span></a></li>\n          <li><a href=\"#contact\">Contact<span>mailbox and telescope</span></a></li>\n          <li><a href=\"#changelog\">Changelog<span>workshop register</span></a></li>\n        </ul>");
 					break;
 				case "changelog":
-					i9("\n        <h2>Changelog</h2>\n        <p class=\"stack\">Workshop register · site versions</p>\n        <ul>\n          <li><strong>Floating workshop</strong> — 29 December 2026, this island.\n            <a href=\"https://github.com/mirconegri/mirconegri.com/tree/floating-workshop-3d\" target=\"_blank\" rel=\"noopener\">branch floating-workshop-3d</a></li>\n          <li><strong>Signal Room</strong> — December 2026, the live site today: five channels, ASCII packets.\n            <a href=\"https://github.com/mirconegri/mirconegri.com/tree/ascii-rebuild\" target=\"_blank\" rel=\"noopener\">branch ascii-rebuild</a></li>\n          <li><strong>First version</strong> — the original site, preserved as it was.\n            <a href=\"https://github.com/mirconegri/mirconegri.com/tree/first-version\" target=\"_blank\" rel=\"noopener\">branch first-version</a></li>\n        </ul>\n        <p><small>Every version stays on its own branch; nothing is overwritten.</small></p>");
+					d9("\n        <h2>Changelog</h2>\n        <p class=\"stack\">Workshop register · site versions</p>\n        <ul>\n          <li><strong>Floating workshop</strong> — 29 December 2026, this island.\n            <a href=\"https://github.com/mirconegri/mirconegri.com/tree/floating-workshop-3d\" target=\"_blank\" rel=\"noopener\">branch floating-workshop-3d</a></li>\n          <li><strong>Signal Room</strong> — December 2026, the live site today: five channels, ASCII packets.\n            <a href=\"https://github.com/mirconegri/mirconegri.com/tree/ascii-rebuild\" target=\"_blank\" rel=\"noopener\">branch ascii-rebuild</a></li>\n          <li><strong>First version</strong> — the original site, preserved as it was.\n            <a href=\"https://github.com/mirconegri/mirconegri.com/tree/first-version\" target=\"_blank\" rel=\"noopener\">branch first-version</a></li>\n        </ul>\n        <p><small>Every version stays on its own branch; nothing is overwritten.</small></p>");
 					break;
-				case "index": i9(`
+				case "index": d9(`
         <h2>Index</h2>
         <p class="stack">All sixteen projects</p>
         <ul class="project-index">
-          ${i7.map((e) => `<li><a href="#projects/${e.id}">${o9(e.name)}<span>${o9(e.stack)}</span></a></li>`).join("")}
+          ${i7.map((e) => `<li><a href="#projects/${e.id}">${p9(e.name)}<span>${p9(e.stack)}</span></a></li>`).join("")}
         </ul>`);
 			}
 		}(e), w(), e === "map") {
@@ -50583,20 +50735,20 @@ document.getElementById("scene")?.addEventListener("webglcontextlost", (e) => {
 	}, D = (e) => {
 		let t = l.screens.find((t) => t.project.id === e);
 		t ? (S = e, C = "projects", f.setFocused(e), function(e) {
-			i9(`
-    <h2>${o9(e.name)}</h2>
-    <p class="stack">${o9(e.stack)}</p>
-    <p>${o9(e.what)}</p>
+			d9(`
+    <h2>${p9(e.name)}</h2>
+    <p class="stack">${p9(e.stack)}</p>
+    <p>${p9(e.what)}</p>
     <div class="panel-links">
       <a href="${e.site}" target="_blank" rel="noopener">Visit site</a>
       <a class="secondary" href="${e.source}" target="_blank" rel="noopener">Source</a>
-      ${e.extra ? `<a class="secondary" href="${e.extra.href}">${o9(e.extra.label)}</a>` : ""}
+      ${e.extra ? `<a class="secondary" href="${e.extra.href}">${p9(e.extra.label)}</a>` : ""}
     </div>
     <p><small>← → move between projects · Enter opens the site · Esc returns to the island</small></p>`);
 		}(t.project), w(), b(t.focusPos, t.focusTarget, 1.7)) : location.hash = "index";
 	}, O = () => {
 		let e = location.hash.replace(/^#/, "");
-		e ? e === "room" ? (S = null, C = null, a9(), w(), b(d9, f9, 1.4)) : e.startsWith("projects/") ? D(e.slice(9)) : p9.includes(e) ? E(e) : T(!1) : T(!1);
+		e ? e === "room" ? (S = null, C = null, f9(), w(), b(v9, y9, 1.4)) : e.startsWith("projects/") ? D(e.slice(9)) : b9.includes(e) ? E(e) : T(!1) : T(!1);
 	};
 	addEventListener("hashchange", O), document.getElementById("panel-close").addEventListener("click", () => T());
 	let k = new bd(), A = new R(), j = [];
@@ -50651,22 +50803,95 @@ document.getElementById("scene")?.addEventListener("webglcontextlost", (e) => {
 		} else e.key === "Enter" && window.open(i7[t].site, "_blank", "noopener");
 	}), addEventListener("resize", () => {
 		a.aspect = innerWidth / innerHeight, a.updateProjectionMatrix(), n.setSize(innerWidth, innerHeight), d.setSize(innerWidth, innerHeight);
-	}), y || m.has("still") || location.hash ? (a.position.copy(d9), O()) : (b(d9, f9, 3), setTimeout(O, 3200)), m.has("still") && (a.position.copy(d9), o.target.copy(f9));
-	let P = performance.now(), F = P, I = 0, ee = 0, ne = 0, B = {
+	}), y || m.has("still") || location.hash ? (a.position.copy(v9), O()) : (b(v9, y9, 3), setTimeout(O, 3200)), m.has("still") && (a.position.copy(v9), o.target.copy(y9));
+	let P = performance.now(), F = P, I = 0, ee = 0, ne = 0, B = 0, V = {
 		webgpuAvailable: e,
 		renderer: `WebGL2, post ${d.mode}`,
 		fps: 0,
 		calls: 0,
-		triangles: 0
-	};
-	window.__officina = B, n.setAnimationLoop(() => {
+		triangles: 0,
+		batch: "pending"
+	}, re = function(e, t) {
+		let n = new Set(Object.values(e).map((e) => e.group)), r = [];
+		for (let i of Object.values(e)) {
+			let a = (o) => {
+				if (!(o !== i.group && n.has(o))) {
+					if (o.isMesh && !o.isInstancedMesh && o.visible && !Array.isArray(o.material) && s9(o.material)) {
+						let n = o9(o, i === e.sky ? i.group : t);
+						r.push({
+							mesh: o,
+							zone: i,
+							parent: n,
+							matrix: a9(n, o).elements.slice(),
+							checksum: i9(o)
+						});
+					}
+					for (let e of o.children) a(e);
+				}
+			};
+			a(i.group);
+		}
+		return () => {
+			let t = /* @__PURE__ */ new Map(), n = 0;
+			for (let e of r) {
+				if (!(a9(e.parent, e.mesh).elements.every((t, n) => Math.abs(t - e.matrix[n]) < 1e-4) && Math.abs(i9(e.mesh) - e.checksum) < 1e-4)) {
+					n++;
+					continue;
+				}
+				let r = e.mesh.material, i = [
+					e.parent.uuid,
+					s9(r),
+					e.mesh.renderOrder
+				].join("|");
+				t.has(i) || t.set(i, {
+					zone: e.zone,
+					parent: e.parent,
+					mat: r,
+					bake: /^(plain|sss):/.test(s9(r)),
+					items: []
+				}), t.get(i).items.push(e);
+			}
+			let i = 0, a = 0;
+			for (let e of t.values()) {
+				if (e.items.length < 2) continue;
+				let t = n9(e.items.map((t) => c9(t.mesh, a9(t.parent, t.mesh), e.bake)), !1);
+				if (!t) continue;
+				t.computeBoundingSphere();
+				let n = e.mat;
+				if (e.bake && e.mat.userData.sssGlow !== void 0) n = u5(0xffffff, e.mat.userData.sssGlow, {
+					roughness: e.mat.roughness,
+					side: e.mat.side
+				}), n.vertexColors = !0, e.mat.userData.rim !== void 0 && f5(n, e.mat.userData.rim);
+				else if (e.bake) {
+					n = e.mat.clone();
+					let t = n;
+					t.roughness !== void 0 && (t.roughness = Math.round(t.roughness * 4) / 4), t.metalness !== void 0 && (t.metalness = t.metalness < .3 ? 0 : t.metalness > .6 ? .85 : t.metalness), t.vertexColors = !0, n.color?.setRGB(1, 1, 1);
+				}
+				let r = new Y(t, n);
+				r.castShadow = e.items.some((e) => e.mesh.castShadow), r.receiveShadow = e.items.some((e) => e.mesh.receiveShadow), r.renderOrder = e.items[0].mesh.renderOrder, e.parent.add(r);
+				for (let t of e.items) t.mesh.removeFromParent();
+				i += e.items.length, a++;
+			}
+			let o = {}, s = /* @__PURE__ */ new Set();
+			for (let t of Object.values(e)) t.group.traverse((e) => {
+				if (!e.isMesh || s.has(e)) return;
+				s.add(e);
+				let t = e.material, n = e.isInstancedMesh ? "instanced" : Array.isArray(t) ? "multi" : t.isShaderMaterial ? "shader" : t.transparent ? "transparent" : t.emissive?.getHex() ? "emissive" : t.onBeforeCompile.toString().length > 40 ? "customShader" : "plain:" + t.type;
+				o[n] = (o[n] || 0) + 1;
+			});
+			return `${i} meshes into ${a} batches, ${n} animated kept solo, left ${JSON.stringify(o)}`;
+		};
+	}(u, v5);
+	setTimeout(() => {
+		V.batch = re();
+	}, 1400), window.__officina = V, n.setAnimationLoop(() => {
 		let e = performance.now(), t = Math.min((e - F) / 1e3, .05);
 		F = e;
 		let r = (e - P) / 1e3;
 		I++, (ee += t) >= .5 && (ne = Math.round(I / ee), I = 0, ee = 0);
 		for (let e of Object.values(u)) e.update?.(t, r, g);
-		c.zone.update?.(t, r, g), o.update(), f.update(a), d.update(r, g), n.info.autoReset = !1, n.info.reset(), d.composer.render(), B.fps = ne, B.calls = n.info.render.calls, B.triangles = n.info.render.triangles;
+		c.zone.update?.(t, r, g), o.update(), f.update(a), d.update(r, g), B++ % 3 == 0 && (n.shadowMap.needsUpdate = !0), n.info.autoReset = !1, n.info.reset(), d.composer.render(), V.fps = ne, V.calls = n.info.render.calls, V.triangles = n.info.render.triangles;
 	});
 }().catch((e) => {
-	console.error(e), m9("WebGL could not start in this browser, so the 3D island cannot render. The project links and contacts below still work.");
+	console.error(e), x9("WebGL could not start in this browser, so the 3D island cannot render. The project links and contacts below still work.");
 });

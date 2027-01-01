@@ -161,6 +161,7 @@ export const MAT = {
 // surfaces (leaves, tent canvas, scout neckerchief, book pages).
 export function sssMaterial(color: number, glow: number, opts: Partial<THREE.MeshStandardMaterialParameters> = {}) {
   const m = new THREE.MeshStandardMaterial({ color, roughness: 0.85, side: THREE.DoubleSide, ...opts });
+  m.userData.sssGlow = glow; // lets the static batcher merge SSS meshes by glow
   m.onBeforeCompile = (sh) => {
     sh.uniforms.uSssColor = { value: new THREE.Color(glow) };
     sh.fragmentShader = sh.fragmentShader
@@ -177,6 +178,7 @@ export function sssMaterial(color: number, glow: number, opts: Partial<THREE.Mes
 // Fresnel rim light, strongest at sunset (uniform driven from main).
 export const rimUniform = { value: 0 };
 export function addRim(m: THREE.MeshStandardMaterial, color = 0xffb37a) {
+  m.userData.rim = color;
   const prev = m.onBeforeCompile;
   m.onBeforeCompile = (sh, r) => {
     prev?.(sh, r);
