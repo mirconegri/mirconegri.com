@@ -32,15 +32,6 @@ function batchParent(mesh: THREE.Object3D, root: THREE.Object3D): THREE.Object3D
   return root;
 }
 
-function isInteractive(mesh: THREE.Object3D): boolean {
-  let obj: THREE.Object3D | null = mesh;
-  while (obj) {
-    if (obj.userData.projectId || obj.userData.action) return true;
-    obj = obj.parent;
-  }
-  return false;
-}
-
 function materialKey(mat: THREE.Material): string | null {
   if ((mat as THREE.ShaderMaterial).isShaderMaterial) return null;
   // Custom shader injection (SSS, rim, caustics) does not survive cloning:
