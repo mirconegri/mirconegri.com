@@ -21,7 +21,8 @@ export function buildPost(renderer: THREE.WebGLRenderer, scene: THREE.Scene, cam
   const gl = renderer.getContext();
   const floatRT = !!(gl.getExtension("EXT_color_buffer_float") || gl.getExtension("EXT_color_buffer_half_float"));
   const firefox = /Firefox\//.test(navigator.userAgent);
-  const full = floatRT && !firefox;
+  const coarse = matchMedia("(pointer: coarse)").matches || innerWidth < 760;
+  const full = floatRT && !firefox && !coarse; // phones get the reduced tier too
   const target = full
     ? new THREE.WebGLRenderTarget(size.x, size.y, { samples: 4, type: THREE.HalfFloatType })
     : new THREE.WebGLRenderTarget(size.x, size.y);

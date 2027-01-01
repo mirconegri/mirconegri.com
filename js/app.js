@@ -48955,6 +48955,16 @@ var d9 = new z(11.2, 7, 16.8), f9 = new z(0, 1.9, -.6), p9 = [
 function m9(e) {
 	let t = document.getElementById("webgl-fallback");
 	if (!t) return;
+	for (let e of [
+		"hud",
+		"daynight",
+		"hint",
+		"labels",
+		"panel"
+	]) {
+		let t = document.getElementById(e);
+		t && (t.hidden = !0);
+	}
 	t.hidden = !1;
 	let n = document.getElementById("webgl-fallback-detail");
 	n && (n.textContent = e);
@@ -48966,13 +48976,13 @@ document.getElementById("scene")?.addEventListener("webglcontextlost", (e) => {
 		canvas: t,
 		antialias: !0,
 		powerPreference: "high-performance"
-	});
-	n.setPixelRatio(Math.min(devicePixelRatio, 2)), n.setSize(innerWidth, innerHeight), n.shadowMap.enabled = !0, n.shadowMap.type = 1, n.toneMapping = 4, n.toneMappingExposure = 1, n.outputColorSpace = p;
-	let r = new tn(), i = new Cu(46, innerWidth / innerHeight, .1, 500);
-	i.position.copy(d9).multiplyScalar(1.65).add(new z(0, 5, 0));
-	let a = new c1(i, t);
-	a.target.copy(f9), a.enableDamping = !0, a.dampingFactor = .06, a.minDistance = 3.2, a.maxDistance = 34, a.maxPolarAngle = Math.PI * .52, a.minPolarAngle = Math.PI * .05, a.enablePan = !1;
-	let o = function(e, t) {
+	}), r = matchMedia("(pointer: coarse)").matches || innerWidth < 760;
+	n.setPixelRatio(Math.min(devicePixelRatio, r ? 1.5 : 2)), n.setSize(innerWidth, innerHeight), n.shadowMap.enabled = !0, n.shadowMap.type = 1, n.toneMapping = 4, n.toneMappingExposure = 1, n.outputColorSpace = p;
+	let i = new tn(), a = new Cu(46, innerWidth / innerHeight, .1, 500);
+	a.position.copy(d9).multiplyScalar(1.65).add(new z(0, 5, 0));
+	let o = new c1(a, t);
+	o.target.copy(f9), o.enableDamping = !0, o.dampingFactor = .06, o.minDistance = 3.2, o.maxDistance = 34, o.maxPolarAngle = Math.PI * .52, o.minPolarAngle = Math.PI * .05, o.enablePan = !1;
+	let c = function(e, t) {
 		w5.init();
 		let n = new q(), r = new du(0xbcd9ee, 6126154, .85);
 		n.add(r);
@@ -49009,7 +49019,7 @@ document.getElementById("scene")?.addEventListener("webglcontextlost", (e) => {
 			setDay: f,
 			zone: { group: n }
 		};
-	}(r, n), c = function() {
+	}(i, n), l = function() {
 		let e = new q(), t = [], n = [], r = new lu(), i = (i, a, o, s) => {
 			let c = o * .625, l = new q();
 			l.position.copy(a), l.lookAt(a.x * .25, a.y - .15, 14);
@@ -49083,7 +49093,7 @@ document.getElementById("scene")?.addEventListener("webglcontextlost", (e) => {
 				}
 			}
 		};
-	}(), l = {
+	}(), u = {
 		island: function() {
 			let e = v5;
 			f5($.rock, 0xffa668);
@@ -49361,7 +49371,7 @@ document.getElementById("scene")?.addEventListener("webglcontextlost", (e) => {
 					});
 				}
 			};
-		}(r),
+		}(i),
 		vegetation: (
 		// src/scene/vegetation.ts
 		function() {
@@ -49631,7 +49641,7 @@ document.getElementById("scene")?.addEventListener("webglcontextlost", (e) => {
 				}
 			};
 		}(),
-		projects: c,
+		projects: l,
 		lab: (
 		// src/scene/lab.ts
 		function() {
@@ -50427,22 +50437,22 @@ document.getElementById("scene")?.addEventListener("webglcontextlost", (e) => {
 			};
 		}()
 	};
-	for (let [e, t] of Object.entries(l)) e !== "sky" && e !== "island" && v5.add(t.group);
-	r.add(v5);
-	let u = (
+	for (let [e, t] of Object.entries(u)) e !== "sky" && e !== "island" && v5.add(t.group);
+	i.add(v5);
+	let d = (
 	// src/scene/post.ts
 	function(e, t, n) {
-		let r = e.getDrawingBufferSize(new R()), i = e.getContext(), a = !!(i.getExtension("EXT_color_buffer_float") || i.getExtension("EXT_color_buffer_half_float")), o = /Firefox\//.test(navigator.userAgent), c = a && !o, l = c ? new ve(r.x, r.y, {
+		let r = e.getDrawingBufferSize(new R()), i = e.getContext(), a = !!(i.getExtension("EXT_color_buffer_float") || i.getExtension("EXT_color_buffer_half_float")), o = /Firefox\//.test(navigator.userAgent), c = matchMedia("(pointer: coarse)").matches || innerWidth < 760, l = a && !o && !c, u = l ? new ve(r.x, r.y, {
 			samples: 4,
 			type: s
 		}) : new ve(r.x, r.y);
-		c && (l.depthTexture = new fo(r.x, r.y));
-		let u = new y7(e, l);
-		u.addPass(new b7(t, n));
-		let d = new g7({
+		l && (u.depthTexture = new fo(r.x, r.y));
+		let d = new y7(e, u);
+		d.addPass(new b7(t, n));
+		let f = new g7({
 			uniforms: {
 				tDiffuse: { value: null },
-				tDepth: { value: l.depthTexture },
+				tDepth: { value: u.depthTexture },
 				uProjInv: { value: n.projectionMatrixInverse },
 				uResolution: { value: r.clone() },
 				uRadius: { value: .85 },
@@ -50451,10 +50461,10 @@ document.getElementById("scene")?.addEventListener("webglcontextlost", (e) => {
 			vertexShader: "varying vec2 vUv; void main(){ vUv = uv;\n      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
 			fragmentShader: "\n      uniform sampler2D tDiffuse, tDepth;\n      uniform mat4 uProjInv; uniform vec2 uResolution;\n      uniform float uRadius, uStrength;\n      varying vec2 vUv;\n      vec3 viewPos(vec2 uv) {\n        float d = texture2D(tDepth, uv).x;\n        vec4 clip = vec4(uv * 2.0 - 1.0, d * 2.0 - 1.0, 1.0);\n        vec4 view = uProjInv * clip;\n        return view.xyz / view.w;\n      }\n      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }\n      void main() {\n        vec3 col = texture2D(tDiffuse, vUv).rgb;\n        float depth = texture2D(tDepth, vUv).x;\n        if (depth >= 0.9999) { gl_FragColor = vec4(col, 1.0); return; } // sky\n        vec3 pos = viewPos(vUv);\n        vec3 normal = normalize(cross(dFdx(pos), dFdy(pos)));\n        if (normal.z < 0.0) normal = -normal;\n        float rot = hash(vUv * uResolution) * 6.28318;\n        float occlusion = 0.0;\n        float samples = 0.0;\n        // horizon search: 8 directions, 4 steps each (GTAO pattern)\n        for (int dirI = 0; dirI < 8; dirI++) {\n          float ang = rot + float(dirI) * 0.785398;\n          vec2 dir = vec2(cos(ang), sin(ang));\n          float horizon = -1.0;\n          for (int stepI = 1; stepI <= 4; stepI++) {\n            float frac = float(stepI) / 4.0;\n            vec2 suv = vUv + dir * (uRadius * frac) * vec2(1.0 / uResolution.y * 60.0) / max(-pos.z, 1.0);\n            vec3 spos = viewPos(suv);\n            vec3 delta = spos - pos;\n            float dist = length(delta);\n            if (dist < 0.001 || dist > uRadius * 2.2) continue;\n            float cosH = dot(normal, delta / dist);\n            horizon = max(horizon, cosH - frac * 0.22); // thickness falloff\n            samples += 1.0;\n          }\n          occlusion += clamp(horizon, 0.0, 1.0);\n        }\n        float ao = 1.0 - clamp(occlusion / 8.0, 0.0, 1.0) * uStrength;\n        gl_FragColor = vec4(col * ao, 1.0);\n      }"
 		});
-		c && u.addPass(d);
-		let f = new S7(r, .32, .32, c ? 1.6 : .85);
-		u.addPass(f);
-		let p = new g7({
+		l && d.addPass(f);
+		let p = new S7(r, .32, .32, l ? 1.6 : .85);
+		d.addPass(p);
+		let m = new g7({
 			uniforms: {
 				tDiffuse: { value: null },
 				uTime: { value: 0 },
@@ -50463,22 +50473,22 @@ document.getElementById("scene")?.addEventListener("webglcontextlost", (e) => {
 			vertexShader: "varying vec2 vUv; void main(){ vUv = uv;\n      gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }",
 			fragmentShader: "\n      uniform sampler2D tDiffuse; uniform float uTime, uNight;\n      varying vec2 vUv;\n      float hash(vec2 p){ return fract(sin(dot(p, vec2(127.1,311.7))) * 43758.5453); }\n      void main() {\n        vec2 d = vUv - 0.5;\n        float r2 = dot(d, d);\n        // slight chromatic aberration toward the edges\n        float ca = r2 * 0.006;\n        vec3 col;\n        col.r = texture2D(tDiffuse, vUv + d * ca).r;\n        col.g = texture2D(tDiffuse, vUv).g;\n        col.b = texture2D(tDiffuse, vUv - d * ca).b;\n        // vignette\n        col *= 1.0 - smoothstep(0.32, 0.95, r2 * 1.9) * (0.34 + uNight * 0.18);\n        // film grain\n        col += (hash(vUv * vec2(1920.0, 1080.0) + fract(uTime) * 7.0) - 0.5) * 0.028;\n        gl_FragColor = vec4(col, 1.0);\n      }"
 		});
-		return u.addPass(p), c && u.addPass(new E7()), u.addPass(new t9()), {
-			composer: u,
-			mode: c ? "full" : "reduced",
+		return d.addPass(m), l && d.addPass(new E7()), d.addPass(new t9()), {
+			composer: d,
+			mode: l ? "full" : "reduced",
 			setSize: (e, t) => {
-				u.setSize(e, t), d.uniforms.uResolution.value.set(e, t);
+				d.setSize(e, t), f.uniforms.uResolution.value.set(e, t);
 			},
 			update: (e, t) => {
-				p.uniforms.uTime.value = e, p.uniforms.uNight.value = Math.max(0, (t - .82) / .18), f.strength = (c ? .26 : .18) + Math.max(0, t - .68) * (c ? .75 : .45);
+				m.uniforms.uTime.value = e, m.uniforms.uNight.value = Math.max(0, (t - .82) / .18), p.strength = (l ? .26 : .18) + Math.max(0, t - .68) * (l ? .75 : .45);
 			}
 		};
-	})(n, r, i), d = new c9(c.screens);
-	d.setOccluders([l.vegetation.group, l.lab.group]);
-	let f = new URLSearchParams(location.search), m = f.get("t"), h = .3;
-	m === "sunset" ? h = .76 : m === "night" ? h = .97 : m === "morning" ? h = .3 : m && !Number.isNaN(Number(m)) && (h = L.clamp(Number(m), 0, 1));
-	let g = (e) => {
-		h = e, o.setDay(e), document.body.dataset.night = e > .85 ? "1" : "", c7.uSunDir.value.copy(o.sun.position).normalize();
+	})(n, i, a), f = new c9(l.screens);
+	f.setOccluders([u.vegetation.group, u.lab.group]);
+	let m = new URLSearchParams(location.search), h = m.get("t"), g = .3;
+	h === "sunset" ? g = .76 : h === "night" ? g = .97 : h === "morning" ? g = .3 : h && !Number.isNaN(Number(h)) && (g = L.clamp(Number(h), 0, 1));
+	let _ = (e) => {
+		g = e, c.setDay(e), document.body.dataset.night = e > .85 ? "1" : "", c7.uSunDir.value.copy(c.sun.position).normalize();
 	};
 	(function(e, t) {
 		let n = document.getElementById("time-slider"), r = document.getElementById("time-label");
@@ -50488,16 +50498,20 @@ document.getElementById("scene")?.addEventListener("webglcontextlost", (e) => {
 		}), (e) => {
 			n.value = String(Math.round(e * 1e3)), r.textContent = l9(e);
 		};
-	})(h, g), g(h);
-	let _ = !1, v = (e, t, n = 1.9) => {
-		_ = !0, a.enabled = !1;
+	})(g, _), _(g);
+	let v = !1, y = matchMedia("(prefers-reduced-motion: reduce)").matches, b = (e, t, n = 1.9) => {
+		if (y) {
+			a.position.copy(e), o.target.copy(t);
+			return;
+		}
+		v = !0, o.enabled = !1;
 		let r = {
-			px: i.position.x,
-			py: i.position.y,
-			pz: i.position.z,
-			tx: a.target.x,
-			ty: a.target.y,
-			tz: a.target.z
+			px: a.position.x,
+			py: a.position.y,
+			pz: a.position.z,
+			tx: o.target.x,
+			ty: o.target.y,
+			tz: o.target.z
 		};
 		t5.to(r, {
 			px: e.x,
@@ -50509,28 +50523,28 @@ document.getElementById("scene")?.addEventListener("webglcontextlost", (e) => {
 			duration: n,
 			ease: "power3.inOut",
 			onUpdate: () => {
-				i.position.set(r.px, r.py, r.pz), a.target.set(r.tx, r.ty, r.tz);
+				a.position.set(r.px, r.py, r.pz), o.target.set(r.tx, r.ty, r.tz);
 			},
 			onComplete: () => {
-				_ = !1, a.enabled = !0;
+				v = !1, o.enabled = !0;
 			}
 		});
-	}, y = {
-		identity: l.camp,
-		projects: l.projects,
-		lab: l.lab,
-		archive: l.archive,
-		contact: l.contact,
-		index: l.projects,
-		changelog: l.archive
-	}, b = null, x = null, S = () => {
+	}, x = {
+		identity: u.camp,
+		projects: u.projects,
+		lab: u.lab,
+		archive: u.archive,
+		contact: u.contact,
+		index: u.projects,
+		changelog: u.archive
+	}, S = null, C = null, w = () => {
 		document.querySelectorAll("#main-nav a").forEach((e) => {
-			e.getAttribute("href")?.slice(1) === x ? e.setAttribute("aria-current", "page") : e.removeAttribute("aria-current");
+			e.getAttribute("href")?.slice(1) === C ? e.setAttribute("aria-current", "page") : e.removeAttribute("aria-current");
 		});
-	}, C = (e = !0) => {
-		b = null, x = null, d.setFocused(null), a9(), S(), v(d9, f9, 1.7), e && location.hash && history.pushState(null, "", location.pathname + location.search);
-	}, w = (e) => {
-		if (x = e, b = null, d.setFocused(null), function(e) {
+	}, T = (e = !0) => {
+		S = null, C = null, f.setFocused(null), a9(), w(), b(d9, f9, 1.7), e && location.hash && history.pushState(null, "", location.pathname + location.search);
+	}, E = (e) => {
+		if (C = e, S = null, f.setFocused(null), function(e) {
 			switch (e) {
 				case "identity":
 					i9("\n        <h2>Identity</h2>\n        <p class=\"stack\">Trento · Castelmassa</p>\n        <p>Second-year BSc Computer Science student at the University of Trento.\n        Scout leader with AGESCI and a volunteer rescuer. I like tools that run\n        on hardware I own: a home server, a phone, a wooden cube.</p>\n        <ul>\n          <li>Computer Science, University of Trento (second year)</li>\n          <li>Scout leader, AGESCI</li>\n          <li>Volunteer rescuer</li>\n        </ul>");
@@ -50560,15 +50574,15 @@ document.getElementById("scene")?.addEventListener("webglcontextlost", (e) => {
           ${i7.map((e) => `<li><a href="#projects/${e.id}">${o9(e.name)}<span>${o9(e.stack)}</span></a></li>`).join("")}
         </ul>`);
 			}
-		}(e), S(), e === "map") {
-			v(new z(0, 27, 7.5), new z(0, 0, .4), 2.1);
+		}(e), w(), e === "map") {
+			b(new z(0, 27, 7.5), new z(0, 0, .4), 2.1);
 			return;
 		}
-		let t = y[e];
-		t?.focus && v(t.focus.pos, t.focus.target);
-	}, T = (e) => {
-		let t = c.screens.find((t) => t.project.id === e);
-		t && (b = e, x = "projects", d.setFocused(e), function(e) {
+		let t = x[e];
+		t?.focus && b(t.focus.pos, t.focus.target);
+	}, D = (e) => {
+		let t = l.screens.find((t) => t.project.id === e);
+		t ? (S = e, C = "projects", f.setFocused(e), function(e) {
 			i9(`
     <h2>${o9(e.name)}</h2>
     <p class="stack">${o9(e.stack)}</p>
@@ -50579,21 +50593,21 @@ document.getElementById("scene")?.addEventListener("webglcontextlost", (e) => {
       ${e.extra ? `<a class="secondary" href="${e.extra.href}">${o9(e.extra.label)}</a>` : ""}
     </div>
     <p><small>← → move between projects · Enter opens the site · Esc returns to the island</small></p>`);
-		}(t.project), S(), v(t.focusPos, t.focusTarget, 1.7));
-	}, E = () => {
+		}(t.project), w(), b(t.focusPos, t.focusTarget, 1.7)) : location.hash = "index";
+	}, O = () => {
 		let e = location.hash.replace(/^#/, "");
-		e ? e === "room" ? (b = null, x = null, a9(), S(), v(d9, f9, 1.4)) : e.startsWith("projects/") ? T(e.slice(9)) : p9.includes(e) ? w(e) : C(!1) : C(!1);
+		e ? e === "room" ? (S = null, C = null, a9(), w(), b(d9, f9, 1.4)) : e.startsWith("projects/") ? D(e.slice(9)) : p9.includes(e) ? E(e) : T(!1) : T(!1);
 	};
-	addEventListener("hashchange", E), document.getElementById("panel-close").addEventListener("click", () => C());
-	let D = new bd(), O = new R(), k = [];
-	for (let e of Object.values(l)) e.interactives && k.push(...e.interactives);
-	let A = 0;
+	addEventListener("hashchange", O), document.getElementById("panel-close").addEventListener("click", () => T());
+	let k = new bd(), A = new R(), j = [];
+	for (let e of Object.values(u)) e.interactives && j.push(...e.interactives);
+	let M = 0;
 	t.addEventListener("pointerdown", (e) => {
-		A = e.timeStamp;
+		M = e.timeStamp;
 	}), t.addEventListener("pointerup", (e) => {
-		if (e.timeStamp - A > 260 || _) return;
-		O.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), D.setFromCamera(O, i);
-		let t = D.intersectObjects(k, !0);
+		if (e.timeStamp - M > 260 || v) return;
+		A.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), k.setFromCamera(A, a);
+		let t = k.intersectObjects(j, !0);
 		for (let e of t) {
 			let t = e.object;
 			for (; t;) {
@@ -50609,11 +50623,11 @@ document.getElementById("scene")?.addEventListener("webglcontextlost", (e) => {
 			}
 		}
 	});
-	let j = 0;
+	let N = 0;
 	t.addEventListener("pointermove", (e) => {
-		if (++j % 3) return;
-		O.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), D.setFromCamera(O, i);
-		let n = D.intersectObjects(c.screens.map((e) => e.group), !0), r = null;
+		if (++N % 3) return;
+		A.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1), k.setFromCamera(A, a);
+		let n = k.intersectObjects(l.screens.map((e) => e.group), !0), r = null;
 		for (let e of n) {
 			let t = e.object;
 			for (; t && !t.userData.projectId;) t = t.parent;
@@ -50622,37 +50636,37 @@ document.getElementById("scene")?.addEventListener("webglcontextlost", (e) => {
 				break;
 			}
 		}
-		d.setHovered(r), t.style.cursor = r ? "pointer" : "grab";
+		f.setHovered(r), t.style.cursor = r ? "pointer" : "grab";
 	}), addEventListener("keydown", (e) => {
 		if (e.target?.tagName === "INPUT" || e.target?.tagName === "TEXTAREA") return;
 		if (e.key === "Escape") {
-			C();
+			T();
 			return;
 		}
-		if (!b) return;
-		let t = i7.findIndex((e) => e.id === b);
+		if (!S) return;
+		let t = i7.findIndex((e) => e.id === S);
 		if (e.key === "ArrowRight" || e.key === "ArrowLeft") {
 			let n = i7[(t + (e.key === "ArrowRight" ? 1 : i7.length - 1)) % i7.length];
 			location.hash = `projects/${n.id}`;
 		} else e.key === "Enter" && window.open(i7[t].site, "_blank", "noopener");
 	}), addEventListener("resize", () => {
-		i.aspect = innerWidth / innerHeight, i.updateProjectionMatrix(), n.setSize(innerWidth, innerHeight), u.setSize(innerWidth, innerHeight);
-	}), matchMedia("(prefers-reduced-motion: reduce)").matches || f.has("still") ? (i.position.copy(d9), E()) : (v(d9, f9, 3), setTimeout(E, 3200)), f.has("still") && (i.position.copy(d9), a.target.copy(f9));
-	let M = performance.now(), N = M, P = 0, F = 0, I = 0, ee = {
+		a.aspect = innerWidth / innerHeight, a.updateProjectionMatrix(), n.setSize(innerWidth, innerHeight), d.setSize(innerWidth, innerHeight);
+	}), y || m.has("still") || location.hash ? (a.position.copy(d9), O()) : (b(d9, f9, 3), setTimeout(O, 3200)), m.has("still") && (a.position.copy(d9), o.target.copy(f9));
+	let P = performance.now(), F = P, I = 0, ee = 0, ne = 0, B = {
 		webgpuAvailable: e,
-		renderer: `WebGL2, post ${u.mode}`,
+		renderer: `WebGL2, post ${d.mode}`,
 		fps: 0,
 		calls: 0,
 		triangles: 0
 	};
-	window.__officina = ee, n.setAnimationLoop(() => {
-		let e = performance.now(), t = Math.min((e - N) / 1e3, .05);
-		N = e;
-		let r = (e - M) / 1e3;
-		P++, (F += t) >= .5 && (I = Math.round(P / F), P = 0, F = 0);
-		for (let e of Object.values(l)) e.update?.(t, r, h);
-		o.zone.update?.(t, r, h), a.update(), d.update(i), u.update(r, h), n.info.autoReset = !1, n.info.reset(), u.composer.render(), ee.fps = I, ee.calls = n.info.render.calls, ee.triangles = n.info.render.triangles;
+	window.__officina = B, n.setAnimationLoop(() => {
+		let e = performance.now(), t = Math.min((e - F) / 1e3, .05);
+		F = e;
+		let r = (e - P) / 1e3;
+		I++, (ee += t) >= .5 && (ne = Math.round(I / ee), I = 0, ee = 0);
+		for (let e of Object.values(u)) e.update?.(t, r, g);
+		c.zone.update?.(t, r, g), o.update(), f.update(a), d.update(r, g), n.info.autoReset = !1, n.info.reset(), d.composer.render(), B.fps = ne, B.calls = n.info.render.calls, B.triangles = n.info.render.triangles;
 	});
 }().catch((e) => {
-	console.error(e), m9("WebGL could not start in this browser, so the 3D island cannot render. The sections and projects below still work.");
+	console.error(e), m9("WebGL could not start in this browser, so the 3D island cannot render. The project links and contacts below still work.");
 });

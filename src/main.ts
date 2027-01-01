@@ -48,7 +48,8 @@ async function start() {
   const webgpuAvailable = await probeWebGPU();
   const canvas = document.getElementById("scene") as HTMLCanvasElement;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); // pixelRatio cap 2
+  const coarse = matchMedia("(pointer: coarse)").matches || innerWidth < 760;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, coarse ? 1.5 : 2));
   renderer.setSize(innerWidth, innerHeight);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFShadowMap; // soft shadows (PCFSoft removed in three r188; radius set on the sun)
@@ -114,7 +115,13 @@ async function start() {
 
   // Camera flights (GSAP).
   let flying = false;
+  const reducedMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const flyTo = (pos: THREE.Vector3, target: THREE.Vector3, dur = 1.9) => {
+    if (reducedMotion) { // final state immediately, no camera flight
+      camera.position.copy(pos);
+      controls.target.copy(target);
+      return;
+    }
     flying = true;
     controls.enabled = false;
     const state = {
@@ -174,7 +181,7 @@ async function start() {
 
   const goProject = (id: string) => {
     const screen = projects.screens.find((s) => s.project.id === id);
-    if (!screen) return;
+    if (!screen) { location.hash = "index"; return; }
     currentProject = id;
     currentSection = "projects";
     labels.setFocused(id);
@@ -260,8 +267,8 @@ async function start() {
   });
 
   // Intro dolly (3 s GSAP), then honour the deep link.
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduced || params.has("still")) {
+  const reduced = reducedMotion;
+  if (reduced || params.has("still") || location.hash) { // deep links open at once, no intro wait
     camera.position.copy(HOME_POS);
     route();
   } else {
@@ -306,6 +313,12 @@ async function start() {
 function showFallback(reason: string) {
   const el = document.getElementById("webgl-fallback");
   if (!el) return;
+  // The nav, slider and hint only work with the scene: hide them instead
+  // of leaving dead controls around the fallback message.
+  for (const id of ["hud", "daynight", "hint", "labels", "panel"]) {
+    const dead = document.getElementById(id);
+    if (dead) dead.hidden = true;
+  }
   el.hidden = false;
   const detail = document.getElementById("webgl-fallback-detail");
   if (detail) detail.textContent = reason;
@@ -316,5 +329,5 @@ document.getElementById("scene")?.addEventListener("webglcontextlost", (e) => {
 });
 start().catch((err) => {
   console.error(err);
-  showFallback("WebGL could not start in this browser, so the 3D island cannot render. The sections and projects below still work.");
+  showFallback("WebGL could not start in this browser, so the 3D island cannot render. The project links and contacts below still work.");
 });

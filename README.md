@@ -1,8 +1,8 @@
 # mirconegri.com — floating workshop
 
 A single 3D scene as the homepage: a floating workshop island above a sea of
-clouds, with all sixteen projects as screens in the scene. Desktop-first;
-mobile and no-WebGL fallback are a later phase.
+clouds, with all sixteen projects as screens in the scene. Desktop-first, with a reduced post tier on
+coarse-pointer/small screens and a no-WebGL fallback that lists every project with real links.
 
 ## Run
 
@@ -33,7 +33,7 @@ switch point.
 
 ArtCraft (SolidCraft / MaterialCraft / TextureCraft / EffectCraft) CLIs were
 not installed on the build machine, so no ArtCraft asset exists in this
-build; `opencode.json` declares the MCP servers for when they do. Blender
+build. Blender
 was not used either. Every mesh is procedural code and every material map is
 canvas-generated at runtime (`src/scene/materials.ts`); the only image files
 are the real project screenshots in `public/textures/projects/`. On
